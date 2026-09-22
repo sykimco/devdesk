@@ -4,27 +4,38 @@ function Sidebar() {
     const menu = [
         {
             id:1,
-            value:"Dashboard"
+            value:"Dashboard",
+            path: "/"
         },
         {
             id:2,
-            value:"Projects"
+            value:"Projects",
+            path: "/project"
+
         },
         {
             id:3,
-            value:"TODO"
+            value:"TODO",
+            path: "/todo"
+            
         },
         {
             id:4,
-            value:"API Notes"
+            value:"API Notes",
+            path: "/api-note"
+
         },
         {
             id:5,
-            value:"Error Log"
+            value:"Error Log",
+            path: "/error-log"
+
         },
         {
             id:6,
-            value:"Search"
+            value:"Search",
+            path: "/search"
+
         },
 
     ]
@@ -36,7 +47,7 @@ function Sidebar() {
                 <p>local v0.1.0</p>
             <nav className="sidebar-menu">
                 {menu.map((item)=>(
-                    <NavLink to="/" key={item.id}>
+                    <NavLink to={item.path} key={item.id}>
                         {item.value}
                     </NavLink>
                 ))}
