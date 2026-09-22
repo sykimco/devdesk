@@ -1,4 +1,9 @@
+import DashboardItem from "../../shared/components/DashboardItem/DashboardItem"
+import DashboardPanel from "../../shared/components/DashboardPanel/DashboardPanel"
+import ErrorInfoCard from "./components/ErrorInfoCard/ErrorInfoCard"
+import ProjectProgressCard from "./components/ProjectProgressCard/ProjectProgressCard"
 import StatCard from "./components/StatCard/StatCard"
+import TodoInfoCard from "./components/TodoInfoCard/TodoInfoCard"
 
 function DashboardPage() {
    const menu = [
@@ -32,6 +37,12 @@ function DashboardPage() {
                         value = {item.value}
                         content= {item.content} />
                     ))}
+                </div>
+
+                <div>
+                  <TodoInfoCard/>
+                  <ErrorInfoCard/>
+                  <ProjectProgressCard/>
                 </div>
             </div>
         </div>
