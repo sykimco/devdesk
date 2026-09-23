@@ -2,7 +2,7 @@ import { ReactNode } from "react"
 
 type DashboardItemProps = {
     itemIcon?: string
-    title: string
+    title?: string
     children : ReactNode
 
 }
