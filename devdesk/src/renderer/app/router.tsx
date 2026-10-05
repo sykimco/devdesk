@@ -6,36 +6,41 @@ import TodoPage from '../pages/todo/TodoPage'
 import ApiNotes from '../pages/api-notes/ApiNotes'
 import ErrorLogPage from '../pages/error-log/ErrorLogPage'
 import SearchPage from '../pages/search/SearchPage'
+import NewProjectPage from '../pages/form/project/NewProjectPage'
 
 export const router = createHashRouter([
-    {
-        path: '/',
-        element: <App/>,
-        children: [
-            {
-                index:true,
-                element: <DashboardPage/>
-            },
-            {
-                path:'/project',
-                element: <ProjectsPage/>
-            },
-            {
-                path:'/todo',
-                element: <TodoPage/>
-            },
-            {
-                path:'/api-note',
-                element: <ApiNotes/>
-            },
-            {
-                path:'/error-log',
-                element: <ErrorLogPage/>
-            },
-            {
-                path:'/search',
-                element: <SearchPage/>
-            }
-        ]
-    }
+  {
+    path: '/',
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <DashboardPage />,
+      },
+      {
+        path: 'project',
+        element: <ProjectsPage />,
+      },
+      {
+        path: 'project/new',
+        element: <NewProjectPage />,
+      },
+      {
+        path: 'todo',
+        element: <TodoPage />,
+      },
+      {
+        path: 'api-note',
+        element: <ApiNotes />,
+      },
+      {
+        path: 'error-log',
+        element: <ErrorLogPage />,
+      },
+      {
+        path: 'search',
+        element: <SearchPage />,
+      },
+    ],
+  },
 ])

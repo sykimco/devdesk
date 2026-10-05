@@ -1,12 +1,20 @@
 import React from 'react'
 import DashboardPanel from '../../shared/components/DashboardPanel/DashboardPanel'
 import DashboardItem from '../../shared/components/DashboardItem/DashboardItem'
+import { useNavigate } from 'react-router-dom'
 
 function ProjectsPage() {
+    const navigate = useNavigate();
   return (
     <div>
         <h2>Projects</h2>
         <p>6개 프로젝트 / 4개 진행 중</p>
+        <button 
+            type="button" 
+            onClick={()=>(navigate("/project/new"))}
+            >
+                + 프로젝트 추가
+                </button>
 
         <DashboardPanel title="showsave">
             <DashboardItem title="">

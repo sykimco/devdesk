@@ -1,5 +1,3 @@
-import DashboardItem from "../../shared/components/DashboardItem/DashboardItem"
-import DashboardPanel from "../../shared/components/DashboardPanel/DashboardPanel"
 import ErrorInfoCard from "./components/ErrorInfoCard/ErrorInfoCard"
 import ProjectProgressCard from "./components/ProjectProgressCard/ProjectProgressCard"
 import StatCard from "./components/StatCard/StatCard"
@@ -7,17 +5,19 @@ import TodoInfoCard from "./components/TodoInfoCard/TodoInfoCard"
 
 function DashboardPage() {
    const menu = [
-    {
+    {   id : 1,
         title: "ACTIVE PROJECT",
         value: 6,
         content : "2 pause"
     },
     {
+        id : 2,
         title: "ACTIVE PROJECT",
         value: 6,
         content : "2 pause"
     },
     {
+        id : 3,
         title: "ACTIVE PROJECT",
         value: 6,
         content : "2 pause"
@@ -33,6 +33,7 @@ function DashboardPage() {
                 <div>
                     {menu.map((item)=>(
                         <StatCard
+                        key={item.id}
                         title = {item.title}
                         value = {item.value}
                         content= {item.content} />
