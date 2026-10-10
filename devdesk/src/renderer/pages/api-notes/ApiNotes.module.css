@@ -1,0 +1,88 @@
+@reference '../../styles/index.css';
+
+.page {
+  @apply p-6 max-w-5xl;
+}
+
+.div {
+  @apply flex items-center justify-between mb-5;
+}
+
+.heading {
+  @apply text-lg font-semibold text-zinc-100;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.button {
+  @apply flex items-center gap-1.5 text-xs px-3 py-1.5 rounded bg-[#3b82f610] text-[#3b82f6] border border-[#3b82f633] hover:bg-[#3b82f620];
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div2 {
+  @apply grid grid-cols-5 gap-4;
+}
+
+.div3 {
+  @apply col-span-2 space-y-1.5;
+}
+
+.div4 {
+  @apply min-w-0;
+}
+
+.text {
+  @apply text-xs text-zinc-300 font-medium truncate;
+}
+
+.text2 {
+  @apply text-[10px] text-zinc-600 truncate;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div5 {
+  @apply col-span-3;
+}
+
+.card {
+  @apply p-4;
+}
+
+.div6 {
+  @apply flex items-center gap-3 mb-4;
+}
+
+.label {
+  @apply text-sm text-zinc-200;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text3 {
+  @apply text-xs text-zinc-400 mb-4 leading-relaxed;
+}
+
+.div7 {
+  @apply mb-3;
+}
+
+.text4 {
+  @apply text-[10px] uppercase tracking-widest text-zinc-600 mb-2;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.pre {
+  @apply text-[11px] bg-[#0a0a0c] border border-[#1f1f24] rounded p-3 text-zinc-400 overflow-x-auto;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.pre2 {
+  @apply text-[11px] bg-[#0a0a0c] border border-[#1f1f24] rounded p-3 text-[#4ade80] overflow-x-auto;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.noteItem {
+  @apply flex items-center gap-3 px-3 py-2.5 cursor-pointer;
+}
+
+.selectedNote {
+  @apply border-[#3b82f633];
+}
