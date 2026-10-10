@@ -1,0 +1,58 @@
+@reference '../../styles/index.css';
+
+.page {
+  @apply p-6 max-w-2xl;
+}
+
+.heading {
+  @apply text-lg font-semibold text-zinc-100 mb-5;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div {
+  @apply flex gap-2 mb-5;
+}
+
+.input {
+  @apply flex-1 text-xs bg-[#111116] border border-[#1f1f24] rounded px-3 py-2 text-zinc-300 placeholder-zinc-700 focus:outline-none focus:border-[#3b82f655];
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.button {
+  @apply text-xs px-4 py-2 rounded bg-[#3b82f6] text-white hover:bg-[#2563eb] transition-colors;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div2 {
+  @apply space-y-2;
+}
+
+.text {
+  @apply text-[10px] uppercase tracking-widest text-zinc-700 mb-2 px-1;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.card {
+  @apply flex items-center gap-3 px-4 py-2.5 mb-1.5;
+}
+
+.input2 {
+  @apply accent-[#3b82f6];
+}
+
+.label {
+  @apply text-[10px] text-zinc-700;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.todoText {
+  @apply flex-1 text-sm;
+}
+
+.completedTodo {
+  @apply line-through text-zinc-600;
+}
+
+.openTodo {
+  @apply text-zinc-300;
+}
