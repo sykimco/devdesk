@@ -1,0 +1,50 @@
+@reference '../../styles/index.css';
+
+.page {
+  @apply p-6 max-w-2xl;
+}
+
+.heading {
+  @apply text-lg font-semibold text-zinc-100 mb-5;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div {
+  @apply relative mb-5;
+}
+
+.input {
+  @apply w-full text-sm bg-[#111116] border border-[#1f1f24] rounded px-4 py-2.5 pr-10 text-zinc-300 placeholder-zinc-700 focus:outline-none focus:border-[#3b82f655];
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.label {
+  @apply absolute right-3 top-1/2 -translate-y-1/2 text-zinc-700;
+}
+
+.div2 {
+  @apply space-y-1.5;
+}
+
+.card {
+  @apply flex items-center gap-3 px-4 py-3 cursor-pointer;
+}
+
+.label2 {
+  @apply text-[9px] px-1.5 py-0.5 bg-[#18181b] text-zinc-500 rounded border border-[#2a2a30] shrink-0;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.label3 {
+  @apply text-sm text-zinc-200 flex-1;
+}
+
+.label4 {
+  @apply text-[10px] text-zinc-600 truncate max-w-40;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text {
+  @apply text-xs text-zinc-700;
+  font-family: 'JetBrains Mono', monospace;
+}

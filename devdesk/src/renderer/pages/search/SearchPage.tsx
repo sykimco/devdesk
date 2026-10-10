@@ -1,3 +1,4 @@
+import styles from './SearchPage.module.css';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { PROJECTS, TODOS, ERRORS, CODE_NODES } from '../../shared/data/mockData';
@@ -27,40 +28,40 @@ function SearchPage() {
   const TYPE_LABELS: Record<string, string> = { project: 'Project', todo: 'TODO', error: 'Error', node: 'Code Node' };
 
   return (
-    <div className="p-6 max-w-2xl">
-      <h1 className="font-mono text-lg font-semibold text-zinc-100 mb-5">Search</h1>
-      <div className="relative mb-5">
+    <div className={styles.page}>
+      <h1 className={styles.heading}>Search</h1>
+      <div className={styles.div}>
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search projects, todos, errors, classes..."
-          className="w-full font-mono text-sm bg-[#111116] border border-[#1f1f24] rounded px-4 py-2.5 pr-10 text-zinc-300 placeholder-zinc-700 focus:outline-none focus:border-[#3b82f655]"
+          className={styles.input}
           autoFocus
         />
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-700">
+        <span className={styles.label}>
           <Icon name="search" size={14} />
         </span>
       </div>
       {results.length > 0 ? (
-        <div className="space-y-1.5">
+        <div className={styles.div2}>
           {results.map((r) => (
             <Card
               key={`${r.type}-${r.id}`}
-              className="flex items-center gap-3 px-4 py-3 cursor-pointer"
+              className={styles.card}
               onClick={() => navigate(r.href)}
             >
-              <span className="font-mono text-[9px] px-1.5 py-0.5 bg-[#18181b] text-zinc-500 rounded border border-[#2a2a30] shrink-0">
+              <span className={styles.label2}>
                 {TYPE_LABELS[r.type]}
               </span>
-              <span className="text-sm text-zinc-200 flex-1">{r.title}</span>
-              <span className="font-mono text-[10px] text-zinc-600 truncate max-w-40">{r.subtitle}</span>
+              <span className={styles.label3}>{r.title}</span>
+              <span className={styles.label4}>{r.subtitle}</span>
             </Card>
           ))}
         </div>
       ) : query.length >= 2 ? (
         <EmptyState message="No results" />
       ) : (
-        <p className="font-mono text-xs text-zinc-700">Type at least 2 characters to search</p>
+        <p className={styles.text}>Type at least 2 characters to search</p>
       )}
     </div>
   );
