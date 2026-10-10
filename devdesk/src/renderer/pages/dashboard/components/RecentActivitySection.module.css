@@ -1,0 +1,44 @@
+@reference '../../../styles/index.css';
+
+.div {
+  @apply grid gap-5 md:grid-cols-2;
+}
+
+.card {
+  @apply divide-y divide-[#1f1f24];
+}
+
+.button {
+  @apply block w-full px-3 py-2.5 text-left transition-colors hover:bg-[#141417];
+}
+
+.text {
+  @apply mb-0.5 text-xs font-medium text-zinc-300;
+}
+
+.text2 {
+  @apply text-[10px] text-zinc-600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.card2 {
+  @apply p-3;
+}
+
+.text3 {
+  @apply mb-1 text-xs text-zinc-200;
+}
+
+.text4 {
+  @apply mb-2 text-[10px] text-zinc-500;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div2 {
+  @apply flex flex-wrap gap-1;
+}
+
+.label {
+  @apply rounded border border-[#2a2a30] bg-[#18181b] px-1.5 py-0.5 text-[9px] text-zinc-500;
+  font-family: 'JetBrains Mono', monospace;
+}

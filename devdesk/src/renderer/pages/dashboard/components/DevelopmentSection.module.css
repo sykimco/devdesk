@@ -1,0 +1,52 @@
+@reference '../../../styles/index.css';
+
+.card {
+  @apply space-y-3 p-4;
+}
+
+.text {
+  @apply text-[10px] text-zinc-600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div {
+  @apply grid gap-3 sm:grid-cols-2;
+}
+
+.card2 {
+  @apply p-3;
+}
+
+.text2 {
+  @apply mb-2 text-[10px] text-zinc-500;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text3 {
+  @apply text-xs font-medium text-zinc-100;
+}
+
+.text4 {
+  @apply mt-2 text-[10px] text-[#fbbf24];
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text5 {
+  @apply text-xs text-zinc-100;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text6 {
+  @apply mt-2 text-[10px] text-zinc-500;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.button {
+  @apply mt-2 text-[10px] text-[#3b82f6] hover:underline;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text7 {
+  @apply text-xs text-zinc-500;
+  font-family: 'JetBrains Mono', monospace;
+}
