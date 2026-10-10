@@ -1,3 +1,4 @@
+import styles from './ui.module.css';
 import type { ReactNode } from 'react';
 import type { NodeType, ChangeType } from '../types/models';
 import { NODE_COLORS, NODE_BG, CHANGE_BADGE, METHOD_COLORS } from '../../styles/palette';
@@ -44,7 +45,7 @@ export function Icon({ name, size = 16 }: { name: string; size?: number }) {
 export function Badge({ type }: { type: NodeType }) {
   return (
     <span
-      className="font-mono text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider"
+      className={styles.label}
       style={{ color: NODE_COLORS[type], background: NODE_BG[type], border: `1px solid ${NODE_COLORS[type]}22` }}
     >
       {type}
@@ -55,7 +56,7 @@ export function Badge({ type }: { type: NodeType }) {
 export function MethodBadge({ method }: { method: string }) {
   return (
     <span
-      className="font-mono text-[10px] px-1.5 py-0.5 rounded font-semibold tracking-wider"
+      className={styles.label2}
       style={{ color: METHOD_COLORS[method], background: `${METHOD_COLORS[method]}18`, border: `1px solid ${METHOD_COLORS[method]}33` }}
     >
       {method}
@@ -67,7 +68,7 @@ export function ChangeBadge({ type }: { type: ChangeType }) {
   const c = CHANGE_BADGE[type];
   return (
     <span
-      className="font-mono text-[10px] w-4 h-4 flex items-center justify-center rounded font-bold"
+      className={styles.label3}
       style={{ color: c.color, background: `${c.color}22` }}
     >
       {c.label}
@@ -77,13 +78,13 @@ export function ChangeBadge({ type }: { type: ChangeType }) {
 
 export function PriorityDot({ priority }: { priority: 'high' | 'medium' | 'low' }) {
   const colors = { high: '#f87171', medium: '#fbbf24', low: '#6b7280' };
-  return <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: colors[priority] }} />;
+  return <span className={styles.label4} style={{ background: colors[priority] }} />;
 }
 
 export function SectionHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between mb-4">
-      <h2 className="font-mono text-xs tracking-widest uppercase text-zinc-500">{title}</h2>
+    <div className={styles.div}>
+      <h2 className={styles.heading}>{title}</h2>
       {action}
     </div>
   );
@@ -93,7 +94,7 @@ export function Card({ children, className = '', onClick }: { children: ReactNod
   return (
     <div
       onClick={onClick}
-      className={`rounded-[6px] border border-[#1f1f24] bg-[#111116] ${onClick ? 'cursor-pointer hover:border-[#2a2a30] transition-colors' : ''} ${className}`}
+      className={[styles.cardBase, onClick ? styles.interactiveCard : '', className].filter(Boolean).join(' ')}
     >
       {children}
     </div>
@@ -102,16 +103,16 @@ export function Card({ children, className = '', onClick }: { children: ReactNod
 
 export function StatTile({ label, value, accent }: { label: string; value: string | number; accent?: string }) {
   return (
-    <Card className="p-4">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500 mb-2">{label}</p>
-      <p className="font-mono text-2xl font-semibold" style={{ color: accent || '#e4e4e7' }}>{value}</p>
+    <Card className={styles.card}>
+      <p className={styles.text}>{label}</p>
+      <p className={styles.text2} style={{ color: accent || '#e4e4e7' }}>{value}</p>
     </Card>
   );
 }
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex items-center justify-center py-12 text-zinc-600 font-mono text-xs">
+    <div className={styles.div2}>
       {message}
     </div>
   );

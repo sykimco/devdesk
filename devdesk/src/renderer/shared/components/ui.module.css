@@ -1,0 +1,56 @@
+@reference '../../styles/index.css';
+
+.label {
+  @apply text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.label2 {
+  @apply text-[10px] px-1.5 py-0.5 rounded font-semibold tracking-wider;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.label3 {
+  @apply text-[10px] w-4 h-4 flex items-center justify-center rounded font-bold;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.label4 {
+  @apply w-1.5 h-1.5 rounded-full inline-block;
+}
+
+.div {
+  @apply flex items-center justify-between mb-4;
+}
+
+.heading {
+  @apply text-xs tracking-widest uppercase text-zinc-500;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.card {
+  @apply p-4;
+}
+
+.text {
+  @apply text-[10px] uppercase tracking-widest text-zinc-500 mb-2;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text2 {
+  @apply text-2xl font-semibold;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div2 {
+  @apply flex items-center justify-center py-12 text-zinc-600 text-xs;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.cardBase {
+  @apply rounded-[6px] border border-[#1f1f24] bg-[#111116];
+}
+
+.interactiveCard {
+  @apply cursor-pointer hover:border-[#2a2a30] transition-colors;
+}
