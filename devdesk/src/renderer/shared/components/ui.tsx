@@ -1,0 +1,118 @@
+import type { ReactNode } from 'react';
+import type { NodeType, ChangeType } from '../types/models';
+import { NODE_COLORS, NODE_BG, CHANGE_BADGE, METHOD_COLORS } from '../../styles/palette';
+
+export function Icon({ name, size = 16 }: { name: string; size?: number }) {
+  const paths: Record<string, string> = {
+    dashboard: 'M3 3h7v7H3V3zm0 11h7v7H3v-7zm11-11h7v7h-7V3zm0 11h7v7h-7v-7z',
+    projects: 'M3 7a2 2 0 012-2h4a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm8 0a2 2 0 012-2h4a2 2 0 012 2v10a2 2 0 01-2 2h-4a2 2 0 01-2-2V7z',
+    sessions: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    codemap: 'M7 10l5 5 5-5M7 14l5 5 5-5M7 6l5 5 5-5',
+    todo: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+    api: 'M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+    error: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+    search: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
+    play: 'M5 3l14 9-14 9V3z',
+    stop: 'M4 4h16v16H4z',
+    git: 'M12 3C9.27 3 7 5.27 7 8c0 2.09 1.26 3.88 3.08 4.66C9.38 15.28 7.52 17 5 17v2c3.24 0 5.79-2.03 6.73-4.85C13.27 14.84 15 13.03 15 11v-1h2V8h-2V7h-3V5h3V3h-3zm0 2v1h1v2H9.22C8.47 7.38 8 6.74 8 6c0-1.1.9-2 2-2h2z',
+    plus: 'M12 4v16m8-8H4',
+    chevronRight: 'M9 18l6-6-6-6',
+    chevronDown: 'M6 9l6 6 6-6',
+    external: 'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14',
+    x: 'M6 18L18 6M6 6l12 12',
+    check: 'M5 13l4 4L19 7',
+    graph: 'M4 20h16M4 20V8l8-4 8 4v12M8 20v-6h8v6',
+  };
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name] || paths.x} />
+    </svg>
+  );
+}
+
+// ─── Shared Components ────────────────────────────────────────────────────────
+
+export function Badge({ type }: { type: NodeType }) {
+  return (
+    <span
+      className="font-mono text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider"
+      style={{ color: NODE_COLORS[type], background: NODE_BG[type], border: `1px solid ${NODE_COLORS[type]}22` }}
+    >
+      {type}
+    </span>
+  );
+}
+
+export function MethodBadge({ method }: { method: string }) {
+  return (
+    <span
+      className="font-mono text-[10px] px-1.5 py-0.5 rounded font-semibold tracking-wider"
+      style={{ color: METHOD_COLORS[method], background: `${METHOD_COLORS[method]}18`, border: `1px solid ${METHOD_COLORS[method]}33` }}
+    >
+      {method}
+    </span>
+  );
+}
+
+export function ChangeBadge({ type }: { type: ChangeType }) {
+  const c = CHANGE_BADGE[type];
+  return (
+    <span
+      className="font-mono text-[10px] w-4 h-4 flex items-center justify-center rounded font-bold"
+      style={{ color: c.color, background: `${c.color}22` }}
+    >
+      {c.label}
+    </span>
+  );
+}
+
+export function PriorityDot({ priority }: { priority: 'high' | 'medium' | 'low' }) {
+  const colors = { high: '#f87171', medium: '#fbbf24', low: '#6b7280' };
+  return <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: colors[priority] }} />;
+}
+
+export function SectionHeader({ title, action }: { title: string; action?: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between mb-4">
+      <h2 className="font-mono text-xs tracking-widest uppercase text-zinc-500">{title}</h2>
+      {action}
+    </div>
+  );
+}
+
+export function Card({ children, className = '', onClick }: { children: ReactNode; className?: string; onClick?: () => void }) {
+  return (
+    <div
+      onClick={onClick}
+      className={`rounded-[6px] border border-[#1f1f24] bg-[#111116] ${onClick ? 'cursor-pointer hover:border-[#2a2a30] transition-colors' : ''} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function StatTile({ label, value, accent }: { label: string; value: string | number; accent?: string }) {
+  return (
+    <Card className="p-4">
+      <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500 mb-2">{label}</p>
+      <p className="font-mono text-2xl font-semibold" style={{ color: accent || '#e4e4e7' }}>{value}</p>
+    </Card>
+  );
+}
+
+export function EmptyState({ message }: { message: string }) {
+  return (
+    <div className="flex items-center justify-center py-12 text-zinc-600 font-mono text-xs">
+      {message}
+    </div>
+  );
+}
