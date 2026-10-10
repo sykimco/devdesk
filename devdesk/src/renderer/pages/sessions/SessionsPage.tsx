@@ -1,3 +1,4 @@
+import styles from './SessionsPage.module.css';
 import type { Session } from '../../shared/types/models';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -10,16 +11,14 @@ function SessionsPage() {
   const [selected, setSelected] = useState<Session | null>(null);
 
   return (
-    <div className="p-6 max-w-5xl">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-mono text-lg font-semibold text-zinc-100">Sessions</h1>
+    <div className={styles.page}>
+      <div className={styles.div}>
+        <h1 className={styles.heading}>Sessions</h1>
         <button
           onClick={() => setActiveSession((v) => !v)}
-          className={`flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded border transition-colors ${
-            activeSession
-              ? 'bg-[#f8717120] text-[#f87171] border-[#f8717133] hover:bg-[#f8717130]'
-              : 'bg-[#4ade8015] text-[#4ade80] border-[#4ade8033] hover:bg-[#4ade8025]'
-          }`}
+          className={[styles.sessionButton, activeSession
+              ? styles.stopSession
+              : styles.startSession].filter(Boolean).join(' ')}
         >
           <Icon name={activeSession ? 'stop' : 'play'} size={12} />
           {activeSession ? 'End Session' : 'Start Session'}
@@ -27,12 +26,12 @@ function SessionsPage() {
       </div>
 
       {activeSession && (
-        <Card className="p-4 mb-5 border-[#4ade8033]">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="w-2 h-2 rounded-full bg-[#4ade80] animate-pulse" />
-            <span className="font-mono text-xs text-[#4ade80]">Active Session</span>
+        <Card className={styles.card}>
+          <div className={styles.div2}>
+            <span className={styles.label} />
+            <span className={styles.label2}>Active Session</span>
           </div>
-          <div className="grid grid-cols-4 gap-4">
+          <div className={styles.div3}>
             {[
               ['Project', 'Ashen Heaven'],
               ['Branch', 'feat/battle-status'],
@@ -40,39 +39,39 @@ function SessionsPage() {
               ['Commit', 'e9b14fa'],
             ].map(([k, v]) => (
               <div key={k}>
-                <p className="font-mono text-[10px] text-zinc-600 mb-0.5">{k}</p>
-                <p className="font-mono text-xs text-zinc-200">{v}</p>
+                <p className={styles.text}>{k}</p>
+                <p className={styles.text2}>{v}</p>
               </div>
             ))}
           </div>
         </Card>
       )}
 
-      <div className="grid grid-cols-5 gap-4">
-        <div className="col-span-2 space-y-2">
+      <div className={styles.div4}>
+        <div className={styles.div5}>
           <SectionHeader title={`History (${SESSIONS.length})`} />
           {SESSIONS.map((s) => (
             <Card
               key={s.id}
-              className={`p-3 cursor-pointer transition-colors ${selected?.id === s.id ? 'border-[#3b82f633]' : ''}`}
+              className={[styles.sessionItem, selected?.id === s.id ? styles.selectedSession : ''].filter(Boolean).join(' ')}
               onClick={() => setSelected(s)}
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs text-zinc-200 font-medium">{s.projectName}</span>
-                <span className="font-mono text-[10px] text-zinc-600">{s.duration}</span>
+              <div className={styles.div6}>
+                <span className={styles.label3}>{s.projectName}</span>
+                <span className={styles.label4}>{s.duration}</span>
               </div>
-              <p className="font-mono text-[10px] text-zinc-600 mb-2">{s.startedAt}</p>
-              <p className="text-xs text-zinc-500 leading-relaxed line-clamp-2">{s.summary}</p>
+              <p className={styles.text3}>{s.startedAt}</p>
+              <p className={styles.text4}>{s.summary}</p>
             </Card>
           ))}
         </div>
 
-        <div className="col-span-3">
+        <div className={styles.div7}>
           {selected ? (
-            <div className="space-y-4">
+            <div className={styles.div8}>
               <SectionHeader title="Session Detail" />
-              <Card className="p-4">
-                <div className="grid grid-cols-2 gap-x-6 gap-y-2 mb-4">
+              <Card className={styles.card2}>
+                <div className={styles.div9}>
                   {[
                     ['Project', selected.projectName],
                     ['Branch', selected.branch],
@@ -81,57 +80,57 @@ function SessionsPage() {
                     ['Start Commit', selected.startCommit],
                     ['End Commit', selected.endCommit],
                   ].map(([k, v]) => (
-                    <div key={k} className="flex items-center gap-3">
-                      <span className="font-mono text-[10px] text-zinc-600 w-24">{k}</span>
-                      <span className="font-mono text-xs text-zinc-300">{v}</span>
+                    <div key={k} className={styles.div10}>
+                      <span className={styles.label5}>{k}</span>
+                      <span className={styles.label6}>{v}</span>
                     </div>
                   ))}
                 </div>
 
-                <div className="border-t border-[#1f1f24] pt-3 mb-3">
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Summary</p>
-                  <p className="text-xs text-zinc-400 leading-relaxed">{selected.summary}</p>
+                <div className={styles.div11}>
+                  <p className={styles.text5}>Summary</p>
+                  <p className={styles.text6}>{selected.summary}</p>
                 </div>
 
                 {selected.nextTask && (
-                  <div className="border-t border-[#1f1f24] pt-3 mb-3">
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Next Task</p>
-                    <p className="text-xs text-zinc-400">{selected.nextTask}</p>
+                  <div className={styles.div11}>
+                    <p className={styles.text5}>Next Task</p>
+                    <p className={styles.text7}>{selected.nextTask}</p>
                   </div>
                 )}
 
                 {selected.memo && (
-                  <div className="border-t border-[#1f1f24] pt-3">
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Memo</p>
-                    <p className="text-xs text-zinc-400 leading-relaxed">{selected.memo}</p>
+                  <div className={styles.div12}>
+                    <p className={styles.text5}>Memo</p>
+                    <p className={styles.text6}>{selected.memo}</p>
                   </div>
                 )}
               </Card>
 
-              <Card className="p-4">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 mb-3">Changed Files</p>
-                <div className="space-y-1.5">
+              <Card className={styles.card2}>
+                <p className={styles.text8}>Changed Files</p>
+                <div className={styles.div13}>
                   {selected.changedFiles.map((f) => (
-                    <div key={f.path} className="flex items-center gap-2.5">
+                    <div key={f.path} className={styles.div14}>
                       <ChangeBadge type={f.type} />
-                      <span className="font-mono text-[10px] text-zinc-400">{f.path}</span>
+                      <span className={styles.label7}>{f.path}</span>
                     </div>
                   ))}
                 </div>
               </Card>
 
-              <Card className="p-4">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 mb-3">Commits</p>
-                <div className="space-y-1.5">
+              <Card className={styles.card2}>
+                <p className={styles.text8}>Commits</p>
+                <div className={styles.div13}>
                   {selected.commits.map((c) => (
-                    <p key={c} className="font-mono text-[10px] text-zinc-400">{c}</p>
+                    <p key={c} className={styles.label7}>{c}</p>
                   ))}
                 </div>
               </Card>
 
               <button
                 onClick={() => navigate('/code-map')}
-                className="w-full font-mono text-xs py-2 rounded border border-[#3b82f633] text-[#3b82f6] bg-[#3b82f608] hover:bg-[#3b82f615] transition-colors"
+                className={styles.button}
               >
                 View Changes on Code Map →
               </button>

@@ -1,0 +1,170 @@
+@reference '../../styles/index.css';
+
+.page {
+  @apply p-6 max-w-5xl;
+}
+
+.div {
+  @apply flex items-center justify-between mb-6;
+}
+
+.heading {
+  @apply text-lg font-semibold text-zinc-100;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.card {
+  @apply p-4 mb-5 border-[#4ade8033];
+}
+
+.div2 {
+  @apply flex items-center gap-2 mb-3;
+}
+
+.label {
+  @apply w-2 h-2 rounded-full bg-[#4ade80] animate-pulse;
+}
+
+.label2 {
+  @apply text-xs text-[#4ade80];
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div3 {
+  @apply grid grid-cols-4 gap-4;
+}
+
+.text {
+  @apply text-[10px] text-zinc-600 mb-0.5;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text2 {
+  @apply text-xs text-zinc-200;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div4 {
+  @apply grid grid-cols-5 gap-4;
+}
+
+.div5 {
+  @apply col-span-2 space-y-2;
+}
+
+.div6 {
+  @apply flex items-center justify-between mb-1;
+}
+
+.label3 {
+  @apply text-xs text-zinc-200 font-medium;
+}
+
+.label4 {
+  @apply text-[10px] text-zinc-600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text3 {
+  @apply text-[10px] text-zinc-600 mb-2;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text4 {
+  @apply text-xs text-zinc-500 leading-relaxed line-clamp-2;
+}
+
+.div7 {
+  @apply col-span-3;
+}
+
+.div8 {
+  @apply space-y-4;
+}
+
+.card2 {
+  @apply p-4;
+}
+
+.div9 {
+  @apply grid grid-cols-2 gap-x-6 gap-y-2 mb-4;
+}
+
+.div10 {
+  @apply flex items-center gap-3;
+}
+
+.label5 {
+  @apply text-[10px] text-zinc-600 w-24;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.label6 {
+  @apply text-xs text-zinc-300;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div11 {
+  @apply border-t border-[#1f1f24] pt-3 mb-3;
+}
+
+.text5 {
+  @apply text-[10px] uppercase tracking-widest text-zinc-600 mb-2;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text6 {
+  @apply text-xs text-zinc-400 leading-relaxed;
+}
+
+.text7 {
+  @apply text-xs text-zinc-400;
+}
+
+.div12 {
+  @apply border-t border-[#1f1f24] pt-3;
+}
+
+.text8 {
+  @apply text-[10px] uppercase tracking-widest text-zinc-600 mb-3;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.div13 {
+  @apply space-y-1.5;
+}
+
+.div14 {
+  @apply flex items-center gap-2.5;
+}
+
+.label7 {
+  @apply text-[10px] text-zinc-400;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.button {
+  @apply w-full text-xs py-2 rounded border border-[#3b82f633] text-[#3b82f6] bg-[#3b82f608] hover:bg-[#3b82f615] transition-colors;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.sessionButton {
+  @apply flex items-center gap-1.5 text-xs px-3 py-1.5 rounded border transition-colors;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.stopSession {
+  @apply bg-[#f8717120] text-[#f87171] border-[#f8717133] hover:bg-[#f8717130];
+}
+
+.startSession {
+  @apply bg-[#4ade8015] text-[#4ade80] border-[#4ade8033] hover:bg-[#4ade8025];
+}
+
+.sessionItem {
+  @apply p-3 cursor-pointer transition-colors;
+}
+
+.selectedSession {
+  @apply border-[#3b82f633];
+}
