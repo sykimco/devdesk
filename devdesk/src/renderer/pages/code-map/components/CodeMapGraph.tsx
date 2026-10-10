@@ -1,3 +1,4 @@
+import styles from './CodeMapGraph.module.css';
 import type { CodeNode } from '../../../shared/types/models';
 import { useState } from 'react';
 import { CODE_NODES, CODE_EDGES } from '../../../shared/data/mockData';
@@ -17,10 +18,10 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
     : [];
 
   return (
-    <div className="flex gap-4">
-      <div className="flex-1">
-        <Card className="overflow-hidden">
-          <svg width="100%" viewBox="0 0 780 500" className="select-none">
+    <div className={styles.div}>
+      <div className={styles.div2}>
+        <Card className={styles.card}>
+          <svg width="100%" viewBox="0 0 780 500" className={styles.svg}>
             <defs>
               <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
                 <path d="M0,0 L0,6 L8,3 z" fill="#2a2a32" />
@@ -82,7 +83,7 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
                   onClick={() => setSelected(isSelected ? null : node.id)}
                   onMouseEnter={() => setHovered(node.id)}
                   onMouseLeave={() => setHovered(null)}
-                  className="cursor-pointer"
+                  className={styles.g}
                   style={{ opacity: dim ? 0.25 : 1 }}
                 >
                   <rect
@@ -94,7 +95,7 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
                     strokeWidth={isSelected ? 1.5 : 1}
                   />
                   {isHighlight && (
-                    <text x="40" y="-6" className="font-mono" fontSize="10" fill="#fbbf24">★</text>
+                    <text x="40" y="-6" className={styles.text} fontSize="10" fill="#fbbf24">★</text>
                   )}
                   <text
                     textAnchor="middle"
@@ -113,39 +114,39 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
         </Card>
 
         {/* Legend */}
-        <div className="flex items-center gap-4 mt-3 px-1">
+        <div className={styles.div3}>
           {Object.entries(NODE_COLORS).slice(0, 5).map(([type, color]) => (
-            <div key={type} className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-sm" style={{ background: color }} />
-              <span className="font-mono text-[9px] text-zinc-600 capitalize">{type}</span>
+            <div key={type} className={styles.div4}>
+              <span className={styles.label} style={{ background: color }} />
+              <span className={styles.label2}>{type}</span>
             </div>
           ))}
-          <span className="font-mono text-[9px] text-zinc-700 ml-auto">Click node to inspect</span>
+          <span className={styles.label3}>Click node to inspect</span>
         </div>
       </div>
 
       {/* Node Detail Panel */}
       {selectedNode && (
-        <div className="w-56 flex-shrink-0 space-y-3">
-          <Card className="p-3">
-            <div className="flex items-center justify-between mb-2">
+        <div className={styles.div5}>
+          <Card className={styles.card2}>
+            <div className={styles.div6}>
               <Badge type={selectedNode.type} />
-              <button onClick={() => setSelected(null)} className="text-zinc-600 hover:text-zinc-400">
+              <button onClick={() => setSelected(null)} className={styles.button}>
                 <Icon name="x" size={12} />
               </button>
             </div>
-            <p className="font-mono text-sm font-semibold text-zinc-100 mb-1">{selectedNode.name}</p>
-            <p className="font-mono text-[9px] text-zinc-600 leading-relaxed break-all">{selectedNode.path}</p>
+            <p className={styles.text2}>{selectedNode.name}</p>
+            <p className={styles.text3}>{selectedNode.path}</p>
           </Card>
 
           {uses.length > 0 && (
-            <Card className="p-3">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Uses</p>
-              <div className="space-y-1.5">
+            <Card className={styles.card2}>
+              <p className={styles.text4}>Uses</p>
+              <div className={styles.div7}>
                 {(uses as CodeNode[]).map((n) => (
-                  <div key={n.id} className="flex items-center gap-1.5" onClick={() => setSelected(n.id)}>
-                    <span className="font-mono text-[9px] text-zinc-600">→</span>
-                    <span className="font-mono text-xs cursor-pointer" style={{ color: NODE_COLORS[n.type] }}>{n.name}</span>
+                  <div key={n.id} className={styles.div4} onClick={() => setSelected(n.id)}>
+                    <span className={styles.label4}>→</span>
+                    <span className={styles.label5} style={{ color: NODE_COLORS[n.type] }}>{n.name}</span>
                   </div>
                 ))}
               </div>
@@ -153,13 +154,13 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
           )}
 
           {usedBy.length > 0 && (
-            <Card className="p-3">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Used By</p>
-              <div className="space-y-1.5">
+            <Card className={styles.card2}>
+              <p className={styles.text4}>Used By</p>
+              <div className={styles.div7}>
                 {(usedBy as CodeNode[]).map((n) => (
-                  <div key={n.id} className="flex items-center gap-1.5" onClick={() => setSelected(n.id)}>
-                    <span className="font-mono text-[9px] text-zinc-600">←</span>
-                    <span className="font-mono text-xs cursor-pointer" style={{ color: NODE_COLORS[n.type] }}>{n.name}</span>
+                  <div key={n.id} className={styles.div4} onClick={() => setSelected(n.id)}>
+                    <span className={styles.label4}>←</span>
+                    <span className={styles.label5} style={{ color: NODE_COLORS[n.type] }}>{n.name}</span>
                   </div>
                 ))}
               </div>

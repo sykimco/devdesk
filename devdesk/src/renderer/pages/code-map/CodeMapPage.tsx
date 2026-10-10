@@ -1,3 +1,4 @@
+import styles from './CodeMapPage.module.css';
 import { useState } from 'react';
 import { CODE_NODES, CODE_EDGES } from '../../shared/data/mockData';
 import { Card, Badge, SectionHeader, EmptyState, Icon } from '../../shared/components/ui';
@@ -16,29 +17,27 @@ function CodeMapPage() {
   const impactIds = impactTarget ? findImpactedNodeIds(impactTarget, CODE_EDGES) : [];
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-5">
-        <h1 className="font-mono text-lg font-semibold text-zinc-100">Code Map</h1>
-        <div className="flex items-center gap-2">
-          <div className="relative">
+    <div className={styles.div}>
+      <div className={styles.div2}>
+        <h1 className={styles.heading}>Code Map</h1>
+        <div className={styles.div3}>
+          <div className={styles.div4}>
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search class..."
-              className="font-mono text-xs bg-[#111116] border border-[#1f1f24] rounded px-3 py-1.5 pr-8 text-zinc-300 placeholder-zinc-700 focus:outline-none focus:border-[#3b82f655] w-48"
+              className={styles.input}
             />
-            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-700">
+            <span className={styles.label}>
               <Icon name="search" size={12} />
             </span>
           </div>
-          <div className="flex items-center border border-[#1f1f24] rounded overflow-hidden">
+          <div className={styles.div5}>
             {(['graph', 'impact'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`font-mono text-xs px-3 py-1.5 transition-colors ${
-                  tab === t ? 'bg-[#18181b] text-zinc-100' : 'text-zinc-500 hover:text-zinc-300'
-                }`}
+                className={[styles.tabButton, tab === t ? styles.activeTab : styles.inactiveTab].filter(Boolean).join(' ')}
               >
                 {t === 'graph' ? 'Graph' : 'Potential Impact'}
               </button>
@@ -52,40 +51,40 @@ function CodeMapPage() {
       )}
 
       {tab === 'impact' && (
-        <div className="grid grid-cols-5 gap-4">
-          <div className="col-span-2">
+        <div className={styles.div6}>
+          <div className={styles.div7}>
             <SectionHeader title="Select Target Node" />
-            <div className="space-y-1.5">
+            <div className={styles.div8}>
               {CODE_NODES.map((n) => (
                 <Card
                   key={n.id}
-                  className={`flex items-center gap-3 px-3 py-2 cursor-pointer transition-colors ${impactTarget === n.id ? 'border-[#fbbf2433]' : ''}`}
+                  className={[styles.nodeItem, impactTarget === n.id ? styles.selectedNode : ''].filter(Boolean).join(' ')}
                   onClick={() => setImpactTarget(impactTarget === n.id ? null : n.id)}
                 >
                   <Badge type={n.type} />
-                  <span className="font-mono text-xs text-zinc-300">{n.name}</span>
+                  <span className={styles.label2}>{n.name}</span>
                 </Card>
               ))}
             </div>
           </div>
 
-          <div className="col-span-3">
+          <div className={styles.div9}>
             <SectionHeader title="Potentially Affected" />
             {impactTarget ? (
               <div>
-                <Card className="p-3 mb-3 border-[#fbbf2433]">
-                  <p className="font-mono text-[10px] text-[#fbbf24] mb-1">Target</p>
-                  <p className="font-mono text-sm text-zinc-100">{CODE_NODES.find((n) => n.id === impactTarget)?.name}</p>
+                <Card className={styles.card}>
+                  <p className={styles.text}>Target</p>
+                  <p className={styles.text2}>{CODE_NODES.find((n) => n.id === impactTarget)?.name}</p>
                 </Card>
-                <div className="space-y-1">
+                <div className={styles.div10}>
                   {impactIds.length > 0 ? (
                     impactIds.map((id) => {
                       const node = CODE_NODES.find((n) => n.id === id)!;
                       return (
-                        <Card key={id} className="flex items-center gap-3 px-3 py-2">
+                        <Card key={id} className={styles.card2}>
                           <Badge type={node.type} />
-                          <span className="font-mono text-xs text-zinc-300">{node.name}</span>
-                          <span className="font-mono text-[9px] text-zinc-600 ml-auto">potentially affected</span>
+                          <span className={styles.label2}>{node.name}</span>
+                          <span className={styles.label3}>potentially affected</span>
                         </Card>
                       );
                     })
@@ -93,7 +92,7 @@ function CodeMapPage() {
                     <EmptyState message="No dependents found" />
                   )}
                 </div>
-                <p className="font-mono text-[9px] text-zinc-700 mt-3 leading-relaxed">
+                <p className={styles.text3}>
                   ⚠ This shows dependency-based potential impact only — not actual compile errors.
                 </p>
               </div>
