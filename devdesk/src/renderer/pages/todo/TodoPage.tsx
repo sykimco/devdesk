@@ -39,6 +39,12 @@ function TodoPage() {
         </button>
       </div>
 
+      <div>
+        <p>진행바</p>
+        <p>78%</p>
+        <p>14/18 DONE</p>
+      </div>
+
       <div className={styles.priorityGroups}>
         {['high', 'medium', 'low'].map((priority) => {
           const group = todos.filter((t) => t.priority === priority);
