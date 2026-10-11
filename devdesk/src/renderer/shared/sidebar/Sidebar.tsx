@@ -27,23 +27,31 @@ function Sidebar() {
           <span className={styles.itemLabel}>Dashboard</span>
         </NavLink>
 
-        <button
-          type="button"
-          aria-expanded={projectsOpen}
-          aria-controls="sidebar-project-list"
-          onClick={() => setProjectsOpen((open) => !open)}
-          className={[
-            styles.navItem,
-            styles.projectToggle,
-            isProjectRoute ? styles.activeNavItem : styles.inactiveNavItem,
-          ].join(' ')}
-        >
-          <Icon name="projects" size={14} />
-          <span className={styles.itemLabel}>Projects</span>
-          <span className={styles.chevron} aria-hidden="true">
+        <div className={styles.projectNavRow}>
+          <NavLink
+            to="/projects"
+            onClick={() => setProjectsOpen(true)}
+            className={[
+              styles.navItem,
+              styles.projectLink,
+              isProjectRoute ? styles.activeNavItem : styles.inactiveNavItem,
+            ].join(' ')}
+          >
+            <Icon name="projects" size={14} />
+            <span className={styles.itemLabel}>Projects</span>
+          </NavLink>
+
+          <button
+            type="button"
+            aria-label={projectsOpen ? '프로젝트 목록 접기' : '프로젝트 목록 펼치기'}
+            aria-expanded={projectsOpen}
+            aria-controls="sidebar-project-list"
+            onClick={() => setProjectsOpen((open) => !open)}
+            className={styles.projectToggle}
+          >
             <Icon name={projectsOpen ? 'chevronDown' : 'chevronRight'} size={12} />
-          </span>
-        </button>
+          </button>
+        </div>
 
         <div id="sidebar-project-list" className={styles.projectList} hidden={!projectsOpen}>
           {PROJECTS.map((project) => (
