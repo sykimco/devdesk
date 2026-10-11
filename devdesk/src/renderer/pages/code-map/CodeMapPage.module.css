@@ -1,88 +1,88 @@
 @reference '../../styles/index.css';
 
-.div {
+.page {
   @apply p-6;
 }
 
-.div2 {
+.pageHeader {
   @apply flex items-center justify-between mb-5;
 }
 
-.heading {
+.pageTitle {
   @apply text-lg font-semibold text-zinc-100;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div3 {
+.toolbar {
   @apply flex items-center gap-2;
 }
 
-.div4 {
+.searchField {
   @apply relative;
 }
 
-.input {
+.searchInput {
   @apply text-xs bg-[#111116] border border-[#1f1f24] rounded px-3 py-1.5 pr-8 text-zinc-300 placeholder-zinc-700 focus:outline-none focus:border-[#3b82f655] w-48;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label {
+.searchIcon {
   @apply absolute right-2 top-1/2 -translate-y-1/2 text-zinc-700;
 }
 
-.div5 {
+.tabGroup {
   @apply flex items-center border border-[#1f1f24] rounded overflow-hidden;
 }
 
-.div6 {
+.impactLayout {
   @apply grid grid-cols-5 gap-4;
 }
 
-.div7 {
+.targetColumn {
   @apply col-span-2;
 }
 
-.div8 {
+.nodeList {
   @apply space-y-1.5;
 }
 
-.label2 {
+.nodeName {
   @apply text-xs text-zinc-300;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div9 {
+.resultsColumn {
   @apply col-span-3;
 }
 
-.card {
+.targetCard {
   @apply p-3 mb-3 border-[#fbbf2433];
 }
 
-.text {
+.targetLabel {
   @apply text-[10px] text-[#fbbf24] mb-1;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text2 {
+.targetName {
   @apply text-sm text-zinc-100;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div10 {
+.impactList {
   @apply space-y-1;
 }
 
-.card2 {
+.impactedNode {
   @apply flex items-center gap-3 px-3 py-2;
 }
 
-.label3 {
+.impactHint {
   @apply text-[9px] text-zinc-600 ml-auto;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text3 {
+.impactDisclaimer {
   @apply text-[9px] text-zinc-700 mt-3 leading-relaxed;
   font-family: 'JetBrains Mono', monospace;
 }

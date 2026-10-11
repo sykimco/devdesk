@@ -17,22 +17,22 @@ function CodeMapPage() {
   const impactIds = impactTarget ? findImpactedNodeIds(impactTarget, CODE_EDGES) : [];
 
   return (
-    <div className={styles.div}>
-      <div className={styles.div2}>
-        <h1 className={styles.heading}>Code Map</h1>
-        <div className={styles.div3}>
-          <div className={styles.div4}>
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <h1 className={styles.pageTitle}>Code Map</h1>
+        <div className={styles.toolbar}>
+          <div className={styles.searchField}>
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search class..."
-              className={styles.input}
+              className={styles.searchInput}
             />
-            <span className={styles.label}>
+            <span className={styles.searchIcon}>
               <Icon name="search" size={12} />
             </span>
           </div>
-          <div className={styles.div5}>
+          <div className={styles.tabGroup}>
             {(['graph', 'impact'] as const).map((t) => (
               <button
                 key={t}
@@ -51,10 +51,10 @@ function CodeMapPage() {
       )}
 
       {tab === 'impact' && (
-        <div className={styles.div6}>
-          <div className={styles.div7}>
+        <div className={styles.impactLayout}>
+          <div className={styles.targetColumn}>
             <SectionHeader title="Select Target Node" />
-            <div className={styles.div8}>
+            <div className={styles.nodeList}>
               {CODE_NODES.map((n) => (
                 <Card
                   key={n.id}
@@ -62,29 +62,29 @@ function CodeMapPage() {
                   onClick={() => setImpactTarget(impactTarget === n.id ? null : n.id)}
                 >
                   <Badge type={n.type} />
-                  <span className={styles.label2}>{n.name}</span>
+                  <span className={styles.nodeName}>{n.name}</span>
                 </Card>
               ))}
             </div>
           </div>
 
-          <div className={styles.div9}>
+          <div className={styles.resultsColumn}>
             <SectionHeader title="Potentially Affected" />
             {impactTarget ? (
               <div>
-                <Card className={styles.card}>
-                  <p className={styles.text}>Target</p>
-                  <p className={styles.text2}>{CODE_NODES.find((n) => n.id === impactTarget)?.name}</p>
+                <Card className={styles.targetCard}>
+                  <p className={styles.targetLabel}>Target</p>
+                  <p className={styles.targetName}>{CODE_NODES.find((n) => n.id === impactTarget)?.name}</p>
                 </Card>
-                <div className={styles.div10}>
+                <div className={styles.impactList}>
                   {impactIds.length > 0 ? (
                     impactIds.map((id) => {
                       const node = CODE_NODES.find((n) => n.id === id)!;
                       return (
-                        <Card key={id} className={styles.card2}>
+                        <Card key={id} className={styles.impactedNode}>
                           <Badge type={node.type} />
-                          <span className={styles.label2}>{node.name}</span>
-                          <span className={styles.label3}>potentially affected</span>
+                          <span className={styles.nodeName}>{node.name}</span>
+                          <span className={styles.impactHint}>potentially affected</span>
                         </Card>
                       );
                     })
@@ -92,7 +92,7 @@ function CodeMapPage() {
                     <EmptyState message="No dependents found" />
                   )}
                 </div>
-                <p className={styles.text3}>
+                <p className={styles.impactDisclaimer}>
                   ⚠ This shows dependency-based potential impact only — not actual compile errors.
                 </p>
               </div>
