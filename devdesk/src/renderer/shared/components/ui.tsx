@@ -45,7 +45,7 @@ export function Icon({ name, size = 16 }: { name: string; size?: number }) {
 export function Badge({ type }: { type: NodeType }) {
   return (
     <span
-      className={styles.label}
+      className={styles.nodeBadge}
       style={{ color: NODE_COLORS[type], background: NODE_BG[type], border: `1px solid ${NODE_COLORS[type]}22` }}
     >
       {type}
@@ -56,7 +56,7 @@ export function Badge({ type }: { type: NodeType }) {
 export function MethodBadge({ method }: { method: string }) {
   return (
     <span
-      className={styles.label2}
+      className={styles.methodBadge}
       style={{ color: METHOD_COLORS[method], background: `${METHOD_COLORS[method]}18`, border: `1px solid ${METHOD_COLORS[method]}33` }}
     >
       {method}
@@ -68,7 +68,7 @@ export function ChangeBadge({ type }: { type: ChangeType }) {
   const c = CHANGE_BADGE[type];
   return (
     <span
-      className={styles.label3}
+      className={styles.changeBadge}
       style={{ color: c.color, background: `${c.color}22` }}
     >
       {c.label}
@@ -78,13 +78,13 @@ export function ChangeBadge({ type }: { type: ChangeType }) {
 
 export function PriorityDot({ priority }: { priority: 'high' | 'medium' | 'low' }) {
   const colors = { high: '#f87171', medium: '#fbbf24', low: '#6b7280' };
-  return <span className={styles.label4} style={{ background: colors[priority] }} />;
+  return <span className={styles.priorityDot} style={{ background: colors[priority] }} />;
 }
 
 export function SectionHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className={styles.div}>
-      <h2 className={styles.heading}>{title}</h2>
+    <div className={styles.sectionHeading}>
+      <h2 className={styles.sectionTitle}>{title}</h2>
       {action}
     </div>
   );
@@ -103,16 +103,16 @@ export function Card({ children, className = '', onClick }: { children: ReactNod
 
 export function StatTile({ label, value, accent }: { label: string; value: string | number; accent?: string }) {
   return (
-    <Card className={styles.card}>
-      <p className={styles.text}>{label}</p>
-      <p className={styles.text2} style={{ color: accent || '#e4e4e7' }}>{value}</p>
+    <Card className={styles.statCard}>
+      <p className={styles.statLabel}>{label}</p>
+      <p className={styles.statValue} style={{ color: accent || '#e4e4e7' }}>{value}</p>
     </Card>
   );
 }
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className={styles.div2}>
+    <div className={styles.emptyState}>
       {message}
     </div>
   );

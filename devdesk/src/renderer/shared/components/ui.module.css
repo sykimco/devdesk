@@ -1,48 +1,48 @@
 @reference '../../styles/index.css';
 
-.label {
+.nodeBadge {
   @apply text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label2 {
+.methodBadge {
   @apply text-[10px] px-1.5 py-0.5 rounded font-semibold tracking-wider;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label3 {
+.changeBadge {
   @apply text-[10px] w-4 h-4 flex items-center justify-center rounded font-bold;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label4 {
+.priorityDot {
   @apply w-1.5 h-1.5 rounded-full inline-block;
 }
 
-.div {
+.sectionHeading {
   @apply flex items-center justify-between mb-4;
 }
 
-.heading {
+.sectionTitle {
   @apply text-xs tracking-widest uppercase text-zinc-500;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.card {
+.statCard {
   @apply p-4;
 }
 
-.text {
+.statLabel {
   @apply text-[10px] uppercase tracking-widest text-zinc-500 mb-2;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text2 {
+.statValue {
   @apply text-2xl font-semibold;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div2 {
+.emptyState {
   @apply flex items-center justify-center py-12 text-zinc-600 text-xs;
   font-family: 'JetBrains Mono', monospace;
 }
