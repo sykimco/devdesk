@@ -30,15 +30,15 @@ function DashboardPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
+      <header className={styles.pageHeader}>
         <div>
-          <h1 className={styles.heading}>Dashboard</h1>
-          <p className={styles.text}>{dateLabel} · {activeProjects.length} active projects</p>
+          <h1 className={styles.pageTitle}>Dashboard</h1>
+          <p className={styles.dateSummary}>{dateLabel} · {activeProjects.length} active projects</p>
         </div>
         <button
           type="button"
           onClick={() => navigate('/projects/new')}
-          className={styles.button}
+          className={styles.newProjectButton}
         >
           <Icon name="plus" size={13} /> New Project
         </button>
@@ -50,7 +50,7 @@ function DashboardPage() {
         onOpenProject={(projectId) => navigate(`/projects/${projectId}`)}
       />
 
-      <div className={styles.div}>
+      <div className={styles.workGrid}>
         <OpenTodosSection
           todos={openTodos.slice(0, 3)}
           projects={PROJECTS}
@@ -68,7 +68,7 @@ function DashboardPage() {
 
       <section>
         <SectionHeader title="Overview" />
-        <div className={styles.div2}>
+        <div className={styles.overviewGrid}>
           <StatTile label="Active Projects" value={activeProjects.length} accent="#22d3ee" />
           <StatTile label="Open TODOs" value={openTodos.length} accent="#fbbf24" />
           <StatTile label="Sessions Total" value={SESSIONS.length} accent="#4ade80" />
