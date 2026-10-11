@@ -10,14 +10,14 @@ type RecentActivitySectionProps = {
 
 export default function RecentActivitySection({ sessions, recentError, onOpenSessions }: RecentActivitySectionProps) {
   return (
-    <div className={styles.div}>
+    <div className={styles.activityGrid}>
       <section>
         <SectionHeader title="Recent Sessions" />
-        <Card className={styles.card}>
+        <Card className={styles.sessionList}>
           {sessions.map((session) => (
-            <button key={session.id} type="button" onClick={onOpenSessions} className={styles.button}>
-              <p className={styles.text}>{session.projectName}</p>
-              <p className={styles.text2}>{session.startedAt.split(' ')[0]} · {session.duration}</p>
+            <button key={session.id} type="button" onClick={onOpenSessions} className={styles.sessionItem}>
+              <p className={styles.sessionProject}>{session.projectName}</p>
+              <p className={styles.sessionMeta}>{session.startedAt.split(' ')[0]} · {session.duration}</p>
             </button>
           ))}
         </Card>
@@ -25,12 +25,12 @@ export default function RecentActivitySection({ sessions, recentError, onOpenSes
       <section>
         <SectionHeader title="Latest Error" />
         {recentError && (
-          <Card className={styles.card2}>
-            <p className={styles.text3}>{recentError.title}</p>
-            <p className={styles.text4}>Solved {recentError.solvedAt}</p>
-            <div className={styles.div2}>
+          <Card className={styles.errorCard}>
+            <p className={styles.errorTitle}>{recentError.title}</p>
+            <p className={styles.solvedAt}>Solved {recentError.solvedAt}</p>
+            <div className={styles.tagList}>
               {recentError.tags.map((tag) => (
-                <span key={tag} className={styles.label}>{tag}</span>
+                <span key={tag} className={styles.errorTag}>{tag}</span>
               ))}
             </div>
           </Card>
