@@ -1,92 +1,92 @@
 @reference '../../../styles/index.css';
 
-.div {
+.graphLayout {
   @apply flex gap-4;
 }
 
-.div2 {
+.graphColumn {
   @apply flex-1;
 }
 
-.card {
+.graphCard {
   @apply overflow-hidden;
 }
 
-.svg {
+.graphCanvas {
   @apply select-none;
 }
 
-.g {
+.graphNode {
   @apply cursor-pointer;
 }
 
-.text {
+.highlightMark {
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div3 {
+.legend {
   @apply flex items-center gap-4 mt-3 px-1;
 }
 
-.div4 {
+.nodeRow {
   @apply flex items-center gap-1.5;
 }
 
-.label {
+.legendSwatch {
   @apply w-2 h-2 rounded-sm;
 }
 
-.label2 {
+.legendName {
   @apply text-[9px] text-zinc-600 capitalize;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label3 {
+.legendHint {
   @apply text-[9px] text-zinc-700 ml-auto;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div5 {
+.detailPanel {
   @apply w-56 flex-shrink-0 space-y-3;
 }
 
-.card2 {
+.detailCard {
   @apply p-3;
 }
 
-.div6 {
+.detailHeader {
   @apply flex items-center justify-between mb-2;
 }
 
-.button {
+.closeButton {
   @apply text-zinc-600 hover:text-zinc-400;
 }
 
-.text2 {
+.nodeName {
   @apply text-sm font-semibold text-zinc-100 mb-1;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text3 {
+.nodePath {
   @apply text-[9px] text-zinc-600 leading-relaxed break-all;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text4 {
+.relationHeading {
   @apply text-[10px] uppercase tracking-widest text-zinc-600 mb-2;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div7 {
+.relationList {
   @apply space-y-1.5;
 }
 
-.label4 {
+.relationArrow {
   @apply text-[9px] text-zinc-600;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label5 {
+.relationNodeName {
   @apply text-xs cursor-pointer;
   font-family: 'JetBrains Mono', monospace;
 }

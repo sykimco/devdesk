@@ -18,10 +18,10 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
     : [];
 
   return (
-    <div className={styles.div}>
-      <div className={styles.div2}>
-        <Card className={styles.card}>
-          <svg width="100%" viewBox="0 0 780 500" className={styles.svg}>
+    <div className={styles.graphLayout}>
+      <div className={styles.graphColumn}>
+        <Card className={styles.graphCard}>
+          <svg width="100%" viewBox="0 0 780 500" className={styles.graphCanvas}>
             <defs>
               <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
                 <path d="M0,0 L0,6 L8,3 z" fill="#2a2a32" />
@@ -83,7 +83,7 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
                   onClick={() => setSelected(isSelected ? null : node.id)}
                   onMouseEnter={() => setHovered(node.id)}
                   onMouseLeave={() => setHovered(null)}
-                  className={styles.g}
+                  className={styles.graphNode}
                   style={{ opacity: dim ? 0.25 : 1 }}
                 >
                   <rect
@@ -95,7 +95,7 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
                     strokeWidth={isSelected ? 1.5 : 1}
                   />
                   {isHighlight && (
-                    <text x="40" y="-6" className={styles.text} fontSize="10" fill="#fbbf24">★</text>
+                    <text x="40" y="-6" className={styles.highlightMark} fontSize="10" fill="#fbbf24">★</text>
                   )}
                   <text
                     textAnchor="middle"
@@ -114,39 +114,39 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
         </Card>
 
         {/* Legend */}
-        <div className={styles.div3}>
+        <div className={styles.legend}>
           {Object.entries(NODE_COLORS).slice(0, 5).map(([type, color]) => (
-            <div key={type} className={styles.div4}>
-              <span className={styles.label} style={{ background: color }} />
-              <span className={styles.label2}>{type}</span>
+            <div key={type} className={styles.nodeRow}>
+              <span className={styles.legendSwatch} style={{ background: color }} />
+              <span className={styles.legendName}>{type}</span>
             </div>
           ))}
-          <span className={styles.label3}>Click node to inspect</span>
+          <span className={styles.legendHint}>Click node to inspect</span>
         </div>
       </div>
 
       {/* Node Detail Panel */}
       {selectedNode && (
-        <div className={styles.div5}>
-          <Card className={styles.card2}>
-            <div className={styles.div6}>
+        <div className={styles.detailPanel}>
+          <Card className={styles.detailCard}>
+            <div className={styles.detailHeader}>
               <Badge type={selectedNode.type} />
-              <button onClick={() => setSelected(null)} className={styles.button}>
+              <button onClick={() => setSelected(null)} className={styles.closeButton}>
                 <Icon name="x" size={12} />
               </button>
             </div>
-            <p className={styles.text2}>{selectedNode.name}</p>
-            <p className={styles.text3}>{selectedNode.path}</p>
+            <p className={styles.nodeName}>{selectedNode.name}</p>
+            <p className={styles.nodePath}>{selectedNode.path}</p>
           </Card>
 
           {uses.length > 0 && (
-            <Card className={styles.card2}>
-              <p className={styles.text4}>Uses</p>
-              <div className={styles.div7}>
+            <Card className={styles.detailCard}>
+              <p className={styles.relationHeading}>Uses</p>
+              <div className={styles.relationList}>
                 {(uses as CodeNode[]).map((n) => (
-                  <div key={n.id} className={styles.div4} onClick={() => setSelected(n.id)}>
-                    <span className={styles.label4}>→</span>
-                    <span className={styles.label5} style={{ color: NODE_COLORS[n.type] }}>{n.name}</span>
+                  <div key={n.id} className={styles.nodeRow} onClick={() => setSelected(n.id)}>
+                    <span className={styles.relationArrow}>→</span>
+                    <span className={styles.relationNodeName} style={{ color: NODE_COLORS[n.type] }}>{n.name}</span>
                   </div>
                 ))}
               </div>
@@ -154,13 +154,13 @@ function CodeMapGraph({ highlightIds }: { highlightIds: string[] }) {
           )}
 
           {usedBy.length > 0 && (
-            <Card className={styles.card2}>
-              <p className={styles.text4}>Used By</p>
-              <div className={styles.div7}>
+            <Card className={styles.detailCard}>
+              <p className={styles.relationHeading}>Used By</p>
+              <div className={styles.relationList}>
                 {(usedBy as CodeNode[]).map((n) => (
-                  <div key={n.id} className={styles.div4} onClick={() => setSelected(n.id)}>
-                    <span className={styles.label4}>←</span>
-                    <span className={styles.label5} style={{ color: NODE_COLORS[n.type] }}>{n.name}</span>
+                  <div key={n.id} className={styles.nodeRow} onClick={() => setSelected(n.id)}>
+                    <span className={styles.relationArrow}>←</span>
+                    <span className={styles.relationNodeName} style={{ color: NODE_COLORS[n.type] }}>{n.name}</span>
                   </div>
                 ))}
               </div>
