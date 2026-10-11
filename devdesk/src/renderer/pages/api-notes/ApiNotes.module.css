@@ -4,77 +4,77 @@
   @apply p-6 max-w-5xl;
 }
 
-.div {
+.pageHeader {
   @apply flex items-center justify-between mb-5;
 }
 
-.heading {
+.pageTitle {
   @apply text-lg font-semibold text-zinc-100;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.button {
+.newNoteButton {
   @apply flex items-center gap-1.5 text-xs px-3 py-1.5 rounded bg-[#3b82f610] text-[#3b82f6] border border-[#3b82f633] hover:bg-[#3b82f620];
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div2 {
+.notesLayout {
   @apply grid grid-cols-5 gap-4;
 }
 
-.div3 {
+.noteList {
   @apply col-span-2 space-y-1.5;
 }
 
-.div4 {
+.noteSummary {
   @apply min-w-0;
 }
 
-.text {
+.noteName {
   @apply text-xs text-zinc-300 font-medium truncate;
 }
 
-.text2 {
+.noteEndpoint {
   @apply text-[10px] text-zinc-600 truncate;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div5 {
+.detailPanel {
   @apply col-span-3;
 }
 
-.card {
+.detailCard {
   @apply p-4;
 }
 
-.div6 {
+.endpointHeader {
   @apply flex items-center gap-3 mb-4;
 }
 
-.label {
+.endpoint {
   @apply text-sm text-zinc-200;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text3 {
+.description {
   @apply text-xs text-zinc-400 mb-4 leading-relaxed;
 }
 
-.div7 {
+.requestSection {
   @apply mb-3;
 }
 
-.text4 {
+.codeLabel {
   @apply text-[10px] uppercase tracking-widest text-zinc-600 mb-2;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.pre {
+.requestCode {
   @apply text-[11px] bg-[#0a0a0c] border border-[#1f1f24] rounded p-3 text-zinc-400 overflow-x-auto;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.pre2 {
+.responseCode {
   @apply text-[11px] bg-[#0a0a0c] border border-[#1f1f24] rounded p-3 text-[#4ade80] overflow-x-auto;
   font-family: 'JetBrains Mono', monospace;
 }

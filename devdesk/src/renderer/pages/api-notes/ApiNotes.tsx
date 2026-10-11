@@ -9,14 +9,14 @@ function ApiNotesPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.div}>
-        <h1 className={styles.heading}>API Notes</h1>
-        <button className={styles.button}>
+      <div className={styles.pageHeader}>
+        <h1 className={styles.pageTitle}>API Notes</h1>
+        <button className={styles.newNoteButton}>
           <Icon name="plus" size={13} /> New
         </button>
       </div>
-      <div className={styles.div2}>
-        <div className={styles.div3}>
+      <div className={styles.notesLayout}>
+        <div className={styles.noteList}>
           {API_NOTES.map((a) => (
             <Card
               key={a.id}
@@ -24,31 +24,31 @@ function ApiNotesPage() {
               onClick={() => setSelected(a)}
             >
               <MethodBadge method={a.method} />
-              <div className={styles.div4}>
-                <p className={styles.text}>{a.name}</p>
-                <p className={styles.text2}>{a.endpoint}</p>
+              <div className={styles.noteSummary}>
+                <p className={styles.noteName}>{a.name}</p>
+                <p className={styles.noteEndpoint}>{a.endpoint}</p>
               </div>
             </Card>
           ))}
         </div>
-        <div className={styles.div5}>
+        <div className={styles.detailPanel}>
           {selected ? (
-            <Card className={styles.card}>
-              <div className={styles.div6}>
+            <Card className={styles.detailCard}>
+              <div className={styles.endpointHeader}>
                 <MethodBadge method={selected.method} />
-                <span className={styles.label}>{selected.endpoint}</span>
+                <span className={styles.endpoint}>{selected.endpoint}</span>
               </div>
-              <p className={styles.text3}>{selected.description}</p>
+              <p className={styles.description}>{selected.description}</p>
               {selected.body && (
-                <div className={styles.div7}>
-                  <p className={styles.text4}>Request Body</p>
-                  <pre className={styles.pre}>{selected.body}</pre>
+                <div className={styles.requestSection}>
+                  <p className={styles.codeLabel}>Request Body</p>
+                  <pre className={styles.requestCode}>{selected.body}</pre>
                 </div>
               )}
               {selected.response && (
                 <div>
-                  <p className={styles.text4}>Response</p>
-                  <pre className={styles.pre2}>{selected.response}</pre>
+                  <p className={styles.codeLabel}>Response</p>
+                  <pre className={styles.responseCode}>{selected.response}</pre>
                 </div>
               )}
             </Card>
