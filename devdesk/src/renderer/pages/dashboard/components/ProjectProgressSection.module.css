@@ -1,39 +1,39 @@
 @reference '../../../styles/index.css';
 
-.div {
+.projectGrid {
   @apply grid gap-3 md:grid-cols-2;
 }
 
-.card {
+.projectCard {
   @apply p-4;
 }
 
-.div2 {
+.projectHeader {
   @apply mb-4 flex items-center justify-between gap-3;
 }
 
-.label {
+.projectName {
   @apply text-sm font-medium text-zinc-100;
 }
 
-.label2 {
+.progressPercent {
   @apply text-sm text-[#4ade80];
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div3 {
+.progressTrack {
   @apply h-1.5 overflow-hidden rounded-full bg-[#2a2a30];
 }
 
-.div4 {
+.progressFill {
   @apply h-full rounded-full bg-[#4ade80];
 }
 
-.div5 {
+.projectMeta {
   @apply mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-zinc-500;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label3 {
+.branchName {
   @apply text-[#3b82f6];
 }
