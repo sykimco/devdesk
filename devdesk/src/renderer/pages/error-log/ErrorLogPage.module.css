@@ -4,64 +4,64 @@
   @apply p-6 max-w-3xl;
 }
 
-.div {
+.pageHeader {
   @apply flex items-center justify-between mb-5;
 }
 
-.heading {
+.pageTitle {
   @apply text-lg font-semibold text-zinc-100;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.button {
+.newErrorButton {
   @apply flex items-center gap-1.5 text-xs px-3 py-1.5 rounded bg-[#3b82f610] text-[#3b82f6] border border-[#3b82f633] hover:bg-[#3b82f620];
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div2 {
+.errorList {
   @apply space-y-3;
 }
 
-.card {
+.errorCard {
   @apply p-4;
 }
 
-.div3 {
+.errorHeader {
   @apply flex items-start justify-between mb-2;
 }
 
-.label {
+.errorTitle {
   @apply text-sm font-medium text-zinc-100;
 }
 
-.label2 {
+.solvedAt {
   @apply text-[10px] text-[#4ade80] border border-[#4ade8033] px-1.5 py-0.5 rounded;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text {
+.description {
   @apply text-xs text-zinc-500 leading-relaxed mb-3;
 }
 
-.div4 {
+.solutionPanel {
   @apply bg-[#0a0a0c] border border-[#1f1f24] rounded p-3 mb-3;
 }
 
-.text2 {
+.solutionLabel {
   @apply text-[9px] uppercase tracking-widest text-zinc-600 mb-1.5;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text3 {
+.solutionText {
   @apply text-[11px] text-[#4ade80] leading-relaxed;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div5 {
+.tagList {
   @apply flex flex-wrap gap-1;
 }
 
-.label3 {
+.tag {
   @apply text-[9px] px-1.5 py-0.5 bg-[#18181b] text-zinc-500 rounded border border-[#2a2a30];
   font-family: 'JetBrains Mono', monospace;
 }
