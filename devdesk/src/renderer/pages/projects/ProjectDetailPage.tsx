@@ -2,15 +2,14 @@ import styles from './ProjectDetailPage.module.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
 import { PROJECTS, SESSIONS, TODOS, API_NOTES, ERRORS } from '../../shared/data/mockData';
-import { Card, StatTile, ChangeBadge, PriorityDot, MethodBadge, Icon } from '../../shared/components/ui';
+import { Card, StatTile, ChangeBadge, MethodBadge, Icon, EmptyState } from '../../shared/components/ui';
 import CodeMapGraph from '../code-map/components/CodeMapGraph';
+import TodoPage from '../todo/TodoPage';
 
 function ProjectDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const project = PROJECTS.find((p) => p.id === id) || PROJECTS[0];
-  const [tab, setTab] = useState<'overview' | 'todo' | 'api' | 'errors' | 'sessions' | 'codemap'>('overview');
-
   const projectSessions = SESSIONS.filter((s) => s.projectId === project.id);
   const projectTodos = TODOS.filter((t) => t.projectId === project.id);
   const projectApis = API_NOTES.filter((a) => a.projectId === project.id);
@@ -19,11 +18,14 @@ function ProjectDetailPage() {
   const TABS = [
     { key: 'overview', label: 'Overview' },
     { key: 'todo', label: `TODO (${projectTodos.filter((t) => !t.done).length})` },
-    { key: 'api', label: 'API Notes' },
-    { key: 'errors', label: 'Error Log' },
-    { key: 'sessions', label: 'Sessions' },
+    { key: 'session', label: 'Sessions' },
+    { key: 'git', label: 'Git' },
     { key: 'codemap', label: 'Code Map' },
+    { key: 'datamap', label: 'Data Map' },
+    { key: 'errors', label: 'Error' },
+    { key: 'api', label: 'API' },
   ] as const;
+  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('overview');
 
   return (
     <div className={styles.page}>
@@ -75,6 +77,62 @@ function ProjectDetailPage() {
             <StatTile label="Open TODOs" value={projectTodos.filter((t) => !t.done).length} accent="#fbbf24" />
             <StatTile label="Errors Solved" value={projectErrors.length} accent="#4ade80" />
           </div>
+
+          <div>
+            <p>PROGRESS</p>
+            <p>72%</p>
+            <p>13/18 TODO DONE</p>
+            <p>프로그레스 바</p>
+            <p>TODO 보기</p>
+          </div>
+
+          <div>
+            <p>GIT</p>
+            <p>(체크표시) Repository</p>
+            <p>깃 커밋명</p>
+            <p>깃 커밋된 파일들</p>
+            <p>Git 보기</p>
+          </div>
+
+          <div>
+            <p>Current Todo</p>
+            <p>Status Effect 구현</p>
+            <p>IN_PROGRESS</p>
+          </div>
+
+          <div>
+            <p>Last Development</p>
+            <p>어제 1h 35m</p>
+            <p>3 files changed</p>
+          </div>
+
+          <div>
+            <p>Code Analysis</p>
+            <p>238 nodes</p>
+            <p>412 dependencies</p>
+            <p>Code Map 열기</p>
+          </div>
+
+          <div>
+            <p>Data Analysis</p>
+            <p>84 entities</p>
+            <p>127 relations</p>
+            <p>Data Map 열기</p>
+          </div>
+
+          <div>
+            <p>API NOTES 4</p>
+            <p>POST /api/battle/start</p>
+            <p>API 보기</p>
+          </div>
+
+          <div>
+            <p>Error Log 4</p>
+            <p>Save 슬롯 덮어쓰기</p>
+            <p>Open</p>
+            <p>Errors 보기</p>
+          </div>
+
           {projectSessions[0] && (
             <Card className={styles.contentCard}>
               <p className={styles.lastSessionTitle}>Last Session</p>
@@ -99,7 +157,13 @@ function ProjectDetailPage() {
         </div>
       )}
 
-      {tab === 'sessions' && (
+      {tab === 'todo' && (
+        <div className={styles.todoList}>
+          <TodoPage />
+        </div>
+      )}
+
+      {tab === 'session' && (
         <div className={styles.recordList}>
           {projectSessions.map((s) => (
             <Card key={s.id} className={styles.contentCard}>
@@ -127,35 +191,19 @@ function ProjectDetailPage() {
         </div>
       )}
 
-      {tab === 'todo' && (
-        <div className={styles.todoList}>
-          {projectTodos.map((t) => (
-            <Card key={t.id} className={styles.todoCard}>
-              <input type="checkbox" defaultChecked={t.done} className={styles.todoCheckbox} />
-              <PriorityDot priority={t.priority} />
-              <span className={[styles.todoText, t.done ? styles.completedTodo : styles.openTodo].filter(Boolean).join(' ')}>{t.text}</span>
-              <span className={styles.todoDate}>{t.createdAt}</span>
-            </Card>
-          ))}
+      {tab === 'git' && (
+        <EmptyState message="Git view is not implemented yet" />
+      )}
+
+      {tab === 'codemap' && (
+        <div>
+          <p className={styles.codeMapIntro}>Showing dependency graph for <span className={styles.codeMapProjectName}>{project.name}</span></p>
+          <CodeMapGraph highlightIds={[]} />
         </div>
       )}
 
-      {tab === 'api' && (
-        <div className={styles.recordList}>
-          {projectApis.map((a) => (
-            <Card key={a.id} className={styles.contentCard}>
-              <div className={styles.apiEndpointRow}>
-                <MethodBadge method={a.method} />
-                <span className={styles.factValue}>{a.endpoint}</span>
-                <span className={styles.apiName}>{a.name}</span>
-              </div>
-              <p className={styles.apiDescription}>{a.description}</p>
-              {a.body && (
-                <div className={styles.requestBody}>{a.body}</div>
-              )}
-            </Card>
-          ))}
-        </div>
+      {tab === 'datamap' && (
+        <EmptyState message="Data Map view is not implemented yet" />
       )}
 
       {tab === 'errors' && (
@@ -177,10 +225,21 @@ function ProjectDetailPage() {
         </div>
       )}
 
-      {tab === 'codemap' && (
-        <div>
-          <p className={styles.codeMapIntro}>Showing dependency graph for <span className={styles.codeMapProjectName}>{project.name}</span></p>
-          <CodeMapGraph highlightIds={[]} />
+      {tab === 'api' && (
+        <div className={styles.recordList}>
+          {projectApis.map((a) => (
+            <Card key={a.id} className={styles.contentCard}>
+              <div className={styles.apiEndpointRow}>
+                <MethodBadge method={a.method} />
+                <span className={styles.factValue}>{a.endpoint}</span>
+                <span className={styles.apiName}>{a.name}</span>
+              </div>
+              <p className={styles.apiDescription}>{a.description}</p>
+              {a.body && (
+                <div className={styles.requestBody}>{a.body}</div>
+              )}
+            </Card>
+          ))}
         </div>
       )}
     </div>
