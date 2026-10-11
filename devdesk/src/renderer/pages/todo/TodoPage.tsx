@@ -21,37 +21,37 @@ function TodoPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>TODO</h1>
+      <h1 className={styles.pageTitle}>TODO</h1>
 
-      <div className={styles.div}>
+      <div className={styles.addForm}>
         <input
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && add()}
           placeholder="Add a task..."
-          className={styles.input}
+          className={styles.todoInput}
         />
         <button
           onClick={add}
-          className={styles.button}
+          className={styles.addButton}
         >
           Add
         </button>
       </div>
 
-      <div className={styles.div2}>
+      <div className={styles.priorityGroups}>
         {['high', 'medium', 'low'].map((priority) => {
           const group = todos.filter((t) => t.priority === priority);
           if (!group.length) return null;
           return (
             <div key={priority}>
-              <p className={styles.text}>{priority}</p>
+              <p className={styles.priorityLabel}>{priority}</p>
               {group.map((t) => (
-                <Card key={t.id} className={styles.card}>
-                  <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} className={styles.input2} />
+                <Card key={t.id} className={styles.todoItem}>
+                  <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} className={styles.todoCheckbox} />
                   <PriorityDot priority={t.priority} />
                   <span className={[styles.todoText, t.done ? styles.completedTodo : styles.openTodo].filter(Boolean).join(' ')}>{t.text}</span>
-                  <span className={styles.label}>{t.createdAt}</span>
+                  <span className={styles.createdAt}>{t.createdAt}</span>
                 </Card>
               ))}
             </div>
