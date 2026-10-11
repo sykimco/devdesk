@@ -22,40 +22,40 @@ export default function DevelopmentSection({
   return (
     <section>
       <SectionHeader title={project ? `${project.name} · Development` : 'Development'} />
-      <Card className={styles.card}>
-        <p className={styles.text}>Progress is calculated from TODO status.</p>
-        <div className={styles.div}>
-          <Card className={styles.card2}>
-            <p className={styles.text2}>Current TODO</p>
-            <p className={styles.text3}>{currentTodo?.text ?? 'No open TODO'}</p>
-            <p className={styles.text4}>{currentTodo ? 'TODO' : 'DONE'}</p>
+      <Card className={styles.developmentCard}>
+        <p className={styles.progressNote}>Progress is calculated from TODO status.</p>
+        <div className={styles.detailGrid}>
+          <Card className={styles.detailCard}>
+            <p className={styles.detailLabel}>Current TODO</p>
+            <p className={styles.currentTodo}>{currentTodo?.text ?? 'No open TODO'}</p>
+            <p className={styles.todoStatus}>{currentTodo ? 'TODO' : 'DONE'}</p>
           </Card>
-          <Card className={styles.card2}>
-            <p className={styles.text2}>Last Development</p>
-            <p className={styles.text5}>{lastSession?.startedAt ?? 'No session'}</p>
-            <p className={styles.text6}>
+          <Card className={styles.detailCard}>
+            <p className={styles.detailLabel}>Last Development</p>
+            <p className={styles.detailValue}>{lastSession?.startedAt ?? 'No session'}</p>
+            <p className={styles.detailMeta}>
               {lastSession ? `${lastSession.duration} · ${lastSession.changedFiles.length} files changed` : 'No changes recorded'}
             </p>
           </Card>
         </div>
-        <Card className={styles.card2}>
-          <p className={styles.text2}>Git</p>
-          <p className={styles.text5}>{project?.branch ?? 'No project'}</p>
-          <p className={styles.text6}>
+        <Card className={styles.detailCard}>
+          <p className={styles.detailLabel}>Git</p>
+          <p className={styles.detailValue}>{project?.branch ?? 'No project'}</p>
+          <p className={styles.detailMeta}>
             {lastSession ? `${lastSession.changedFiles.length} files in last sample session` : 'No session data'}
           </p>
         </Card>
-        <div className={styles.div}>
-          <Card className={styles.card2}>
-            <p className={styles.text2}>Code Analysis</p>
-            <p className={styles.text5}>{codeNodeCount} nodes · {codeEdgeCount} dependencies</p>
-            <button type="button" onClick={onOpenCodeMap} className={styles.button}>
+        <div className={styles.detailGrid}>
+          <Card className={styles.detailCard}>
+            <p className={styles.detailLabel}>Code Analysis</p>
+            <p className={styles.detailValue}>{codeNodeCount} nodes · {codeEdgeCount} dependencies</p>
+            <button type="button" onClick={onOpenCodeMap} className={styles.codeMapLink}>
               Open sample Code Map →
             </button>
           </Card>
-          <Card className={styles.card2}>
-            <p className={styles.text2}>Data Analysis</p>
-            <p className={styles.text7}>No analysis data yet</p>
+          <Card className={styles.detailCard}>
+            <p className={styles.detailLabel}>Data Analysis</p>
+            <p className={styles.emptyAnalysis}>No analysis data yet</p>
           </Card>
         </div>
       </Card>
