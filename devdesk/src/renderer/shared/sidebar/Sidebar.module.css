@@ -1,37 +1,37 @@
 @reference '../../styles/index.css';
 
-.nav {
+.sidebar {
   @apply w-52 flex-shrink-0 flex flex-col border-r border-[#1f1f24] bg-[#0a0a0c];
 }
 
-.div {
+.brand {
   @apply px-5 py-4 border-b border-[#1f1f24];
 }
 
-.label {
+.brandName {
   @apply text-sm font-semibold tracking-tight text-zinc-100;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label2 {
+.version {
   @apply text-[9px] text-zinc-600 ml-2 tracking-widest uppercase;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div2 {
+.navigation {
   @apply flex-1 py-3;
 }
 
-.label3 {
+.itemLabel {
   @apply tracking-wide;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div3 {
+.sessionFooter {
   @apply px-4 py-3 border-t border-[#1f1f24];
 }
 
-.text {
+.sessionStatus {
   @apply text-[9px] text-zinc-700 tracking-widest uppercase;
   font-family: 'JetBrains Mono', monospace;
 }

@@ -10,12 +10,12 @@ function Sidebar() {
   const isProjectRoute = pathname === '/projects' || pathname.startsWith('/projects/');
 
   return (
-    <nav className={styles.nav}>
-      <div className={styles.div}>
-        <span className={styles.label}>DevDesk</span>
-        <span className={styles.label2}>v0.1</span>
+    <nav className={styles.sidebar}>
+      <div className={styles.brand}>
+        <span className={styles.brandName}>DevDesk</span>
+        <span className={styles.version}>v0.1</span>
       </div>
-      <div className={styles.div2}>
+      <div className={styles.navigation}>
         <NavLink
           to="/"
           end
@@ -24,7 +24,7 @@ function Sidebar() {
           }
         >
           <Icon name="dashboard" size={14} />
-          <span className={styles.label3}>Dashboard</span>
+          <span className={styles.itemLabel}>Dashboard</span>
         </NavLink>
 
         <button
@@ -39,7 +39,7 @@ function Sidebar() {
           ].join(' ')}
         >
           <Icon name="projects" size={14} />
-          <span className={styles.label3}>Projects</span>
+          <span className={styles.itemLabel}>Projects</span>
           <span className={styles.chevron} aria-hidden="true">
             <Icon name={projectsOpen ? 'chevronDown' : 'chevronRight'} size={12} />
           </span>
@@ -55,7 +55,7 @@ function Sidebar() {
               }
             >
               <Icon name="projects" size={14} />
-              <span className={styles.label3}>{project.name}</span>
+              <span className={styles.itemLabel}>{project.name}</span>
             </NavLink>
           ))}
           <NavLink
@@ -65,12 +65,12 @@ function Sidebar() {
             }
           >
             <Icon name="plus" size={14} />
-            <span className={styles.label3}>New Project</span>
+            <span className={styles.itemLabel}>New Project</span>
           </NavLink>
         </div>
       </div>
-      <div className={styles.div3}>
-        <p className={styles.text}>No active session</p>
+      <div className={styles.sessionFooter}>
+        <p className={styles.sessionStatus}>No active session</p>
       </div>
     </nav>
   );
