@@ -29,39 +29,39 @@ function SearchPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>Search</h1>
-      <div className={styles.div}>
+      <h1 className={styles.pageTitle}>Search</h1>
+      <div className={styles.searchField}>
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search projects, todos, errors, classes..."
-          className={styles.input}
+          className={styles.searchInput}
           autoFocus
         />
-        <span className={styles.label}>
+        <span className={styles.searchIcon}>
           <Icon name="search" size={14} />
         </span>
       </div>
       {results.length > 0 ? (
-        <div className={styles.div2}>
+        <div className={styles.resultList}>
           {results.map((r) => (
             <Card
               key={`${r.type}-${r.id}`}
-              className={styles.card}
+              className={styles.resultItem}
               onClick={() => navigate(r.href)}
             >
-              <span className={styles.label2}>
+              <span className={styles.resultType}>
                 {TYPE_LABELS[r.type]}
               </span>
-              <span className={styles.label3}>{r.title}</span>
-              <span className={styles.label4}>{r.subtitle}</span>
+              <span className={styles.resultTitle}>{r.title}</span>
+              <span className={styles.resultSubtitle}>{r.subtitle}</span>
             </Card>
           ))}
         </div>
       ) : query.length >= 2 ? (
         <EmptyState message="No results" />
       ) : (
-        <p className={styles.text}>Type at least 2 characters to search</p>
+        <p className={styles.emptyPrompt}>Type at least 2 characters to search</p>
       )}
     </div>
   );
