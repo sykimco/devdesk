@@ -12,8 +12,8 @@ function SessionsPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.div}>
-        <h1 className={styles.heading}>Sessions</h1>
+      <div className={styles.pageHeader}>
+        <h1 className={styles.pageTitle}>Sessions</h1>
         <button
           onClick={() => setActiveSession((v) => !v)}
           className={[styles.sessionButton, activeSession
@@ -26,12 +26,12 @@ function SessionsPage() {
       </div>
 
       {activeSession && (
-        <Card className={styles.card}>
-          <div className={styles.div2}>
-            <span className={styles.label} />
-            <span className={styles.label2}>Active Session</span>
+        <Card className={styles.activeSessionCard}>
+          <div className={styles.activeSessionHeader}>
+            <span className={styles.statusDot} />
+            <span className={styles.activeSessionLabel}>Active Session</span>
           </div>
-          <div className={styles.div3}>
+          <div className={styles.sessionFacts}>
             {[
               ['Project', 'Ashen Heaven'],
               ['Branch', 'feat/battle-status'],
@@ -39,16 +39,16 @@ function SessionsPage() {
               ['Commit', 'e9b14fa'],
             ].map(([k, v]) => (
               <div key={k}>
-                <p className={styles.text}>{k}</p>
-                <p className={styles.text2}>{v}</p>
+                <p className={styles.factLabel}>{k}</p>
+                <p className={styles.factValue}>{v}</p>
               </div>
             ))}
           </div>
         </Card>
       )}
 
-      <div className={styles.div4}>
-        <div className={styles.div5}>
+      <div className={styles.sessionLayout}>
+        <div className={styles.historyList}>
           <SectionHeader title={`History (${SESSIONS.length})`} />
           {SESSIONS.map((s) => (
             <Card
@@ -56,22 +56,22 @@ function SessionsPage() {
               className={[styles.sessionItem, selected?.id === s.id ? styles.selectedSession : ''].filter(Boolean).join(' ')}
               onClick={() => setSelected(s)}
             >
-              <div className={styles.div6}>
-                <span className={styles.label3}>{s.projectName}</span>
-                <span className={styles.label4}>{s.duration}</span>
+              <div className={styles.historyItemHeader}>
+                <span className={styles.historyProject}>{s.projectName}</span>
+                <span className={styles.historyDuration}>{s.duration}</span>
               </div>
-              <p className={styles.text3}>{s.startedAt}</p>
-              <p className={styles.text4}>{s.summary}</p>
+              <p className={styles.historyDate}>{s.startedAt}</p>
+              <p className={styles.historySummary}>{s.summary}</p>
             </Card>
           ))}
         </div>
 
-        <div className={styles.div7}>
+        <div className={styles.detailPanel}>
           {selected ? (
-            <div className={styles.div8}>
+            <div className={styles.detailStack}>
               <SectionHeader title="Session Detail" />
-              <Card className={styles.card2}>
-                <div className={styles.div9}>
+              <Card className={styles.detailCard}>
+                <div className={styles.detailFacts}>
                   {[
                     ['Project', selected.projectName],
                     ['Branch', selected.branch],
@@ -80,57 +80,57 @@ function SessionsPage() {
                     ['Start Commit', selected.startCommit],
                     ['End Commit', selected.endCommit],
                   ].map(([k, v]) => (
-                    <div key={k} className={styles.div10}>
-                      <span className={styles.label5}>{k}</span>
-                      <span className={styles.label6}>{v}</span>
+                    <div key={k} className={styles.factRow}>
+                      <span className={styles.detailLabel}>{k}</span>
+                      <span className={styles.detailValue}>{v}</span>
                     </div>
                   ))}
                 </div>
 
-                <div className={styles.div11}>
-                  <p className={styles.text5}>Summary</p>
-                  <p className={styles.text6}>{selected.summary}</p>
+                <div className={styles.detailSection}>
+                  <p className={styles.detailHeading}>Summary</p>
+                  <p className={styles.detailBody}>{selected.summary}</p>
                 </div>
 
                 {selected.nextTask && (
-                  <div className={styles.div11}>
-                    <p className={styles.text5}>Next Task</p>
-                    <p className={styles.text7}>{selected.nextTask}</p>
+                  <div className={styles.detailSection}>
+                    <p className={styles.detailHeading}>Next Task</p>
+                    <p className={styles.nextTask}>{selected.nextTask}</p>
                   </div>
                 )}
 
                 {selected.memo && (
-                  <div className={styles.div12}>
-                    <p className={styles.text5}>Memo</p>
-                    <p className={styles.text6}>{selected.memo}</p>
+                  <div className={styles.memoSection}>
+                    <p className={styles.detailHeading}>Memo</p>
+                    <p className={styles.detailBody}>{selected.memo}</p>
                   </div>
                 )}
               </Card>
 
-              <Card className={styles.card2}>
-                <p className={styles.text8}>Changed Files</p>
-                <div className={styles.div13}>
+              <Card className={styles.detailCard}>
+                <p className={styles.detailSectionTitle}>Changed Files</p>
+                <div className={styles.itemList}>
                   {selected.changedFiles.map((f) => (
-                    <div key={f.path} className={styles.div14}>
+                    <div key={f.path} className={styles.fileRow}>
                       <ChangeBadge type={f.type} />
-                      <span className={styles.label7}>{f.path}</span>
+                      <span className={styles.fileText}>{f.path}</span>
                     </div>
                   ))}
                 </div>
               </Card>
 
-              <Card className={styles.card2}>
-                <p className={styles.text8}>Commits</p>
-                <div className={styles.div13}>
+              <Card className={styles.detailCard}>
+                <p className={styles.detailSectionTitle}>Commits</p>
+                <div className={styles.itemList}>
                   {selected.commits.map((c) => (
-                    <p key={c} className={styles.label7}>{c}</p>
+                    <p key={c} className={styles.fileText}>{c}</p>
                   ))}
                 </div>
               </Card>
 
               <button
                 onClick={() => navigate('/code-map')}
-                className={styles.button}
+                className={styles.codeMapButton}
               >
                 View Changes on Code Map →
               </button>
