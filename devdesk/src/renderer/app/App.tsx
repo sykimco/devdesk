@@ -21,23 +21,23 @@ function App() {
   }, [canGoBack, navigate]);
 
   return (
-    <div className={styles.div}>
+    <div className={styles.appShell}>
       <Sidebar />
-      <main className={styles.main}>
-        <div className={styles.div2}>
+      <main className={styles.mainPanel}>
+        <div className={styles.toolbar}>
           <button
             type="button"
             onClick={() => navigate(-1)}
             disabled={!canGoBack}
             aria-label="뒤로가기"
             title="뒤로가기 (Alt + ←)"
-            className={styles.button}
+            className={styles.backButton}
           >
             ←
           </button>
-          <span className={styles.label}>{location.pathname}</span>
+          <span className={styles.currentPath}>{location.pathname}</span>
         </div>
-        <div className={styles.div3}>
+        <div className={styles.pageContent}>
           <Outlet />
         </div>
       </main>

@@ -1,27 +1,27 @@
 @reference '../styles/index.css';
 
-.div {
+.appShell {
   @apply flex h-screen overflow-hidden;
 }
 
-.main {
+.mainPanel {
   @apply flex flex-1 min-w-0 flex-col bg-[#09090b];
 }
 
-.div2 {
+.toolbar {
   @apply flex h-11 shrink-0 items-center gap-3 border-b border-[#1f1f24] px-5;
 }
 
-.button {
+.backButton {
   @apply rounded px-2 py-1 text-lg leading-none text-zinc-400 hover:bg-[#18181b] hover:text-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-700 disabled:hover:bg-transparent;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.label {
+.currentPath {
   @apply text-[10px] text-zinc-600;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.div3 {
+.pageContent {
   @apply min-h-0 flex-1 overflow-y-auto;
 }
