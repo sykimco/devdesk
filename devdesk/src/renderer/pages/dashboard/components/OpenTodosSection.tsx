@@ -12,9 +12,9 @@ export default function OpenTodosSection({ todos, projects, onOpenTodos }: OpenT
   return (
     <section>
       <SectionHeader title="Open TODOs" />
-      <Card className={styles.card}>
+      <Card className={styles.todoCard}>
         {todos.length > 0 ? (
-          <div className={styles.div}>
+          <div className={styles.todoList}>
             {todos.map((todo) => {
               const project = projects.find((item) => item.id === todo.projectId);
               return (
@@ -22,12 +22,12 @@ export default function OpenTodosSection({ todos, projects, onOpenTodos }: OpenT
                   key={todo.id}
                   type="button"
                   onClick={onOpenTodos}
-                  className={styles.button}
+                  className={styles.todoItem}
                 >
-                  <span aria-hidden="true" className={styles.label} />
-                  <span className={styles.label2}>
-                    <span className={styles.label3}>{todo.text}</span>
-                    <span className={styles.label4}>{project?.name ?? 'Project'}</span>
+                  <span aria-hidden="true" className={styles.checkboxIcon} />
+                  <span className={styles.todoContent}>
+                    <span className={styles.todoText}>{todo.text}</span>
+                    <span className={styles.projectName}>{project?.name ?? 'Project'}</span>
                   </span>
                   <PriorityDot priority={todo.priority} />
                 </button>
