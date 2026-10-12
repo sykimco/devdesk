@@ -1,7 +1,19 @@
-import {useState} from 'react'
+import { useState, type FormEvent } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import type { AppDispatch } from '../../../app/store';
+import { createProject } from '../../../features/projects/projectSlice';
+import type { CreateProjectInput } from '../../../../main/database/projectRepository';
 import type { GitInfo } from '../../../shared/types/git';
 import type { ProjectAnalysis } from '../../../shared/types/projectAnalysis';
+
 function NewProjectPage() {
+    const navigate = useNavigate();
+    const dispatch = useDispatch<AppDispatch>();
+
+    const [submitting, setSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState('');
+
     const [projectPath, setProjectPath] = useState('');
     const [gitInfo, setGitInfo] = useState<GitInfo|null>(null);
     const [gitLoading,setGitLoading] = useState(false);
@@ -50,6 +62,38 @@ function NewProjectPage() {
         
     };
 
+      const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        if (!projectPath) {
+            setSubmitError('프로젝트 폴더를 선택하세요.');
+            return;
+        }
+
+        const formData = new FormData(event.currentTarget);
+        const input: CreateProjectInput = {
+            name: String(formData.get('projectName') ?? '').trim(),
+            description: String(formData.get('description') ?? '').trim(),
+            projectPath,
+            startDate: String(formData.get('startDate') ?? ''),
+            targetDate: String(formData.get('endDate') ?? ''),
+        };
+
+        setSubmitting(true);
+        setSubmitError('');
+
+        try {
+            const projectId = await dispatch(createProject(input)).unwrap();
+            navigate(`/projects/${projectId}`)
+        } catch (error) {
+            setSubmitError(
+                error instanceof Error ? error.message : '프로젝트를 생성하지 못했습니다.',
+        );
+        } finally {
+            setSubmitting(false);
+        }
+    };
+        
     return (
         <main>
         <header>
@@ -58,7 +102,7 @@ function NewProjectPage() {
             <p>새로운 프로젝트를 등록하고 사용할 기능을 설정하세요.</p>
         </header>
 
-        <form>
+        <form onSubmit={handleSubmit}>
             <div>
             <div>
                 <section aria-labelledby="basic-info-title">
@@ -297,7 +341,10 @@ function NewProjectPage() {
 
             <footer>
             <button type="button">취소</button>
-            <button type="submit">프로젝트 생성</button>
+            {submitError && <p role="alert">{submitError}</p>}
+            <button type="submit" disabled={submitting}>
+                {submitting ? '생성 중...' : '프로젝트 생성'}
+            </button>
             </footer>
         </form>
         </main>
