@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld('devdesk', {
 
         list: () =>
             ipcRenderer.invoke('project:list'),
+
+        analyze: (folderPath: string) =>
+            ipcRenderer.invoke('project:analyze',folderPath),
     },
 
     dialogs: {

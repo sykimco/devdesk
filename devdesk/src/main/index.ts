@@ -4,6 +4,7 @@ import started from 'electron-squirrel-startup';
 import { initDatabase } from './database/db';
 import { ProjectRepository } from './database/projectRepository';
 import { inspectGit } from './git/gitInspector';
+import { analyzeProject } from './project/projectAnalyzer';
 
 if (started) {
   app.quit();
@@ -56,6 +57,11 @@ void app.whenReady().then(() => {
 
     return result.filePaths[0] ?? null;
   })
+
+  ipcMain.handle('project:analyze', async (_event, folderPath: string) => {
+    return analyzeProject(folderPath);
+  }
+);
 
   ipcMain.handle('git:inspect', async (_event, folderPath: string) => {
   return inspectGit(folderPath);

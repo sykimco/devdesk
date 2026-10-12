@@ -11,6 +11,7 @@ declare global {
       projects: {
         create: (input: CreateProjectInput) => Promise<string>;
         list: () => Promise<ProjectRecord[]>;
+        analyze: (folderPath: string) => Promise<ProjectAnalysis>;
       };
 
       dialogs: {
