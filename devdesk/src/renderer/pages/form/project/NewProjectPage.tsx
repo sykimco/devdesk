@@ -1,14 +1,32 @@
 import {useState} from 'react'
-function NewProjectPage() {
+import type { GitInfo } from '../../../shared/types/git';
 
+function NewProjectPage() {
     const [projectPath, setProjectPath] = useState('');
+    const [gitInfo, setGitInfo] = useState<GitInfo|null>(null);
+    const [gitLoading,setGitLoading] = useState(false);
+    const [gitEnabled, setGitEnabled] = useState(false);
 
     const handleSelectFolder = async () => {
         const selectedPath = await window.devdesk.dialogs.selectFolder();
 
-        if(selectedPath !== null) {
-            setProjectPath(selectedPath);
+        if(selectedPath === null) return;
+        
+        setProjectPath(selectedPath);
+        setGitInfo(null);
+        setGitEnabled(false);
+        setGitLoading(true);
+
+        try {
+            const info = await window.devdesk.git.inspect(selectedPath);
+            setGitInfo(info);
+            setGitEnabled(info.isRepo);
+        } catch (error) {
+            console.error('Git 분석 실패:', error);
+        } finally {
+            setGitLoading(false);
         }
+        
     };
 
     return (
@@ -78,6 +96,7 @@ function NewProjectPage() {
                     선택한 폴더는 로컬에서만 사용되며, 파일이 외부로 전송되지
                     않습니다.
                 </p>
+
                 </section>
 
                 <section aria-labelledby="project-features-title">
@@ -96,7 +115,6 @@ function NewProjectPage() {
                     <label>
                     <input type="checkbox" name="features" value="todo" defaultChecked />
                     <strong>TODO</strong>
-                    <span>추천</span>
                     <small>개발 작업 및 진행 상태 관리</small>
                     </label>
 
@@ -108,16 +126,37 @@ function NewProjectPage() {
                         defaultChecked
                     />
                     <strong>Sessions</strong>
-                    <span>추천</span>
                     <small>개발 시간 기록 및 분석</small>
                     </label>
 
                     <label>
-                    <input type="checkbox" name="features" value="git" defaultChecked />
+                    <input 
+                        type="checkbox" 
+                        name="features" 
+                        value="git"
+                        checked={gitEnabled}
+                        onChange={(e)=> setGitEnabled(e.target.checked)} 
+                        disabled={!gitInfo?.isRepo}
+                        />
                     <strong>Git</strong>
-                    <span>추천</span>
                     <small>브랜치와 커밋 변경 내역</small>
                     </label>
+
+                    {gitLoading && <p>Git 저장소 확인 중...</p>}
+
+                    {gitInfo && (
+                        <div>
+                            {gitInfo.isRepo ? (
+                                <>
+                                    <p>Git이 감지되었습니다.</p>
+                                    <p>branch: {gitInfo.branch ?? 'Detached HEAD'}</p>
+                                    <p>repo: {gitInfo.remoteUrl??'등록되지 않음'}</p>
+                                </>
+                            ): (
+                                <p>Git 저장소가 없는 폴더입니다.</p>
+                            )}
+                        </div>
+                    )}
 
                     <label>
                     <input
@@ -127,7 +166,6 @@ function NewProjectPage() {
                         defaultChecked
                     />
                     <strong>Code Map</strong>
-                    <span>추천</span>
                     <small>클래스·컴포넌트 의존성 분석</small>
                     </label>
 
@@ -139,21 +177,9 @@ function NewProjectPage() {
                         defaultChecked
                     />
                     <strong>Data Map</strong>
-                    <span>추천</span>
                     <small>JSON 구조 및 참조 관계 분석</small>
                     </label>
-
-                    <label>
-                    <input type="checkbox" name="features" value="errorLog" />
-                    <strong>Error Log</strong>
-                    <small>오류 원인과 해결 방법 기록</small>
-                    </label>
-
-                    <label>
-                    <input type="checkbox" name="features" value="apiDocs" />
-                    <strong>API Docs</strong>
-                    <small>API 명세 및 참고 자료 연결</small>
-                    </label>
+         
                 </fieldset>
                 </section>
             </div>
