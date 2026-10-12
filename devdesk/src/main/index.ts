@@ -1,12 +1,14 @@
 import { app, BrowserWindow } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
+import { initDatabase } from './database/db';
 
 if (started) {
   app.quit();
 }
 
 const createWindow = (): void => {
+
   const mainWindow = new BrowserWindow({
     width: 1000,
     height: 700,
@@ -25,6 +27,11 @@ const createWindow = (): void => {
 };
 
 void app.whenReady().then(() => {
+
+  initDatabase();
+
+  console.log('SQLite 연결 완료');
+
   createWindow();
 
   app.on('activate', () => {
