@@ -16,6 +16,10 @@ declare global {
       dialogs: {
         selectFolder: () => Promise<string | null>;
       };
+
+      git: {
+        inspect: (folderPath: string) => Promise<GitInfo>;
+        };
     };
   }
 }

@@ -17,5 +17,10 @@ contextBridge.exposeInMainWorld('devdesk', {
         selectFolder: (): Promise<string|null> =>
             ipcRenderer.invoke('dialog:select-folder'),
     },
+
+    git: {
+        inspect: (folderPath: string) =>
+            ipcRenderer.invoke('git:inspect', folderPath),
+},
 });
 

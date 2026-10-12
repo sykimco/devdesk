@@ -3,6 +3,7 @@ import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import { initDatabase } from './database/db';
 import { ProjectRepository } from './database/projectRepository';
+import { inspectGit } from './git/gitInspector';
 
 if (started) {
   app.quit();
@@ -55,6 +56,10 @@ void app.whenReady().then(() => {
 
     return result.filePaths[0] ?? null;
   })
+
+  ipcMain.handle('git:inspect', async (_event, folderPath: string) => {
+  return inspectGit(folderPath);
+});
 
   console.log('SQLite 및 IPC 초기화 완료');
 
