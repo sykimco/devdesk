@@ -1,4 +1,4 @@
-import { app, BrowserWindow,ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import { initDatabase } from './database/db';
@@ -41,6 +41,19 @@ void app.whenReady().then(() => {
 
   ipcMain.handle('project:list',()=> {
     return projectRepository.findAllProjects();
+  })
+
+  ipcMain.handle('dialog:select-folder', async()=>{
+    const result = await dialog.showOpenDialog({
+      title: '프로젝트 폴더 선택',
+      properties: ['openDirectory']
+    });
+
+    if(result.canceled){
+      return null;
+    }
+
+    return result.filePaths[0] ?? null;
   })
 
   console.log('SQLite 및 IPC 초기화 완료');

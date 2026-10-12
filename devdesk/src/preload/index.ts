@@ -11,5 +11,11 @@ contextBridge.exposeInMainWorld('devdesk', {
 
         list: () =>
             ipcRenderer.invoke('project:list'),
-    }
-})
+    },
+
+    dialogs: {
+        selectFolder: (): Promise<string|null> =>
+            ipcRenderer.invoke('dialog:select-folder'),
+    },
+});
+
