@@ -1,7 +1,8 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow,ipcMain } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import { initDatabase } from './database/db';
+import { ProjectRepository } from './database/projectRepository';
 
 if (started) {
   app.quit();
@@ -14,6 +15,8 @@ const createWindow = (): void => {
     height: 700,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
     },
   });
 
@@ -28,9 +31,19 @@ const createWindow = (): void => {
 
 void app.whenReady().then(() => {
 
-  initDatabase();
+  const db = initDatabase();
 
-  console.log('SQLite 연결 완료');
+  const projectRepository = new ProjectRepository(db);
+
+  ipcMain.handle('project:create',(_event,input) => {
+    return projectRepository.createProject(input);
+  });
+
+  ipcMain.handle('project:list',()=> {
+    return projectRepository.findAllProjects();
+  })
+
+  console.log('SQLite 및 IPC 초기화 완료');
 
   createWindow();
 
