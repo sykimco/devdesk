@@ -10,6 +10,8 @@ export function initDatabase() {
 
     const db = new DatabaseSync(dbPath);
 
+    db.exec('PRAGMA foreign_keys = ON;');
+
     db.exec(`
         CREATE TABLE IF NOT EXISTS projects (
         id TEXT PRIMARY KEY,
@@ -23,7 +25,19 @@ export function initDatabase() {
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+
+        CREATE TABLE IF NOT EXISTS project_features (
+        project_id TEXT NOT NULL,
+        feature_key TEXT NOT NULL,
+
+        PRIMARY KEY (project_id, feature_key),
+
+        FOREIGN KEY (project_id)
+            REFERENCES projects(id)
+            ON DELETE CASCADE
+    );
         `);
+
 
     return db;
 }
