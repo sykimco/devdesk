@@ -1,31 +1,52 @@
 import {useState} from 'react'
 import type { GitInfo } from '../../../shared/types/git';
-
+import type { ProjectAnalysis } from '../../../shared/types/projectAnalysis';
 function NewProjectPage() {
     const [projectPath, setProjectPath] = useState('');
     const [gitInfo, setGitInfo] = useState<GitInfo|null>(null);
     const [gitLoading,setGitLoading] = useState(false);
     const [gitEnabled, setGitEnabled] = useState(false);
+    const [analysis, setAnalysis] = useState<ProjectAnalysis | null>(null);
+
+    const [analysisLoading,setAnalysisLoading] = useState(false);
+    const [analysisError, setAnalysisError] = useState('');
 
     const handleSelectFolder = async () => {
         const selectedPath = await window.devdesk.dialogs.selectFolder();
 
-        if(selectedPath === null) return;
+        if(!selectedPath) return;
         
         setProjectPath(selectedPath);
+
         setGitInfo(null);
         setGitEnabled(false);
-        setGitLoading(true);
+        setAnalysis(null);
+        setAnalysisError('');
 
-        try {
-            const info = await window.devdesk.git.inspect(selectedPath);
-            setGitInfo(info);
-            setGitEnabled(info.isRepo);
-        } catch (error) {
-            console.error('Git 분석 실패:', error);
-        } finally {
-            setGitLoading(false);
+        setGitLoading(true);
+        setAnalysisLoading(true);
+
+        const [gitResult, analysisResult] = await Promise.allSettled([
+            window.devdesk.git.inspect(selectedPath),
+            window.devdesk.projects.analyze(selectedPath),
+        ]);
+
+        if(gitResult.status === 'fulfilled') {
+            setGitInfo(gitResult.value);
+            setGitEnabled(gitResult.value.isRepo);
+        } else {
+            console.error('Git 검사 실패:', gitResult.reason);
         }
+
+        if (analysisResult.status === 'fulfilled') {
+            setAnalysis(analysisResult.value);
+        } else {
+            console.error('프로젝트 분석실패:',analysisResult.reason);
+            setAnalysisError('프로젝트를 분석하지 못했습니다.');
+        }
+
+        setGitLoading(false);
+        setAnalysisLoading(false);
         
     };
 
@@ -191,72 +212,86 @@ function NewProjectPage() {
                 <p>선택한 폴더를 분석하여 프로젝트 정보를 감지했습니다.</p>
                 </header>
 
-                <section aria-labelledby="analysis-complete-title">
-                <h3 id="analysis-complete-title">분석이 완료되었습니다.</h3>
-                <p>프로젝트의 언어, 파일 구조, 사용 가능한 기능을 감지했습니다.</p>
-                </section>
+                {!projectPath && (
+                    <p>프로젝트 폴더를 먼저 선택하세요.</p>
+                )}
 
-                <section aria-labelledby="detected-stack-title">
-                <h3 id="detected-stack-title">감지된 기술 스택</h3>
-                <ul>
-                    <li>Java</li>
-                    <li>TypeScript</li>
-                    <li>React</li>
-                    <li>JSON</li>
-                    <li>Git</li>
-                    <li>Gradle</li>
-                    <li>Spring Boot</li>
-                </ul>
-                </section>
+                {analysisLoading && (
+                    <p>프로젝트 분석 중...</p>
+                )}
 
-                <section aria-labelledby="detected-files-title">
-                <h3 id="detected-files-title">발견된 주요 파일</h3>
-                <dl>
-                    <div>
-                    <dt>pom.xml</dt>
-                    <dd>Java (Maven)</dd>
-                    </div>
-                    <div>
-                    <dt>package.json</dt>
-                    <dd>Node.js / TypeScript</dd>
-                    </div>
-                    <div>
-                    <dt>tsconfig.json</dt>
-                    <dd>TypeScript</dd>
-                    </div>
-                    <div>
-                    <dt>build.gradle</dt>
-                    <dd>Java (Gradle)</dd>
-                    </div>
-                </dl>
-                </section>
+                {analysis && !analysisLoading && (
+                    <>
+                        <section>
+                            <h3>
+                                {analysis.partial 
+                                    ? '부분 분석이 완료되었습니다.'
+                                    : '분석이 완료되었습니다.'
+                                }
+                            </h3>
+                        </section>
 
-                <section aria-labelledby="analysis-stats-title">
-                <h3 id="analysis-stats-title">분석 통계</h3>
-                <dl>
-                    <div>
-                    <dt>소스 파일</dt>
-                    <dd>482개</dd>
-                    </div>
-                    <div>
-                    <dt>JSON 파일</dt>
-                    <dd>34개</dd>
-                    </div>
-                    <div>
-                    <dt>패키지 매니저</dt>
-                    <dd>npm, Maven, Gradle</dd>
-                    </div>
-                    <div>
-                    <dt>Git 저장소</dt>
-                    <dd>감지됨</dd>
-                    </div>
-                </dl>
-                </section>
+                        <section>
+                            <h3>감지된 기술 스택</h3>
+                            <ul>
+                                {analysis.techStack.map((tech)=>(
+                                    <li key={tech}>{tech}</li>
+                                ))}
+                            </ul>
+                        </section>
 
-                <p>
-                위 분석 결과를 바탕으로 기능이 추천되었습니다. 필요한 기능만
-                선택하여 프로젝트를 생성할 수 있습니다.
-                </p>
+                        <section>
+                            <h3>발견된 주요 파일</h3>
+
+                            <dl>
+                                {analysis.keyFiles.map((file)=>(
+                                    <div key={file.path}>
+                                        <dt>{file.path}</dt>
+                                        <dt>{file.description}</dt>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
+
+                        <section>
+                            <h3>분석 통계</h3>
+
+                            <dl>
+                                <div>
+                                    <dt>소스 파일</dt>
+                                    <dd>{analysis.stats.sourceFiles}개</dd>
+                                </div>
+
+                                <div>
+                                    <dt>JSON 파일</dt>
+                                    <dd>{analysis.stats.jsonFiles}개</dd>
+                                </div>
+
+                                <div>
+                                    <dt>전체 파일</dt>
+                                    <dd>{analysis.stats.totalFiles}개</dd>
+                                </div>
+
+                                <div>
+                                    <dt>빌드/패키지 도구</dt>
+                                    <dd>{analysis.buildTools.join(', ')|| '미감지'}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>Git 저장소</dt>
+                                    <dd>{gitInfo?.isRepo ? '감지됨' : '미감지'}</dd>
+                                </div>
+                            </dl>
+                        </section>
+
+                        {analysis.partial && (
+                            <p>
+                                일부 폴더 또는 파일은 분석 범위에서 제외되었습니다.
+                                표시된 파일 개수는 부분 집계입니다.
+                            </p>
+                        )}
+                    </>
+                )}
             </aside>
             </div>
 
