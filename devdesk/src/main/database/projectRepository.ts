@@ -21,6 +21,13 @@ export interface ProjectRecord {
   updatedAt: string;
 }
 
+export interface CreateTodoInput {
+  projectId: string;
+  text: string;
+  done?: boolean;
+  priority?: 'high' | 'medium' | 'low';
+}
+
 export class ProjectRepository {
   constructor(private readonly db: DatabaseSync) {}
 
@@ -75,4 +82,37 @@ export class ProjectRepository {
 
     return stmt.all() as unknown as ProjectRecord[];
   }
+
+  createTodo(input: CreateTodoInput): string {
+    const projectId = input.projectId.trim();
+    const text = input.text.trim();
+
+    if (!projectId || !text) {
+      throw new Error('프로젝트 ID와 TODO 내용은 필수입니다.');
+    }
+
+    const id = randomUUID();
+
+    const stmt = this.db.prepare(`
+      INSERT INTO todos (
+        id,
+        project_id,
+        text,
+        done,
+        priority
+      )
+      VALUES (?, ?, ?, ?, ?)
+    `);
+
+    stmt.run(
+      id,
+      projectId,
+      text,
+      input.done ? 1 : 0,
+      input.priority ?? 'medium',
+    );
+
+    return id;
+  }
 }
+
