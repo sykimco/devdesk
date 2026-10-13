@@ -1,4 +1,11 @@
 /// <reference types="vite/client" />
+import type {
+  CreatePlanItemInput,
+  CreatePlanVersionInput,
+  PlanSnapshot,
+  UpdatePlanItemInput,
+  UpdatePlanVersionInput,
+} from './renderer/shared/types/plan';
 
 import type {
   CreateProjectInput,
@@ -21,6 +28,17 @@ declare global {
       git: {
         inspect: (folderPath: string) => Promise<GitInfo>;
         };
+
+      plans: {
+        list: (projectId: string) => Promise<PlanSnapshot>;
+        createVersion: (input: CreatePlanVersionInput) => Promise<string>;
+        updateVersion: (input: UpdatePlanVersionInput) => Promise<void>;
+        deleteVersion: (projectId: string, versionId: string) => Promise<void>;
+
+        createItem: (input: CreatePlanItemInput) => Promise<string>;
+        updateItem: (input: UpdatePlanItemInput) => Promise<void>;
+        deleteItem: (projectId: string, itemId: string) => Promise<void>;
+      };
     };
   }
 }

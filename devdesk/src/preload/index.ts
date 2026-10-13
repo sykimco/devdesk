@@ -24,6 +24,11 @@ contextBridge.exposeInMainWorld('devdesk', {
     git: {
         inspect: (folderPath: string) =>
             ipcRenderer.invoke('git:inspect', folderPath),
-},
+    },
+    
+    plans: {
+        list: (projectId: string) =>
+            ipcRenderer.invoke('plan:list',projectId),
+    },
 });
 

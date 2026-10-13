@@ -5,6 +5,7 @@ import { initDatabase } from './database/db';
 import { ProjectRepository } from './database/projectRepository';
 import { inspectGit } from './git/gitInspector';
 import { analyzeProject } from './project/projectAnalyzer';
+import { PlanRepository } from './database/planRepository';
 
 if (started) {
   app.quit();
@@ -31,11 +32,14 @@ const createWindow = (): void => {
   }
 };
 
+
 void app.whenReady().then(() => {
 
   const db = initDatabase();
 
   const projectRepository = new ProjectRepository(db);
+  const planRepository = new PlanRepository(db);
+
 
   ipcMain.handle('project:create',(_event,input) => {
     return projectRepository.createProject(input);
@@ -43,6 +47,10 @@ void app.whenReady().then(() => {
 
   ipcMain.handle('project:list',()=> {
     return projectRepository.findAllProjects();
+  })
+
+  ipcMain.handle('plan:list',(_event, projectId: string) => {
+    return planRepository.list(projectId)
   })
 
   ipcMain.handle('dialog:select-folder', async()=>{
