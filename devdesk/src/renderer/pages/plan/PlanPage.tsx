@@ -1,14 +1,14 @@
 import { fetchPlan } from '../../features/plans/planSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { AppDispatch,RootState } from '../../app/store';
+import type { AppDispatch, RootState } from '../../app/store';
 import { useEffect } from 'react';
 import PlanContent from './PlanContent/PlanContent';
-type PlanPagePrpos = {
+type PlanPageProps = {
     projectId: string;
 }
 
-function PlanPage({projectId}:PlanPagePrpos) {
+function PlanPage({projectId}:PlanPageProps) {
     const navigate = useNavigate()
     const dispatch = useDispatch<AppDispatch>();
     const plan = useSelector(
@@ -27,7 +27,7 @@ function PlanPage({projectId}:PlanPagePrpos) {
         return <p role="alert">계획을 불러오지 못했습니다.</p>
     }
 
-    if(!plan.data ||plan.data.items.length === 0) {
+    if(!plan.data || (plan.data.versions.length === 0 && plan.data.items.length === 0)) {
         return(
             <div>
                 <h2>아직 등록된 계획이 없습니다.</h2>
@@ -40,7 +40,7 @@ function PlanPage({projectId}:PlanPagePrpos) {
         )
     }
 
-    return <PlanContent/>
+    return <PlanContent plan={plan.data}/>
    
     
     }
