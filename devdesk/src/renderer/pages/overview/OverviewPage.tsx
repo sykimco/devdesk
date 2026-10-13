@@ -1,12 +1,20 @@
 import React from 'react'
+import { ProjectRecord } from '../../../main/database/projectRepository';
 
-function OverviewPage() {
+type OverviewProps = {
+  project: ProjectRecord
+}
+
+function OverviewPage({project}:OverviewProps) {
   return (
     <main>
       <section aria-labelledby="continue-working-title">
         <header>
           <h2 id="continue-working-title">Continue Working</h2>
           <p>최근 작업 내용을 확인하고 이어서 개발을 진행하세요.</p>
+          <p>{project.name}</p>
+          <p>{project.description}</p>
+          <p>{project.projectPath}</p>
         </header>
 
         <article>
