@@ -16,6 +16,10 @@ const createWindow = (): void => {
   const mainWindow = new BrowserWindow({
     width: 1000,
     height: 700,
+
+    show:false,
+    backgroundColor: '#09090b',
+
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -23,11 +27,18 @@ const createWindow = (): void => {
     },
   });
 
+  mainWindow.once('ready-to-show', ()=> {
+    mainWindow.show();
+  });
+
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     void mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
     void mainWindow.loadFile(
-      path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
+      path.join(
+        __dirname, 
+        `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`
+      ),
     );
   }
 };
