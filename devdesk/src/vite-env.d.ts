@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import type {
+  CreatePlanInput,
   CreatePlanItemInput,
   CreatePlanVersionInput,
   PlanSnapshot,
@@ -31,6 +32,8 @@ declare global {
 
       plans: {
         list: (projectId: string) => Promise<PlanSnapshot>;
+        create: (input: CreatePlanInput) => Promise<PlanSnapshot>;
+
         createVersion: (input: CreatePlanVersionInput) => Promise<string>;
         updateVersion: (input: UpdatePlanVersionInput) => Promise<void>;
         deleteVersion: (projectId: string, versionId: string) => Promise<void>;

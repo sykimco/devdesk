@@ -1,8 +1,13 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 import type {
-  CreateProjectInput
+  CreateProjectInput,
 } from '../main/database/projectRepository';
+
+import type {
+  CreatePlanInput,
+  PlanSnapshot,
+} from '../renderer/shared/types/plan';
 
 contextBridge.exposeInMainWorld('devdesk', {
     projects: {
@@ -29,6 +34,9 @@ contextBridge.exposeInMainWorld('devdesk', {
     plans: {
         list: (projectId: string) =>
             ipcRenderer.invoke('plan:list',projectId),
+
+        create: (input: CreatePlanInput): Promise<PlanSnapshot> =>
+            ipcRenderer.invoke('plan:create',input),
     },
 });
 

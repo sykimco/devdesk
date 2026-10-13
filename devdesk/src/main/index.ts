@@ -6,6 +6,7 @@ import { ProjectRepository } from './database/projectRepository';
 import { inspectGit } from './git/gitInspector';
 import { analyzeProject } from './project/projectAnalyzer';
 import { PlanRepository } from './database/planRepository';
+import type { CreatePlanInput } from '../renderer/shared/types/plan';
 
 if (started) {
   app.quit();
@@ -62,6 +63,10 @@ void app.whenReady().then(() => {
 
   ipcMain.handle('plan:list',(_event, projectId: string) => {
     return planRepository.list(projectId)
+  })
+
+  ipcMain.handle('plan:create',(_event,input: CreatePlanInput)=> {
+    return planRepository.createPlan(input);
   })
 
   ipcMain.handle('dialog:select-folder', async()=>{
