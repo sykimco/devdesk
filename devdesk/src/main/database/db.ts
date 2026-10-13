@@ -51,6 +51,8 @@ export function initDatabase() {
             id TEXT PRIMARY KEY,
             project_id TEXT NOT NULL,
             name TEXT NOT NULL,
+            version TEXT NOT NULL,
+            goal TEXT NOT NULL,
             target_date TEXT,
             sort_order INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -87,6 +89,17 @@ export function initDatabase() {
             ON plan_items(project_id, version_id, sort_order);
         `);
 
+         const versionColumns = db
+            .prepare('PRAGMA table_info(plan_versions)')
+            .all() as unknown as { name: string }[];
+
+            if (!versionColumns.some((column) => column.name === 'version')) {
+            db.exec("ALTER TABLE plan_versions ADD COLUMN version TEXT NOT NULL DEFAULT ''");
+            }
+
+            if (!versionColumns.some((column) => column.name === 'goal')) {
+            db.exec("ALTER TABLE plan_versions ADD COLUMN goal TEXT NOT NULL DEFAULT ''");
+            }
 
     return db;
 }
