@@ -1,7 +1,8 @@
 import styles from './ProjectDetailPage.module.css';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../app/store';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
-import { PROJECTS, TODOS } from '../../shared/data/mockData';
 import {Icon} from '../../shared/components/ui';
 import TodoPage from '../todo/TodoPage';
 import SessionsPage from '../sessions/SessionsPage';
@@ -9,22 +10,31 @@ import GitPage from '../git/GitPage';
 import CodeMapPage from '../code-map/CodeMapPage';
 import OverviewPage from '../overview/OverviewPage';
 import DataMapPage from '../data-map/DataMapPage';
+import PlanPage from '../plan/PlanPage';
+
+type TabKey = 'overview' | 'plan' | 'todo' | 'session' | 'git' | 'codemap' | 'datamap'
 
 function ProjectDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const project = PROJECTS.find((p) => p.id === id) || PROJECTS[0];
-  const projectTodos = TODOS.filter((t) => t.projectId === project.id);
+  const project = useSelector(
+    (state: RootState) => state.projects.items.find((item)=> item.id === id),
+  );
+  const [tab,setTab] = useState<TabKey>('overview');
+
+  if(!project) {
+    return <p>프로젝트를 불러오는 중이거나 찾을 수 없습니다.</p>
+  }
 
   const TABS = [
     { key: 'overview', label: 'Overview' },
-    { key: 'todo', label: `TODO (${projectTodos.filter((t) => !t.done).length})` },
+    { key: 'plan', label: 'Plan' },
+    { key: 'todo', label: 'TODO' },
     { key: 'session', label: 'Sessions' },
     { key: 'git', label: 'Git' },
     { key: 'codemap', label: 'Code Map' },
     { key: 'datamap', label: 'Data Map' }
   ] as const;
-  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('overview');
 
   return (
     <div className={styles.page}>
@@ -40,7 +50,6 @@ function ProjectDetailPage() {
           <p className={styles.projectPath}>{project.projectPath}</p>
         </div>
         <div className={styles.metaRow}>
-          <span className={styles.branchBadge}>{project.branch}</span>
           <button
             onClick={() => navigate('/sessions')}
             className={styles.startSessionButton}
@@ -67,26 +76,32 @@ function ProjectDetailPage() {
 
       {tab === 'overview' && (
         <div>
-          <OverviewPage/>
+          <OverviewPage project={project}/>
         </div>
        
       )}
 
+      {tab === 'plan' && (
+        <div>
+          <PlanPage projectId={project.id}/>
+        </div>
+      )}
+
       {tab === 'todo' && (
         <div className={styles.todoList}>
-          <TodoPage />
+          <TodoPage projectId={project.id}/>
         </div>
       )}
 
       {tab === 'session' && (
         <div>
-          <SessionsPage/>
+          <SessionsPage projectId={project.id}/>
         </div>        
       )}
 
       {tab === 'git' && (
         <div>
-          <GitPage />
+          <GitPage projectPath={project.projectPath}/>
         </div>
       )}
 
