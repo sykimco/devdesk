@@ -1,4 +1,9 @@
-import { useState } from "react";
+import { useState, type FormEvent } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate, useParams } from 'react-router-dom';
+import type { AppDispatch } from '../../../app/store';
+import type { CreatePlanInput } from '../../../shared/types/plan';
+import { createPlan } from '../../../features/plans/planSlice';
 import Milestone from "./milestone/Milestone";
 import PlanItem from "./plan-item/PlanItem";
 
@@ -8,9 +13,63 @@ type MilestoneDraft = {
 }
 
 function NewPlanPage() {
+    const { id: projectId } = useParams<{ id: string }>();
+    const navigate = useNavigate();
+    const dispatch = useDispatch<AppDispatch>();
+    
+    const [submitting, setSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState('');
+
     const [milestones, setMilestones] = useState<MilestoneDraft[]>([
         {id:crypto.randomUUID(), version: ''},
     ]);
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (!projectId) {
+            setSubmitError('프로젝트를 찾을 수 없습니다.');
+            return;
+        }
+
+        const formData = new FormData(event.currentTarget);
+        
+        function field(name: string){
+            return String(formData.get(name) ?? '').trim();
+        } 
+
+        const input: CreatePlanInput = {
+            projectId,
+            milestones: milestones.map((milestone, index) => ({
+            clientId: milestone.id,
+            name: field(`milestoneName${milestone.id}`),
+            version: field(`milestoneVersion${milestone.id}`),
+            goal: field(`milestoneGoal${milestone.id}`),
+            targetDate: field(`milestoneDate${milestone.id}`) || null,
+            sortOrder: index,
+            })),
+            items: planItem.map((itemId, index) => ({
+            name: field(`featureName${itemId}`),
+            description: field(`featureDescription${itemId}`),
+            milestoneClientId: field(`featureMilestone${itemId}`),
+            sortOrder: index,
+            })),
+        };
+
+        setSubmitting(true);
+        setSubmitError('');
+
+        try {
+            await dispatch(createPlan(input)).unwrap();
+            navigate(`/projects/${projectId}?tab=plan`, { replace: true });
+        } catch (error) {
+            setSubmitError(
+            error instanceof Error ? error.message : '계획을 저장하지 못했습니다.',
+            );
+        } finally {
+            setSubmitting(false);
+        }
+        }
 
     function updateVersion(id:string, version: string) {
         setMilestones((prev)=>
@@ -49,7 +108,7 @@ function NewPlanPage() {
             </p>
         </header>
 
-        <form>
+        <form onSubmit={handleSubmit}>
             <section aria-labelledby="milestone-settings-title">
             <header>
                 <h2 id="milestone-settings-title">마일스톤 설정</h2>
@@ -106,7 +165,10 @@ function NewPlanPage() {
 
             <footer>
             <button type="button">취소</button>
-            <button type="submit">계획 저장</button>
+            {submitError && <p role="alert">{submitError}</p>}
+            <button type="submit" disabled={submitting}>
+                {submitting?'저장 중...':'계획 저장'}
+                </button>
             </footer>
         </form>
         </main>
