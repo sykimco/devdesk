@@ -36,6 +36,55 @@ export function initDatabase() {
             REFERENCES projects(id)
             ON DELETE CASCADE
     );
+
+        CREATE TABLE IF NOT EXISTS todos (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL,
+            text TEXT NOT NULL,
+            done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0,1)),
+            priority TEXT NOT NULL  DEFAULT 'medium' CHECK (priority IN ('high',',medium','low')),
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS plan_versions (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL,
+            name TEXT NOT NULL,
+            target_date TEXT,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (project_id, name),
+            UNIQUE (id, project_id),
+            FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+            );
+
+        CREATE TABLE IF NOT EXISTS plan_items (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL,
+            version_id TEXT NOT NULL,
+            name TEXT NOT NULL,
+            description TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'in_progress', 'completed')),
+            priority TEXT NOT NULL DEFAULT 'medium'
+                CHECK (priority IN ('high', 'medium', 'low')),
+            target_date TEXT,
+            acceptance_criteria TEXT NOT NULL DEFAULT '',
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            completed_at TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (version_id, project_id)
+                REFERENCES plan_versions(id, project_id) ON DELETE CASCADE
+            );
+
+        CREATE INDEX IF NOT EXISTS idx_plan_versions_project
+            ON plan_versions(project_id, sort_order);
+
+            CREATE INDEX IF NOT EXISTS idx_plan_items_project_version
+            ON plan_items(project_id, version_id, sort_order);
         `);
 
 
