@@ -2,10 +2,29 @@ import styles from './TodoPage.module.css';
 import { useState } from 'react';
 import { TODOS } from '../../shared/data/mockData';
 import { Card, PriorityDot } from '../../shared/components/ui';
+import { useParams } from 'react-router-dom';
 
-function TodoPage() {
+type TodoProps = {
+  projectId : string;
+}
+
+function TodoPage({projectId}:TodoProps) {
+  const {id} = useParams<{id:string}>();
+  const currentProjectId = projectId ?? id;
+
+
+  if(!currentProjectId) {
+    return <p>프로젝트를 찾을 수 없습니다.</p>
+  }
+
   const [todos, setTodos] = useState(TODOS);
   const [newText, setNewText] = useState('');
+
+  const visibleTodos = todos.filter(
+    (todo) => todo.projectId === currentProjectId
+  )
+
+  const group = visibleTodos.filter((todo) => todo.priority === priority);
 
   const toggle = (id: string) =>
     setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
@@ -51,7 +70,8 @@ function TodoPage() {
           if (!group.length) return null;
           return (
             <div key={priority}>
-              <p className={styles.priorityLabel}>{priority}</p>
+              <p className={styles.priorityLabel}>        {priority}
+              </p>
               {group.map((t) => (
                 <Card key={t.id} className={styles.todoItem}>
                   <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} className={styles.todoCheckbox} />
