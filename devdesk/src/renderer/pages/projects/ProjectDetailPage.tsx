@@ -1,8 +1,7 @@
 import styles from './ProjectDetailPage.module.css';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../app/store';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {Icon} from '../../shared/components/ui';
 import TodoPage from '../todo/TodoPage';
 import SessionsPage from '../sessions/SessionsPage';
@@ -20,7 +19,13 @@ function ProjectDetailPage() {
   const project = useSelector(
     (state: RootState) => state.projects.items.find((item)=> item.id === id),
   );
-  const [tab,setTab] = useState<TabKey>('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const tab: TabKey = requestedTab === 'plan' || requestedTab === 'todo' ||
+    requestedTab === 'session' || requestedTab === 'git' ||
+    requestedTab === 'codemap' || requestedTab === 'datamap'
+      ? requestedTab
+      : 'overview';
 
   if(!project) {
     return <p>프로젝트를 불러오는 중이거나 찾을 수 없습니다.</p>
@@ -64,7 +69,7 @@ function ProjectDetailPage() {
         {TABS.map((t) => (
           <button
             key={t.key}
-            onClick={() => setTab(t.key)}
+            onClick={() => setSearchParams({ tab: t.key })}
             className={[styles.tabButton, tab === t.key
                 ? styles.activeTab
                 : styles.inactiveTab].filter(Boolean).join(' ')}
