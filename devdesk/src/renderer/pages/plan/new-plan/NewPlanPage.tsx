@@ -1,21 +1,33 @@
 import { useState } from "react";
 import Milestone from "./milestone/Milestone";
 import PlanItem from "./plan-item/PlanItem";
+
+type MilestoneDraft = {
+    id: string;
+    version: string;
+}
+
 function NewPlanPage() {
-    const [milestones, setMilestones] = useState<string[]>([
-        crypto.randomUUID(),
+    const [milestones, setMilestones] = useState<MilestoneDraft[]>([
+        {id:crypto.randomUUID(), version: ''},
     ]);
+
+    function updateVersion(id:string, version: string) {
+        setMilestones((prev)=>
+            prev.map((item)=> item.id === id ? {...item,version} : item),
+        )
+    }
 
     const [planItem, setPlanItem] = useState<string[]>([
         crypto.randomUUID(),
     ]);
 
     function addMilestone(){
-        setMilestones((prev) => [...prev, crypto.randomUUID()]);
+        setMilestones((prev) => [...prev, { id: crypto.randomUUID(), version: '' }]);
     }
 
     function deleteMilestone(id:string) {
-        setMilestones((prev)=> prev.filter((itemId)=>itemId!==id));
+        setMilestones((prev)=> prev.filter((item)=>item.id!==id));
     }
 
     function addPlanItem(){
@@ -47,12 +59,14 @@ function NewPlanPage() {
                 </p>
             </header>
 
-            {milestones.map((id,index)=>(
+            {milestones.map((milestone,index)=>(
                 <Milestone
-                    key={id}
-                    id={id}
+                    key={milestone.id}
+                    id={milestone.id}
                     number={index+1}
-                    onDelete={()=>deleteMilestone(id)}
+                    version={milestone.version}
+                    onVersionChange={(value)=>updateVersion(milestone.id, value)}
+                    onDelete={()=>deleteMilestone(milestone.id)}
                     />
             ))}
 
@@ -79,6 +93,7 @@ function NewPlanPage() {
                     key={id}
                     id={id}
                     number={index+1}
+                    milestones={milestones}
                     onDelete={()=>deletePlanItem(id)}
                     />
             ))}

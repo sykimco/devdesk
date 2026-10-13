@@ -1,10 +1,12 @@
 type MilestoneProps = {
     id: string;
     number: number;
+    version: string;
+    onVersionChange: (value: string) => void;
     onDelete: () => void;
 };
 
-function Milestone({id,number,onDelete}:MilestoneProps) {
+function Milestone({id,number,version,onDelete,onVersionChange}:MilestoneProps) {
   return (
     <fieldset>
             <legend>마일스톤 {number}</legend>
@@ -22,6 +24,8 @@ function Milestone({id,number,onDelete}:MilestoneProps) {
               id={`milestone-version-${id}`}
               name={`milestoneVersion${id}`}
               type="text"
+              value={version}
+              onChange={(event) => onVersionChange(event.target.value)}
               required
             />
 

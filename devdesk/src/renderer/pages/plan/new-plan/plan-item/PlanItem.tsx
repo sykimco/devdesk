@@ -5,10 +5,11 @@ import styles from './PlanItem.module.css';
 type PlanItemProps = {
   id: string;
   number: number;
+  milestones: { id: string; version: string }[];
   onDelete: ()=>void;
 }
 
-function PlanItem({id,number,onDelete}:PlanItemProps) {
+function PlanItem({id,number,onDelete,milestones}:PlanItemProps) {
   const [featureName, setFeatureName] = useState('');
   const [isTodoModalOpen, setTodoModalOpen] = useState(false);
 
@@ -39,10 +40,17 @@ function PlanItem({id,number,onDelete}:PlanItemProps) {
         <select
           id={`feature-milestone-${id}`}
           name={`featureMilestone${id}`}
+          defaultValue=""
           required
           >
-        <option value="v1.0 MVP">v1.0 MVP</option>
-        <option value="v1.1">v1.1</option>
+        <option value="" disabled>마일스톤 선택</option>
+          {milestones
+          .filter((milestone)=> milestone.version.trim())
+          .map((milestone) => (
+            <option key={milestone.id} value={milestone.id}>
+              {milestone.version}
+            </option>
+          ))}
         </select>
 
         <button type="button" className={styles.linkedTodosButton} onClick={() => setTodoModalOpen(true)}>
@@ -50,7 +58,7 @@ function PlanItem({id,number,onDelete}:PlanItemProps) {
         </button>
         <button 
           type="button" 
-          aria-label="핵심 기능 2 삭제"
+          aria-label={`핵심 기능 ${id} 삭제`}
           onClick={onDelete}
           >
           삭제
