@@ -1,9 +1,101 @@
-import React from 'react'
-
+import { useState } from "react";
+import Milestone from "./milestone/Milestone";
+import PlanItem from "./plan-item/PlanItem";
 function NewPlanPage() {
-  return (
-    <div>NewPlanPage</div>
-  )
-}
+    const [milestones, setMilestones] = useState<string[]>([
+        crypto.randomUUID(),
+    ]);
+
+    const [planItem, setPlanItem] = useState<string[]>([
+        crypto.randomUUID(),
+    ]);
+
+    function addMilestone(){
+        setMilestones((prev) => [...prev, crypto.randomUUID()]);
+    }
+
+    function deleteMilestone(id:string) {
+        setMilestones((prev)=> prev.filter((itemId)=>itemId!==id));
+    }
+
+    function addPlanItem(){
+        setPlanItem((prev) => [...prev, crypto.randomUUID()]);
+    }
+
+    function deletePlanItem(id:string) {
+        setPlanItem((prev)=> prev.filter((itemId)=>itemId!==id));
+    }
+
+    return (
+        <main>
+        <header>
+            <button type="button">← Plan으로 돌아가기</button>
+            <h1>새 마일스톤 계획 작성</h1>
+            <p>
+            먼저 마일스톤을 생성하고, 그 아래에 포함할 핵심 기능을 정의하세요.
+            세부 작업(TODO)은 이후 TODO 탭에서 추가합니다.
+            </p>
+        </header>
+
+        <form>
+            <section aria-labelledby="milestone-settings-title">
+            <header>
+                <h2 id="milestone-settings-title">마일스톤 설정</h2>
+                <p>
+                여러 개의 마일스톤을 생성할 수 있습니다. 각 마일스톤에 목표와
+                버전을 정의하세요.
+                </p>
+            </header>
+
+            {milestones.map((id,index)=>(
+                <Milestone
+                    key={id}
+                    id={id}
+                    number={index+1}
+                    onDelete={()=>deleteMilestone(id)}
+                    />
+            ))}
+
+            <button 
+                type="button"
+                onClick={addMilestone}
+                >+ 마일스톤 추가</button>
+            </section>
+
+            <section aria-labelledby="feature-plan-title">
+            <header>
+                <h2 id="feature-plan-title">핵심 기능 계획</h2>
+                <p>
+                각 핵심 기능이 어떤 마일스톤에 포함되는지 선택하세요. 세부 작업
+                (TODO)은 이후 TODO 탭에서 추가합니다.
+                </p>
+                <p>
+                완료 상태는 연결된 TODO의 진행 상태를 기준으로 관리됩니다.
+                </p>
+            </header>
+
+            {planItem.map((id,index)=>(
+                <PlanItem
+                    key={id}
+                    id={id}
+                    number={index+1}
+                    onDelete={()=>deletePlanItem(id)}
+                    />
+            ))}
+
+            <button 
+                type="button"
+                onClick={addPlanItem}
+                >+ 핵심 기능 추가</button>
+            </section>
+
+            <footer>
+            <button type="button">취소</button>
+            <button type="submit">계획 저장</button>
+            </footer>
+        </form>
+        </main>
+    );
+    }
 
 export default NewPlanPage

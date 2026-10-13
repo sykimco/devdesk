@@ -1,0 +1,16 @@
+.linkedTodosButton {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms;
+}
+
+.linkedTodosButton:hover {
+  border-color: #3b82f666;
+  color: var(--primary);
+}
