@@ -1,0 +1,76 @@
+.milestone {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #233144;
+  border-radius: 6px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.legend {
+  padding: 0 8px;
+  color: #a5b5d0;
+  font-size: 11px;
+}
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.field,
+.goalField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.field label,
+.goalField label {
+  color: #e5ebf7;
+  font-size: 11px;
+  font-weight: 600;
+}
+.field input,
+.goalField textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #344154;
+  border-radius: 5px;
+  background: #19212c;
+  color: #f2f6fc;
+  padding: 10px 12px;
+  font-size: 12px;
+  outline: none;
+}
+.field input:focus,
+.goalField textarea:focus {
+  border-color: #4586ff;
+}
+.field input[type="date"] {
+  color-scheme: dark;
+}
+.goalField {
+  margin-top: 14px;
+}
+.goalField textarea {
+  min-height: 66px;
+  resize: vertical;
+}
+.goalField span {
+  justify-self: end;
+  color: #8392aa;
+  font-size: 10px;
+}
+.deleteButton {
+  position: absolute;
+  top: -23px;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: #9eaec7;
+  font-size: 11px;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .fieldGrid {
+    grid-template-columns: 1fr;
+  }
+}
