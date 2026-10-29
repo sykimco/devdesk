@@ -1,0 +1,73 @@
+.message {
+  padding: 32px;
+  color: #9aa7bf;
+}
+.emptyState {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(680px, calc(100vh - 220px));
+  padding: 35px 18px;
+  text-align: center;
+  color: #f2f5fc;
+}
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  margin-bottom: 24px;
+  color: #4385ff;
+  background: radial-gradient(circle, #181e2a 0%, #151820 68%, #101218 100%);
+  font-size: 60px;
+}
+.emptyState h2 {
+  font-size: 26px;
+  font-weight: 650;
+}
+.emptyState > p {
+  margin-top: 13px;
+  color: #aebbd1;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.createButton {
+  min-width: 215px;
+  margin-top: 28px;
+  padding: 13px 22px;
+  border: 1px solid #4a84ff;
+  border-radius: 6px;
+  background: #2879f5;
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+.createButton:hover {
+  background: #3987ff;
+}
+.suggestions {
+  width: min(390px, 100%);
+  margin-top: 35px;
+  padding-top: 25px;
+  border-top: 1px solid #252b35;
+  text-align: left;
+  color: #aab7ce;
+}
+.suggestions p {
+  margin-bottom: 14px;
+}
+.suggestions ul {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.suggestions li {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+.suggestions li::first-letter {
+  color: #8ca6d5;
+}
