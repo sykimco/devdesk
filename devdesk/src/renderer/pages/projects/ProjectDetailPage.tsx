@@ -54,7 +54,8 @@ function ProjectDetailPage() {
         tab === "plan" ||
         tab === "session" ||
         tab === "git" ||
-        tab === "codemap"
+        tab === "codemap" ||
+        tab === "datamap"
           ? styles.overviewPage
           : "",
       ]
