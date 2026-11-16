@@ -42,7 +42,7 @@ export function initDatabase() {
             project_id TEXT NOT NULL,
             text TEXT NOT NULL,
             done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0,1)),
-            priority TEXT NOT NULL  DEFAULT 'medium' CHECK (priority IN ('high',',medium','low')),
+            priority TEXT NOT NULL  DEFAULT 'medium' CHECK (priority IN ('high','medium','low')),
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
         );
