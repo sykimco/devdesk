@@ -1,46 +1,56 @@
 import { useState } from "react";
-import { mockCommits } from "../mockGitData";
+import type { GitCommit } from "../../../shared/types/git";
 import styles from "../GitPage.module.css";
 
-type Props = { branch: string | null };
-
-function CommitHistory({ branch }: Props) {
+function CommitHistory({
+  branch,
+  commits,
+}: {
+  branch: string | null;
+  commits: GitCommit[];
+}) {
   const [query, setQuery] = useState("");
-  const visibleCommits = mockCommits.filter((commit) =>
-    commit.message.toLowerCase().includes(query.toLowerCase()),
+  const visible = commits.filter((commit) =>
+    `${commit.message} ${commit.author} ${commit.shortHash}`
+      .toLowerCase()
+      .includes(query.toLowerCase()),
   );
   return (
     <section className={styles.panel}>
       <header className={styles.panelHeader}>
         <h2 className={styles.panelTitle}>
-          <img src="/icons/git/commit.svg" alt="" /> 커밋 기록
+          <img src="/icons/git/commit.svg" alt="" />
+          커밋 기록
         </h2>
-        <span className={styles.branchFilter}>
-          ♧ {branch || "전체 브랜치"}⌄
-        </span>
+        <span className={styles.branchFilter}>♧ {branch ?? "HEAD"}</span>
       </header>
       <input
         className={styles.searchInput}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="⌕  커밋 메시지 검색..."
-        aria-label="커밋 메시지 검색"
+        placeholder="커밋 메시지 검색..."
+        aria-label="커밋 검색"
       />
       <ol className={styles.commitList}>
-        {visibleCommits.map((commit) => (
-          <li className={styles.commitItem} key={commit.id}>
+        {visible.map((commit, index) => (
+          <li className={styles.commitItem} key={commit.hash}>
             <span className={styles.commitDot} />
             <div>
-              <strong>{commit.message}</strong>
+              <strong title={commit.message}>{commit.message}</strong>
               <small>
-                {commit.id}　│　{commit.author} · {commit.age}
+                {commit.shortHash} · {commit.author} ·{" "}
+                {new Date(commit.date).toLocaleString("ko-KR")}
               </small>
             </div>
-            {commit.head && <span className={styles.headBadge}>HEAD</span>}
+            {index === 0 && !query && (
+              <span className={styles.headBadge}>HEAD</span>
+            )}
           </li>
         ))}
-        {visibleCommits.length === 0 && (
-          <li className={styles.empty}>검색 결과가 없습니다.</li>
+        {visible.length === 0 && (
+          <li className={styles.empty}>
+            {commits.length ? "검색 결과가 없습니다." : "커밋 기록이 없습니다."}
+          </li>
         )}
       </ol>
     </section>
