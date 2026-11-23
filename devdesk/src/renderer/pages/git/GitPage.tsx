@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { GitInfo } from "../../shared/types/git";
+import type { GitDashboard } from "../../shared/types/git";
 import GitOverview from "./components/GitOverview";
 import CommitHistory from "./components/CommitHistory";
 import ChangedFiles from "./components/ChangedFiles";
@@ -8,24 +8,23 @@ import styles from "./GitPage.module.css";
 type Props = { projectPath?: string };
 
 function GitPage({ projectPath }: Props) {
-  const [info, setInfo] = useState<GitInfo | null>(null);
-  const [loading, setLoading] = useState(Boolean(projectPath));
-  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<GitDashboard | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!projectPath) {
-      setInfo(null);
       setLoading(false);
       return;
     }
     let active = true;
-    setInfo(null);
+    setData(null);
     setLoading(true);
-    setError(null);
-    window.devdesk.git.inspect(projectPath).then(
+    setError("");
+    window.devdesk.git.dashboard(projectPath).then(
       (result) => {
         if (active) {
-          setInfo(result);
+          setData(result);
           setLoading(false);
         }
       },
@@ -45,58 +44,53 @@ function GitPage({ projectPath }: Props) {
     };
   }, [projectPath]);
 
+  if (loading)
+    return (
+      <main className={styles.page} role="status">
+        Git 정보를 불러오는 중입니다.
+      </main>
+    );
+  if (error)
+    return (
+      <main className={styles.page} role="alert">
+        {error}
+      </main>
+    );
+  if (!data?.info.isRepo || !projectPath)
+    return (
+      <main className={styles.page}>
+        <section className={styles.panel} role="status">
+          Git이 연결되어 있지 않습니다.
+        </section>
+      </main>
+    );
+
   return (
     <main className={styles.page}>
-      <GitOverview info={info} loading={loading} error={error} />
+      <GitOverview data={data} />
       <div className={styles.middleGrid}>
-        <CommitHistory branch={info?.branch ?? null} />
-        <ChangedFiles />
+        <CommitHistory branch={data.info.branch} commits={data.commits} />
+        <ChangedFiles projectPath={projectPath} files={data.files} />
       </div>
-      <div className={styles.bottomGrid}>
-        <section className={styles.panel}>
-          <h2 className={styles.panelTitle}>
-            <img src="/icons/git/activity.svg" alt="" /> 최근 활동
-          </h2>
-          <div className={styles.activityRow}>
-            <span>⇧</span>
-            <p>sykim 님이 2개의 커밋을 푸시했습니다.</p>
-            <small>3일 전</small>
-          </div>
-          <div className={styles.activityRow}>
-            <span>♧</span>
-            <p>feat/battle-status 브랜치를 생성했습니다.</p>
-            <small>5일 전</small>
-          </div>
-        </section>
-        <section className={styles.panel}>
-          <h2 className={styles.panelTitle}>
-            <img src="/icons/git/branch.svg" alt="" /> Pull Request{" "}
-            <button
-              disabled
-              className={styles.smallButton}
-              title="PR 생성은 아직 연결되지 않았습니다."
-            >
-              새 PR 생성
-            </button>
-          </h2>
-          <div className={styles.prRow}>
-            <span>⑂</span>
-            <strong>전투 밸런스 조정</strong>
-            <em>merged</em>
-            <small>#12 · 3일 전 · 2개의 커밋</small>
-          </div>
-          <div className={styles.prRow}>
-            <span>⑂</span>
-            <strong>상태 이상 시스템 리팩토링</strong>
-            <em>open</em>
-            <small>#11 · 1주 전 · 5개의 커밋</small>
-          </div>
-        </section>
-      </div>
-      <p className={styles.mockNote}>
-        브랜치와 원격 주소만 현재 저장소에서 조회합니다. 커밋, 변경 파일, 통계,
-        활동 및 PR은 화면용 목업입니다.
-      </p>
+      <section className={styles.panel}>
+        <h2 className={styles.panelTitle}>
+          <img src="/icons/git/activity.svg" alt="" />
+          최근 커밋 활동
+        </h2>
+        {data.commits.length ? (
+          data.commits.slice(0, 5).map((commit) => (
+            <div className={styles.activityRow} key={commit.hash}>
+              <span>⑂</span>
+              <p title={commit.message}>
+                {commit.author}: {commit.message}
+              </p>
+              <small>{new Date(commit.date).toLocaleDateString("ko-KR")}</small>
+            </div>
+          ))
+        ) : (
+          <p className={styles.empty}>커밋 기록이 없습니다.</p>
+        )}
+      </section>
     </main>
   );
 }

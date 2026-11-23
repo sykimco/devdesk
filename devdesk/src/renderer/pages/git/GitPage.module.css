@@ -395,6 +395,17 @@
   font-family: "JetBrains Mono", monospace;
   font-size: 10px;
 }
+.rawDiff {
+  margin: 0;
+  padding: 12px;
+  max-height: 400px;
+  overflow: auto;
+  color: #c6d7ee;
+  font:
+    11px/1.5 "JetBrains Mono",
+    monospace;
+  white-space: pre;
+}
 .diffMarker {
   margin: 0;
   padding: 6px 9px;
