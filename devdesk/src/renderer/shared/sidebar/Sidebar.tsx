@@ -25,17 +25,6 @@ function Sidebar() {
         <span className={styles.version}>v0.1</span>
       </div>
       <div className={styles.navigation}>
-        <NavLink
-          to="/"
-          end
-          className={({ isActive }) =>
-            [styles.navItem, isActive ? styles.activeNavItem : styles.inactiveNavItem].join(' ')
-          }
-        >
-          <Icon name="dashboard" size={14} />
-          <span className={styles.itemLabel}>Dashboard</span>
-        </NavLink>
-
         <div className={styles.projectNavRow}>
           <NavLink
             to="/projects"
