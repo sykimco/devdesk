@@ -1,42 +1,56 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer } from "electron";
 
 import type {
   CreateProjectInput,
-} from '../main/database/projectRepository';
+  CreateTodoInput,
+} from "../main/database/projectRepository";
 
 import type {
   CreatePlanInput,
   PlanSnapshot,
-} from '../renderer/shared/types/plan';
+} from "../renderer/shared/types/plan";
 
-contextBridge.exposeInMainWorld('devdesk', {
-    projects: {
-        create: (input: CreateProjectInput) =>
-            ipcRenderer.invoke('project:create',input),
+contextBridge.exposeInMainWorld("devdesk", {
+  projects: {
+    create: (input: CreateProjectInput) =>
+      ipcRenderer.invoke("project:create", input),
 
-        list: () =>
-            ipcRenderer.invoke('project:list'),
+    list: () => ipcRenderer.invoke("project:list"),
 
-        analyze: (folderPath: string) =>
-            ipcRenderer.invoke('project:analyze',folderPath),
-    },
+    analyze: (folderPath: string) =>
+      ipcRenderer.invoke("project:analyze", folderPath),
+    codeMap: (folderPath: string) =>
+      ipcRenderer.invoke("project:code-map", folderPath),
+    codePreview: (folderPath: string, relativePath: string) =>
+      ipcRenderer.invoke("project:code-preview", folderPath, relativePath),
+  },
 
-    dialogs: {
-        selectFolder: (): Promise<string|null> =>
-            ipcRenderer.invoke('dialog:select-folder'),
-    },
+  dialogs: {
+    selectFolder: (): Promise<string | null> =>
+      ipcRenderer.invoke("dialog:select-folder"),
+  },
 
-    git: {
-        inspect: (folderPath: string) =>
-            ipcRenderer.invoke('git:inspect', folderPath),
-    },
-    
-    plans: {
-        list: (projectId: string) =>
-            ipcRenderer.invoke('plan:list',projectId),
+  git: {
+    inspect: (folderPath: string) =>
+      ipcRenderer.invoke("git:inspect", folderPath),
+    dashboard: (folderPath: string) =>
+      ipcRenderer.invoke("git:dashboard", folderPath),
+    fileDiff: (folderPath: string, filePath: string) =>
+      ipcRenderer.invoke("git:file-diff", folderPath, filePath),
+  },
 
-        create: (input: CreatePlanInput): Promise<PlanSnapshot> =>
-            ipcRenderer.invoke('plan:create',input),
-    },
+  todos: {
+    list: (projectId: string) => ipcRenderer.invoke("todo:list", projectId),
+    create: (input: CreateTodoInput) =>
+      ipcRenderer.invoke("todo:create", input),
+    setDone: (projectId: string, todoId: string, done: boolean) =>
+      ipcRenderer.invoke("todo:setDone", projectId, todoId, done),
+  },
+
+  plans: {
+    list: (projectId: string) => ipcRenderer.invoke("plan:list", projectId),
+
+    create: (input: CreatePlanInput): Promise<PlanSnapshot> =>
+      ipcRenderer.invoke("plan:create", input),
+  },
 });
-

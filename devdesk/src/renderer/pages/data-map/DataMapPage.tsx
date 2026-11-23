@@ -5,7 +5,7 @@ import DataFileDetails from "./components/DataFileDetails";
 import DataMapTables from "./components/DataMapTables";
 import styles from "./DataMapPage.module.css";
 
-function DataMapPage() {
+function DataMapPage({ projectPath: _projectPath }: { projectPath?: string }) {
   const [selectedId, setSelectedId] = useState("monsters");
   const [mode, setMode] = useState<"graph" | "structure">("graph");
   const [zoom, setZoom] = useState(1);

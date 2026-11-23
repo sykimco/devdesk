@@ -6,12 +6,16 @@ import type {
   PlanSnapshot,
   UpdatePlanItemInput,
   UpdatePlanVersionInput,
-} from './renderer/shared/types/plan';
+} from "./renderer/shared/types/plan";
 
 import type {
   CreateProjectInput,
   ProjectRecord,
-} from './main/database/projectRepository';
+  CreateTodoInput,
+  TodoRecord,
+} from "./main/database/projectRepository";
+import type { GitDashboard, GitInfo } from "./renderer/shared/types/git";
+import type { CodeMapSnapshot } from "./renderer/shared/types/codeMap";
 
 declare global {
   interface Window {
@@ -20,6 +24,11 @@ declare global {
         create: (input: CreateProjectInput) => Promise<string>;
         list: () => Promise<ProjectRecord[]>;
         analyze: (folderPath: string) => Promise<ProjectAnalysis>;
+        codeMap: (folderPath: string) => Promise<CodeMapSnapshot>;
+        codePreview: (
+          folderPath: string,
+          relativePath: string,
+        ) => Promise<string>;
       };
 
       dialogs: {
@@ -28,7 +37,19 @@ declare global {
 
       git: {
         inspect: (folderPath: string) => Promise<GitInfo>;
-        };
+        dashboard: (folderPath: string) => Promise<GitDashboard>;
+        fileDiff: (folderPath: string, filePath: string) => Promise<string>;
+      };
+
+      todos: {
+        list: (projectId: string) => Promise<TodoRecord[]>;
+        create: (input: CreateTodoInput) => Promise<string>;
+        setDone: (
+          projectId: string,
+          todoId: string,
+          done: boolean,
+        ) => Promise<void>;
+      };
 
       plans: {
         list: (projectId: string) => Promise<PlanSnapshot>;

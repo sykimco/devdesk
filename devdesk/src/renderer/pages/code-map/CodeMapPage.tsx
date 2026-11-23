@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { CODE_EDGES, CODE_NODES } from "../../shared/data/mockData";
+import { useEffect, useState } from "react";
+import type { CodeMapSnapshot } from "../../shared/types/codeMap";
 import type { NodeType } from "../../shared/types/models";
 import FileExplorer from "./components/FileExplorer";
 import CodeMapGraph from "./components/CodeMapGraph";
@@ -8,33 +8,106 @@ import CodeMapInsights from "./components/CodeMapInsights";
 import { findImpactedNodeIds } from "./findImpactedNodeIds";
 import styles from "./CodeMapPage.module.css";
 
-type View = "구조도" | "의존성 그래프" | "모듈 관계";
-
-function CodeMapPage() {
-  const [selectedId, setSelectedId] = useState<string | null>("n3");
-  const [view, setView] = useState<View>("구조도");
+function CodeMapPage({ projectPath }: { projectPath?: string }) {
+  const [snapshot, setSnapshot] = useState<CodeMapSnapshot | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<NodeType | "all">("all");
   const [zoom, setZoom] = useState(1);
   const [showImpact, setShowImpact] = useState(false);
-  const selected = CODE_NODES.find((node) => node.id === selectedId) ?? null;
-  const visibleNodes =
-    typeFilter === "all"
-      ? CODE_NODES
-      : CODE_NODES.filter(
-          (node) => node.type === typeFilter || node.id === selectedId,
-        );
-  const visibleIds = new Set(visibleNodes.map((node) => node.id));
-  const visibleEdges = CODE_EDGES.filter(
-    (edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target),
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!projectPath) return;
+    let active = true;
+    setSnapshot(null);
+    setSelectedId(null);
+    setError("");
+    window.devdesk.projects.codeMap(projectPath).then(
+      (result) => {
+        if (active) {
+          setSnapshot(result);
+          setSelectedId(result.nodes[0]?.id ?? null);
+        }
+      },
+      (reason: unknown) => {
+        if (active)
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "코드 맵을 불러오지 못했습니다.",
+          );
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [projectPath]);
+
+  if (!projectPath)
+    return <main className={styles.page}>프로젝트를 선택해 주세요.</main>;
+  if (error)
+    return (
+      <main className={styles.page} role="alert">
+        {error}
+      </main>
+    );
+  if (!snapshot)
+    return (
+      <main className={styles.page} role="status">
+        프로젝트 파일을 분석하는 중입니다.
+      </main>
+    );
+  if (snapshot.nodes.length === 0)
+    return (
+      <main className={styles.page} role="status">
+        이 프로젝트의 소스 파일이 없습니다.
+      </main>
+    );
+
+  const selected =
+    snapshot.nodes.find((node) => node.id === selectedId) ?? null;
+  const relatedIds = new Set(
+    snapshot.edges
+      .filter(
+        (edge) => edge.source === selectedId || edge.target === selectedId,
+      )
+      .flatMap((edge) => [edge.source, edge.target]),
+  );
+  const candidates = snapshot.nodes.filter(
+    (node) =>
+      typeFilter === "all" ||
+      node.type === typeFilter ||
+      node.id === selectedId,
+  );
+  const graphNodes = [
+    ...candidates.filter((node) => node.id === selectedId),
+    ...candidates.filter(
+      (node) => node.id !== selectedId && relatedIds.has(node.id),
+    ),
+    ...candidates.filter(
+      (node) => node.id !== selectedId && !relatedIds.has(node.id),
+    ),
+  ]
+    .slice(0, 12)
+    .map((node, index) => ({
+      ...node,
+      x: 105 + (index % 3) * 265,
+      y: 60 + Math.floor(index / 3) * 115,
+    }));
+  const graphIds = new Set(graphNodes.map((node) => node.id));
+  const graphEdges = snapshot.edges.filter(
+    (edge) => graphIds.has(edge.source) && graphIds.has(edge.target),
   );
   const impactedIds =
-    showImpact && selectedId ? findImpactedNodeIds(selectedId, CODE_EDGES) : [];
+    showImpact && selectedId
+      ? findImpactedNodeIds(selectedId, snapshot.edges)
+      : [];
 
   return (
     <main className={styles.page}>
       <div className={styles.mainGrid}>
         <FileExplorer
-          nodes={CODE_NODES}
+          nodes={snapshot.nodes}
           selectedId={selectedId}
           onSelect={setSelectedId}
         />
@@ -44,29 +117,17 @@ function CodeMapPage() {
               <h2>
                 <span className={styles.blueIcon}>♧</span> 코드 맵
               </h2>
+              <span className={styles.muted}>
+                {snapshot.nodes.length}개 파일 · {snapshot.edges.length}개
+                import 관계
+              </span>
             </div>
             <div className={styles.mapControls}>
-              <div className={styles.viewTabs}>
-                {(["구조도", "의존성 그래프", "모듈 관계"] as View[]).map(
-                  (item) => (
-                    <button
-                      key={item}
-                      className={view === item ? styles.activeView : undefined}
-                      onClick={() => setView(item)}
-                    >
-                      {item}
-                    </button>
-                  ),
-                )}
-              </div>
-              <div className={styles.legend}>
-                <span>● Controller</span>
-                <span>● Service</span>
-                <span>● Model</span>
-                <span>● Repository</span>
-              </div>
+              <span className={styles.muted}>
+                선택 파일과 주변 파일을 표시합니다
+              </span>
               <select
-                aria-label="노드 유형"
+                aria-label="파일 유형"
                 value={typeFilter}
                 onChange={(event) =>
                   setTypeFilter(event.target.value as NodeType | "all")
@@ -77,11 +138,13 @@ function CodeMapPage() {
                 <option value="service">Service</option>
                 <option value="repository">Repository</option>
                 <option value="entity">Model</option>
+                <option value="component">Component</option>
+                <option value="class">Class</option>
               </select>
               <button
                 className={showImpact ? styles.activeImpact : undefined}
                 onClick={() => setShowImpact(!showImpact)}
-                title="선택 노드의 영향 범위"
+                title="선택 파일을 import하는 파일"
               >
                 영향
               </button>
@@ -112,8 +175,8 @@ function CodeMapPage() {
           </section>
           <div className={styles.graphGrid}>
             <CodeMapGraph
-              nodes={visibleNodes}
-              edges={visibleEdges}
+              nodes={graphNodes}
+              edges={graphEdges}
               selectedId={selectedId}
               highlightIds={impactedIds}
               zoom={zoom}
@@ -123,15 +186,18 @@ function CodeMapPage() {
           </div>
           <CodeMapInsights
             node={selected}
-            nodes={CODE_NODES}
-            edges={CODE_EDGES}
+            nodes={snapshot.nodes}
+            edges={snapshot.edges}
+            projectPath={projectPath}
             onSelect={setSelectedId}
           />
         </div>
       </div>
-      <p className={styles.mockNote}>
-        코드 맵의 파일·관계·코드 미리보기는 현재 목업 데이터입니다.
-      </p>
+      {snapshot.partial && (
+        <p className={styles.mockNote}>
+          일부 파일은 크기 또는 접근 제한으로 분석하지 못했습니다.
+        </p>
+      )}
     </main>
   );
 }

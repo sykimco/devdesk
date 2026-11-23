@@ -71,9 +71,6 @@ function ProjectDetailPage() {
           <p className={styles.projectPath}>{project.projectPath}</p>
         </div>
         <div className={styles.metaRow}>
-          {(tab === "overview" || tab === "plan") && (
-            <span className={styles.branchBadge}>♧ feat/battle-status</span>
-          )}
           <button
             onClick={() => navigate("/sessions")}
             className={styles.startSessionButton}
@@ -133,13 +130,13 @@ function ProjectDetailPage() {
 
       {tab === "codemap" && (
         <div>
-          <CodeMapPage />
+          <CodeMapPage projectPath={project.projectPath} />
         </div>
       )}
 
       {tab === "datamap" && (
         <div>
-          <DataMapPage />
+          <DataMapPage projectPath={project.projectPath} />
         </div>
       )}
     </div>
