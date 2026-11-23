@@ -1,5 +1,5 @@
-import type { DatabaseSync } from 'node:sqlite';
-import { randomUUID } from 'node:crypto';
+import type { DatabaseSync } from "node:sqlite";
+import { randomUUID } from "node:crypto";
 
 export interface CreateProjectInput {
   name: string;
@@ -16,7 +16,7 @@ export interface ProjectRecord {
   projectPath: string;
   startDate: string | null;
   targetDate: string | null;
-  status: 'active' | 'paused';
+  status: "active" | "paused";
   createdAt: string;
   updatedAt: string;
 }
@@ -25,7 +25,16 @@ export interface CreateTodoInput {
   projectId: string;
   text: string;
   done?: boolean;
-  priority?: 'high' | 'medium' | 'low';
+  priority?: "high" | "medium" | "low";
+}
+
+export interface TodoRecord {
+  id: string;
+  projectId: string;
+  text: string;
+  done: boolean;
+  priority: "high" | "medium" | "low";
+  createdAt: string;
 }
 
 export class ProjectRepository {
@@ -36,7 +45,7 @@ export class ProjectRepository {
     const id = randomUUID();
 
     if (!input.name.trim() || !input.projectPath.trim()) {
-      throw new Error('프로젝트 이름과 경로는 필수입니다.');
+      throw new Error("프로젝트 이름과 경로는 필수입니다.");
     }
 
     const stmt = this.db.prepare(`
@@ -57,7 +66,7 @@ export class ProjectRepository {
       input.description?.trim() ?? null,
       input.projectPath.trim(),
       input.startDate || null,
-      input.targetDate || null
+      input.targetDate || null,
     );
 
     return id;
@@ -88,7 +97,7 @@ export class ProjectRepository {
     const text = input.text.trim();
 
     if (!projectId || !text) {
-      throw new Error('프로젝트 ID와 TODO 내용은 필수입니다.');
+      throw new Error("프로젝트 ID와 TODO 내용은 필수입니다.");
     }
 
     const id = randomUUID();
@@ -109,10 +118,41 @@ export class ProjectRepository {
       projectId,
       text,
       input.done ? 1 : 0,
-      input.priority ?? 'medium',
+      input.priority ?? "medium",
     );
 
     return id;
   }
-}
 
+  findTodos(projectId: string): TodoRecord[] {
+    if (!projectId.trim()) throw new Error("프로젝트 ID가 필요합니다.");
+    const rows = this.db
+      .prepare(
+        `
+      SELECT id, project_id AS projectId, text, done, priority,
+             created_at AS createdAt
+      FROM todos
+      WHERE project_id = ?
+      ORDER BY created_at DESC, id DESC
+    `,
+      )
+      .all(projectId) as unknown as Array<
+      Omit<TodoRecord, "done"> & { done: number }
+    >;
+    return rows.map((row) => ({ ...row, done: row.done === 1 }));
+  }
+
+  setTodoDone(projectId: string, todoId: string, done: boolean): void {
+    if (!projectId.trim() || !todoId.trim()) {
+      throw new Error("프로젝트 ID와 TODO ID가 필요합니다.");
+    }
+    const result = this.db
+      .prepare(
+        `
+      UPDATE todos SET done = ? WHERE id = ? AND project_id = ?
+    `,
+      )
+      .run(done ? 1 : 0, todoId, projectId);
+    if (result.changes === 0) throw new Error("TODO를 찾을 수 없습니다.");
+  }
+}
