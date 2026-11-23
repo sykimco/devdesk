@@ -7,11 +7,19 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
-const groups = ["battle", "skill", "status", "player"];
 
 function FileExplorer({ nodes, selectedId, onSelect }: Props) {
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState<string[]>([]);
+  const groups = [
+    ...new Set(
+      nodes.map((node) =>
+        node.path.includes("/")
+          ? node.path.slice(0, node.path.lastIndexOf("/"))
+          : ".",
+      ),
+    ),
+  ].sort();
   const toggle = (group: string) =>
     setCollapsed((items) =>
       items.includes(group)
@@ -35,13 +43,15 @@ function FileExplorer({ nodes, selectedId, onSelect }: Props) {
       />
       <div className={styles.tree}>
         <div className={styles.treeRoot}>
-          ⌄　▱ src <small>{nodes.length}</small>
+          ⌄　▱ 프로젝트 <small>{nodes.length}</small>
         </div>
         {groups.map((group) => {
           const items = nodes.filter(
             (node) =>
-              node.path.includes(`/${group}/`) &&
-              node.name.toLowerCase().includes(query.toLowerCase()),
+              (node.path.includes("/")
+                ? node.path.slice(0, node.path.lastIndexOf("/"))
+                : ".") === group &&
+              node.path.toLowerCase().includes(query.toLowerCase()),
           );
           if (!items.length) return null;
           return (
@@ -65,9 +75,7 @@ function FileExplorer({ nodes, selectedId, onSelect }: Props) {
           );
         })}
       </div>
-      <p className={styles.explorerFoot}>
-        총 {nodes.length}개 노드 · 목업 코드 맵
-      </p>
+      <p className={styles.explorerFoot}>총 {nodes.length}개 소스 파일</p>
     </aside>
   );
 }
