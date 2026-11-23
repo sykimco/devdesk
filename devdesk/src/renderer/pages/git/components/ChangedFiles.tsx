@@ -1,76 +1,95 @@
-import { useState } from "react";
-import { mockDiff, mockFiles } from "../mockGitData";
+import { useEffect, useState } from "react";
+import type { GitChangedFile } from "../../../shared/types/git";
 import styles from "../GitPage.module.css";
 
-function ChangedFiles() {
-  const [view, setView] = useState<"changes" | "tree">("changes");
-  const [selected, setSelected] = useState(mockFiles[0].path);
-  const selectedFile = mockFiles.find((file) => file.path === selected);
+function ChangedFiles({
+  projectPath,
+  files,
+}: {
+  projectPath: string;
+  files: GitChangedFile[];
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [diff, setDiff] = useState("");
+  const [error, setError] = useState("");
+  const selectedPath = files.some((file) => file.path === selected)
+    ? selected
+    : files[0]?.path;
+
+  useEffect(() => {
+    if (!selectedPath) {
+      setDiff("");
+      return;
+    }
+    let active = true;
+    setDiff("Diff를 불러오는 중입니다.");
+    setError("");
+    window.devdesk.git.fileDiff(projectPath, selectedPath).then(
+      (result) => {
+        if (active) setDiff(result);
+      },
+      (reason: unknown) => {
+        if (active)
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "Diff를 불러오지 못했습니다.",
+          );
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [projectPath, selectedPath]);
+
   return (
     <section className={styles.panel}>
       <div className={styles.changeTabs}>
-        <button
-          className={view === "changes" ? styles.activeTab : undefined}
-          onClick={() => setView("changes")}
-        >
-          변경된 파일 ({mockFiles.length})
+        <button className={styles.activeTab}>
+          변경된 파일 ({files.length})
         </button>
-        <button
-          className={view === "tree" ? styles.activeTab : undefined}
-          onClick={() => setView("tree")}
-        >
-          파일 트리
-        </button>
-        <span>화면용 예시</span>
       </div>
-      <div className={styles.fileLayout}>
-        <div className={styles.fileList}>
-          {view === "tree" && (
-            <p className={styles.folderLabel}>⌄ src/game/battle/service</p>
-          )}
-          {mockFiles.map((file) => (
-            <button
-              key={file.path}
-              onClick={() => setSelected(file.path)}
-              className={
-                file.path === selected ? styles.selectedFile : undefined
-              }
-            >
-              <span className={styles.fileIcon}>▤</span>
-              <span>{file.name}</span>
-              <b
+      {files.length === 0 ? (
+        <p className={styles.empty}>변경된 파일이 없습니다.</p>
+      ) : (
+        <div className={styles.fileLayout}>
+          <div className={styles.fileList}>
+            {files.map((file) => (
+              <button
+                key={file.path}
+                onClick={() => setSelected(file.path)}
                 className={
-                  file.status === "A" ? styles.addedLabel : styles.modifiedLabel
+                  file.path === selectedPath ? styles.selectedFile : undefined
                 }
               >
-                {file.status}
-              </b>
-            </button>
-          ))}
-        </div>
-        <div className={styles.diffPanel}>
-          <div className={styles.diffHeader}>
-            <strong>▣ {selectedFile?.name}</strong>
-            <span>{selectedFile?.status}</span>
+                <span className={styles.fileIcon}>▤</span>
+                <span title={file.path}>{file.path}</span>
+                <b
+                  className={
+                    file.status.includes("A") || file.status === "??"
+                      ? styles.addedLabel
+                      : styles.modifiedLabel
+                  }
+                >
+                  {file.status}
+                </b>
+              </button>
+            ))}
           </div>
-          <p className={styles.filePath}>{selectedFile?.path}</p>
-          {selectedFile?.name === "BattleService.java" ? (
-            <div className={styles.diffCode}>
-              <p className={styles.diffMarker}>@@ -42,10 +42,14 @@</p>
-              {mockDiff.map((line, index) => (
-                <div className={styles[line.kind]} key={index}>
-                  <span>{line.line}</span>
-                  <code>{line.text}</code>
-                </div>
-              ))}
+          <div className={styles.diffPanel}>
+            <div className={styles.diffHeader}>
+              <strong>{selectedPath}</strong>
             </div>
-          ) : (
-            <p className={styles.empty}>
-              이 파일의 Diff 예시는 준비되지 않았습니다.
-            </p>
-          )}
+            {error ? (
+              <p className={styles.empty} role="alert">
+                {error}
+              </p>
+            ) : (
+              <pre className={styles.rawDiff}>{diff}</pre>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
