@@ -1,101 +1,93 @@
-import type { GitInfo } from "../../../shared/types/git";
+import type { GitDashboard } from "../../../shared/types/git";
 import styles from "../GitPage.module.css";
 
-type Props = { info: GitInfo | null; loading: boolean; error: string | null };
-
-function getRemoteLink(remoteUrl: string | null) {
+function remoteLink(remoteUrl: string | null) {
   if (!remoteUrl) return null;
-  if (remoteUrl.startsWith("https://") || remoteUrl.startsWith("http://"))
-    return remoteUrl.replace(/\.git$/, "");
-  const match = /^git@github\.com:(.+?)(?:\.git)?$/.exec(remoteUrl);
-  return match ? `https://github.com/${match[1].replace(/\.git$/, "")}` : null;
+  if (/^https?:\/\//.test(remoteUrl)) return remoteUrl.replace(/\.git$/, "");
+  const ssh = /^git@([^:]+):(.+)$/.exec(remoteUrl);
+  return ssh ? `https://${ssh[1]}/${ssh[2].replace(/\.git$/, "")}` : null;
 }
 
-function GitOverview({ info, loading, error }: Props) {
-  const branch = info?.branch || "브랜치 없음";
-  const remoteLink = getRemoteLink(info?.remoteUrl ?? null);
+function GitOverview({ data }: { data: GitDashboard }) {
+  const { info, files, commitDates } = data;
+  const link = remoteLink(info.remoteUrl);
+  const counts = new Map<string, number>();
+  commitDates.forEach((date) => counts.set(date, (counts.get(date) ?? 0) + 1));
+  const days = Array.from({ length: 84 }, (_, index) => {
+    const day = new Date();
+    day.setDate(day.getDate() - 83 + index);
+    return day.toLocaleDateString("en-CA");
+  });
+
   return (
     <div className={styles.topGrid}>
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>
-          <img src="/icons/git/branch.svg" alt="" /> 현재 브랜치
+          <img src="/icons/git/branch.svg" alt="" />
+          현재 브랜치
         </h2>
         <div className={styles.branchName}>
-          {loading ? "확인 중..." : branch}
-          <span className={styles.greenBadge}>
-            {info?.isRepo ? "작업 중" : "저장소 없음"}
-          </span>
+          {info.branch ?? "브랜치 정보 없음"}
+          <span className={styles.greenBadge}>작업 중</span>
         </div>
-        <p className={styles.subtle}>
-          {error ??
-            (info?.isRepo
-              ? "원격 브랜치와 커밋 차이는 아직 연결되지 않았습니다."
-              : "Git 저장소 정보를 확인할 수 없습니다.")}
-        </p>
+        <p className={styles.subtle}>{info.root}</p>
         <div className={styles.branchFacts}>
-          <span className={styles.positive}>▲ 2 ahead</span>
-          <span>↓ 0 behind</span>
-          <span>▣ 1 변경된 파일</span>
+          <span>
+            {data.ahead === null ? "추적 브랜치 없음" : `▲ ${data.ahead} ahead`}
+          </span>
+          {data.behind !== null && <span>↓ {data.behind} behind</span>}
+          <span>▣ {files.length} 변경된 파일</span>
         </div>
-        <button
-          className={styles.primaryButton}
-          disabled
-          title="커밋 기능은 아직 연결되지 않았습니다."
-        >
-          ▷ 변경사항 커밋하기
-        </button>
       </section>
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>
-          <img src="/icons/git/repo.svg" alt="" /> 원격 저장소
+          <img src="/icons/git/repo.svg" alt="" />
+          원격 저장소
         </h2>
         <p className={styles.remoteName}>
-          {info?.remoteUrl ?? "원격 저장소 없음"}
+          {info.remoteUrl ?? "원격 저장소가 연결되지 않았습니다."}
         </p>
-        <div className={styles.remoteFacts}>
-          <span>
-            ♧ main <small>기본 브랜치</small>
-          </span>
-          <span>◷ 최근 동기화&nbsp; 2026-10-12 14:32</span>
-        </div>
-        {remoteLink ? (
+        {link && (
           <a
             className={styles.outlineButton}
-            href={remoteLink}
+            href={link}
             target="_blank"
             rel="noreferrer"
           >
             원격 저장소 열기 ↗
           </a>
-        ) : (
-          <span className={styles.outlineButton}>원격 주소 없음</span>
         )}
       </section>
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>
-          <img src="/icons/git/stats.svg" alt="" /> 저장소 통계{" "}
-          <span className={styles.mockLabel}>목업</span>
+          <img src="/icons/git/stats.svg" alt="" />
+          저장소 통계
         </h2>
         <div className={styles.repoStats}>
-          {[
-            ["127", "전체 커밋"],
-            ["4", "브랜치 수"],
-            ["3", "기여자 수"],
-            ["1.2 MB", "저장소 크기"],
-          ].map(([value, label]) => (
-            <div key={label}>
-              <strong>{value}</strong>
-              <small>{label}</small>
-            </div>
-          ))}
+          <div>
+            <strong>{data.totalCommits}</strong>
+            <small>전체 커밋</small>
+          </div>
+          <div>
+            <strong>{data.branchCount}</strong>
+            <small>로컬 브랜치</small>
+          </div>
+          <div>
+            <strong>{data.contributorCount}</strong>
+            <small>기여자</small>
+          </div>
+          <div>
+            <strong>{files.length}</strong>
+            <small>변경 파일</small>
+          </div>
         </div>
-        <div className={styles.heatmap}>
-          {Array.from({ length: 7 * 22 }, (_, index) => (
+        <p className={styles.subtle}>최근 12주 커밋 활동</p>
+        <div className={styles.heatmap} aria-label="최근 12주 커밋 활동">
+          {days.map((date) => (
             <span
-              key={index}
-              className={
-                styles[`heat${(index * 7 + Math.floor(index / 6)) % 5}`]
-              }
+              key={date}
+              title={`${date}: ${counts.get(date) ?? 0}개 커밋`}
+              className={styles[`heat${Math.min(counts.get(date) ?? 0, 4)}`]}
             />
           ))}
         </div>
