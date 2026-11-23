@@ -7,7 +7,6 @@ import NewProjectPage from '../pages/form/project/NewProjectPage';
 import SessionsPage from '../pages/sessions/SessionsPage';
 import CodeMapPage from '../pages/code-map/CodeMapPage';
 import TodoPage from '../pages/todo/TodoPage';
-import ErrorLogPage from '../pages/error-log/ErrorLogPage';
 import SearchPage from '../pages/search/SearchPage';
 import NewPlanPage from '../pages/plan/new-plan/NewPlanPage';
 
@@ -23,7 +22,6 @@ export const router = createHashRouter([{
     { path: 'sessions', element: <SessionsPage /> },
     { path: 'code-map', element: <CodeMapPage /> },
     { path: 'projects/:id/todo', element: <TodoPage /> },
-    { path: 'error-log', element: <ErrorLogPage /> },
     { path: 'search', element: <SearchPage /> },
   ],
 }]);
