@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CodeEdge, CodeNode } from "../../../shared/types/models";
 import styles from "../CodeMapPage.module.css";
 
@@ -6,13 +6,41 @@ type Props = {
   node: CodeNode | null;
   nodes: CodeNode[];
   edges: CodeEdge[];
+  projectPath: string;
   onSelect: (id: string) => void;
 };
 
-function CodeMapInsights({ node, nodes, edges, onSelect }: Props) {
+function CodeMapInsights({ node, nodes, edges, projectPath, onSelect }: Props) {
   const [direction, setDirection] = useState<"incoming" | "outgoing">(
     "incoming",
   );
+  const [preview, setPreview] = useState("");
+  const [previewError, setPreviewError] = useState("");
+  useEffect(() => {
+    if (!node) {
+      setPreview("");
+      return;
+    }
+    let active = true;
+    setPreview("불러오는 중...");
+    setPreviewError("");
+    window.devdesk.projects.codePreview(projectPath, node.path).then(
+      (content) => {
+        if (active) setPreview(content);
+      },
+      (reason: unknown) => {
+        if (active)
+          setPreviewError(
+            reason instanceof Error
+              ? reason.message
+              : "파일을 읽지 못했습니다.",
+          );
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [projectPath, node?.path]);
   if (!node) return null;
   const related = edges
     .filter((edge) =>
@@ -92,34 +120,18 @@ function CodeMapInsights({ node, nodes, edges, onSelect }: Props) {
         ))}
       </section>
       <section className={styles.panel}>
-        <h2 className={styles.bottomTitle}>
-          ▤　코드 미리보기 <span>목업</span>
-        </h2>
+        <h2 className={styles.bottomTitle}>▤　코드 미리보기</h2>
         <div className={styles.codePreview}>
-          <div>
-            <span>42</span>
-            <code>public void applyStatusEffect(Monster monster) {"{"}</code>
-          </div>
-          <div>
-            <span>43</span>
-            <code> if (effect == null) return;</code>
-          </div>
-          <div className={styles.removed}>
-            <span>45</span>
-            <code>- monster.addStatusEffect(effect);</code>
-          </div>
-          <div className={styles.added}>
-            <span>46</span>
-            <code>+ // 상태 이상 중첩 처리</code>
-          </div>
-          <div className={styles.added}>
-            <span>47</span>
-            <code>+ existing.get().stack();</code>
-          </div>
-          <div>
-            <span>48</span>
-            <code>{"}"}</code>
-          </div>
+          {previewError ? (
+            <p role="alert">{previewError}</p>
+          ) : (
+            preview.split("\n").map((line, index) => (
+              <div key={index}>
+                <span>{index + 1}</span>
+                <code>{line}</code>
+              </div>
+            ))
+          )}
         </div>
       </section>
     </div>

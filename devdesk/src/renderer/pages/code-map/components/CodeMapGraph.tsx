@@ -86,6 +86,7 @@ function CodeMapGraph({
                 if (event.key === "Enter") onSelect(node.id);
               }}
             >
+              <title>{node.path}</title>
               <rect
                 x="-70"
                 y="-21"
@@ -104,7 +105,9 @@ function CodeMapGraph({
                 fontSize="11"
                 fontWeight="600"
               >
-                {node.name}
+                {node.name.length > 18
+                  ? `${node.name.slice(0, 16)}…`
+                  : node.name}
               </text>
               <text x="-39" y="12" fill={color} fontSize="9">
                 {node.type}

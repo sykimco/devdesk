@@ -1,14 +1,7 @@
-import type { CodeNode } from "../../../shared/types/models";
+import type { AnalyzedCodeNode } from "../../../shared/types/codeMap";
 import styles from "../CodeMapPage.module.css";
 
-type Props = { node: CodeNode | null };
-const methods = [
-  ["startBattle()", "public"],
-  ["processTurn()", "private"],
-  ["applyStatusEffect()", "private"],
-  ["calculateReward()", "private"],
-  ["endBattle()", "public"],
-];
+type Props = { node: AnalyzedCodeNode | null };
 
 function NodeDetails({ node }: Props) {
   if (!node)
@@ -31,31 +24,17 @@ function NodeDetails({ node }: Props) {
       </div>
       <div className={styles.infoStats}>
         <div>
-          <b>약 420줄</b>
-          <small>라인 수 · 목업</small>
+          <b>{node.lineCount}줄</b>
+          <small>라인 수</small>
         </div>
         <div>
-          <b>2026-10-10</b>
-          <small>수정일 · 목업</small>
+          <b>{new Date(node.modifiedAt).toLocaleDateString("ko-KR")}</b>
+          <small>수정일</small>
         </div>
       </div>
-      <h3 className={styles.subHeading}>⌄ 주요 역할</h3>
       <p className={styles.description}>
-        {node.name}의 주요 동작과 의존성을 확인합니다. 현재 표시되는 설명은
-        화면용 예시입니다.
+        파일 경로와 import 관계는 현재 프로젝트의 소스에서 읽었습니다.
       </p>
-      <h3 className={styles.subHeading}>
-        ⌄ 주요 메서드 <span>(목업)</span>
-      </h3>
-      <div className={styles.methodList}>
-        {methods.map(([name, access], index) => (
-          <div key={name}>
-            <i className={index % 2 ? styles.redDot : styles.greenDot} />
-            <span>{name}</span>
-            <small>{access}</small>
-          </div>
-        ))}
-      </div>
     </aside>
   );
 }
