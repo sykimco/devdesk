@@ -1,22 +1,17 @@
 import styles from './Sidebar.module.css';
-import { useEffect,useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import type { AppDispatch,RootState } from '../../app/store';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { fetchProjects } from '../../features/projects/projectSlice';
 import { NavLink, useLocation } from 'react-router-dom';
+import type { RootState } from '../../app/store';
 import { Icon } from '../components/ui';
 
 function Sidebar() {
-  const dispatch = useDispatch<AppDispatch>();
   const projects = useSelector((state: RootState) => state.projects.items);
 
   const [projectsOpen, setProjectsOpen] = useState(true);
   const { pathname } = useLocation();
   const isProjectRoute = pathname === '/projects' || pathname.startsWith('/projects/');
-
-  useEffect(() => {
-    void dispatch(fetchProjects());
-  },[dispatch]);
 
   return (
     <nav className={styles.sidebar}>
