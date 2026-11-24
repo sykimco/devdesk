@@ -1,83 +1,185 @@
-import type {
-  CodeNode,
-  CodeEdge,
-} from "../../shared/types/models";
+import type { CodeEdge, CodeNode } from "../../shared/types/models";
+import type { GraphEdge, GraphNode, GraphView } from "./buildCodeMapView";
+import { NODE_HEIGHT, NODE_WIDTH } from "./layoutCodeMap";
 
-import type { GraphNode } from "./buildCodeMapView";
+type Folder = {
+  path: string;
+  parentPath: string | null;
+  children: Set<string>;
+  files: CodeNode[];
+  fileCount: number;
+};
+
+const folderId = (folderPath: string) => `module:${folderPath}`;
+const folderName = (folderPath: string) => folderPath.split("/").at(-1) ?? ".";
+const PADDING = 16;
+const HEADER_HEIGHT = 42;
+const GAP = 10;
+
+function createFolderTree(files: CodeNode[]) {
+  const folders = new Map<string, Folder>();
+  const ensure = (folderPath: string, parentPath: string | null) => {
+    if (!folders.has(folderPath)) {
+      folders.set(folderPath, {
+        path: folderPath,
+        parentPath,
+        children: new Set(),
+        files: [],
+        fileCount: 0,
+      });
+    }
+    return folders.get(folderPath)!;
+  };
+  ensure(".", null);
+
+  for (const file of files) {
+    const directories = file.path.split("/").slice(0, -1);
+    let parentPath = ".";
+    folders.get(".")!.fileCount++;
+    for (let index = 0; index < directories.length; index++) {
+      const currentPath = directories.slice(0, index + 1).join("/");
+      const folder = ensure(currentPath, parentPath);
+      folder.fileCount++;
+      folders.get(parentPath)!.children.add(currentPath);
+      parentPath = currentPath;
+    }
+    folders.get(parentPath)!.files.push(file);
+  }
+  return folders;
+}
 
 export function buildFolderOverview(
   files: CodeNode[],
   imports: CodeEdge[],
   depth = 3,
-) {
-  // 각 파일이 어느 폴더에 속하는지 기록
-  const folderByFile = new Map<string, string>();
-
-  // 폴더별 파일 개수
-  const folderCounts = new Map<string, number>();
-
+  expandedFolderIds: ReadonlySet<string> = new Set(),
+): GraphView {
+  const folders = createFolderTree(files);
+  const candidateRoots = new Set<string>();
   for (const file of files) {
-    const directories = file.path
-      .split("/")
-      .slice(0, -1);
-
-    const folder =
-      directories.slice(0, depth).join("/") || ".";
-
-    const folderId = `module:${folder}`;
-
-    folderByFile.set(file.id, folderId);
-
-    folderCounts.set(
-      folder,
-      (folderCounts.get(folder) ?? 0) + 1,
-    );
+    const parts = file.path.split("/").slice(0, -1);
+    if (parts.length >= depth)
+      candidateRoots.add(parts.slice(0, depth).join("/"));
   }
+  const roots = new Set(
+    [...candidateRoots].filter(
+      (path) =>
+        ![...candidateRoots].some(
+          (other) => other !== path && path.startsWith(`${other}/`),
+        ),
+    ),
+  );
 
-  // 폴더를 그래프 노드로 변환
-  const nodes: GraphNode[] = [...folderCounts]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([folder, count]) => ({
-      id: `module:${folder}`,
-      name: folder,
-      path: folder,
+  const nodes: GraphNode[] = [];
+  const addFolder = (
+    folderPath: string,
+    parentId?: string,
+    x = 0,
+    y = 0,
+  ): { width: number; height: number } => {
+    const folder = folders.get(folderPath)!;
+    const children = [...folder.children].sort((a, b) => a.localeCompare(b));
+    const directFiles = [...folder.files].sort((a, b) =>
+      a.path.localeCompare(b.path),
+    );
+    const expanded =
+      expandedFolderIds.has(folderId(folderPath)) &&
+      (children.length > 0 || directFiles.length > 0);
+    const node: GraphNode = {
+      id: folderId(folderPath),
+      name: folderName(folderPath),
+      path: folderPath,
       type: "class",
       kind: "module",
-      fileCount: count,
-      x: 0,
-      y: 0,
-    }));
+      fileCount: folder.fileCount,
+      expanded,
+      parentId,
+      x,
+      y,
+      width: NODE_WIDTH,
+      height: NODE_HEIGHT,
+    };
+    nodes.push(node);
+    if (!expanded) return { width: NODE_WIDTH, height: NODE_HEIGHT };
 
-  // 파일 간 관계를 폴더 간 관계로 변환
-  const edges: CodeEdge[] = [];
-  const seen = new Set<string>();
-
-  for (const edge of imports) {
-    const source = folderByFile.get(edge.source);
-    const target = folderByFile.get(edge.target);
-
-    // 분석되지 않았거나 같은 폴더에 속한 경우 제외
-    if (!source || !target || source === target) {
-      continue;
+    let nextY = HEADER_HEIGHT + PADDING;
+    let widest = NODE_WIDTH;
+    const childrenWithKinds = [
+      ...children.map((path) => ({ kind: "folder" as const, path })),
+      ...directFiles.map((file) => ({ kind: "file" as const, file })),
+    ];
+    for (const child of childrenWithKinds) {
+      if (child.kind === "folder") {
+        const size = addFolder(child.path, node.id, PADDING, nextY);
+        nextY += size.height + GAP;
+        widest = Math.max(widest, size.width);
+      } else {
+        nodes.push({
+          ...child.file,
+          kind: "file",
+          parentId: node.id,
+          x: PADDING,
+          y: nextY,
+          width: NODE_WIDTH,
+          height: NODE_HEIGHT,
+        });
+        nextY += NODE_HEIGHT + GAP;
+      }
     }
+    node.width = widest + PADDING * 2;
+    node.height = nextY - GAP + PADDING;
+    return { width: node.width, height: node.height };
+  };
 
-    const key = `${source}\0${target}`;
-
-    // 동일한 방향의 폴더 연결선은 하나만 생성
-    if (seen.has(key)) continue;
-
-    seen.add(key);
-
-    edges.push({
-      source,
-      target,
-      relation: "import",
+  for (const root of [...roots].sort((a, b) => a.localeCompare(b)))
+    addFolder(root);
+  for (const file of files) {
+    if (file.path.split("/").length - 1 >= depth) continue;
+    nodes.push({
+      ...file,
+      kind: "file",
+      width: NODE_WIDTH,
+      height: NODE_HEIGHT,
     });
   }
 
+  const visibleIds = new Set(nodes.map((node) => node.id));
+  const representativeByFile = new Map<string, string>();
+  for (const file of files) {
+    if (visibleIds.has(file.id)) {
+      representativeByFile.set(file.id, file.id);
+      continue;
+    }
+    const parts = file.path.split("/").slice(0, -1);
+    for (let length = parts.length; length >= 0; length--) {
+      const candidate = folderId(parts.slice(0, length).join("/") || ".");
+      if (visibleIds.has(candidate)) {
+        representativeByFile.set(file.id, candidate);
+        break;
+      }
+    }
+  }
+
+  const aggregated = new Map<string, GraphEdge>();
+  for (const edge of imports) {
+    const source = representativeByFile.get(edge.source);
+    const target = representativeByFile.get(edge.target);
+    if (!source || !target || source === target) continue;
+    const key = `${source}\0${target}`;
+    const existing = aggregated.get(key);
+    if (existing) existing.count++;
+    else
+      aggregated.set(key, {
+        source,
+        target,
+        relation: edge.relation,
+        count: 1,
+      });
+  }
   return {
     nodes,
-    edges,
+    edges: [...aggregated.values()],
     hiddenCount: 0,
+    representativeByFile,
   };
 }
