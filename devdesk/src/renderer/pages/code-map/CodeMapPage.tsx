@@ -14,25 +14,41 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
   const [snapshot, setSnapshot] = useState<CodeMapSnapshot | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<CodeMapMode>("modules");
-  const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
+  const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(
+    new Set(),
+  );
   const [typeFilter, setTypeFilter] = useState<NodeType | "all">("all");
   const [zoom, setZoom] = useState(1);
   const [showImpact, setShowImpact] = useState(false);
   const [error, setError] = useState("");
+  const viewSelectedId = mode === "modules" ? null : selectedId;
   const graphView = useMemo(
     () =>
       snapshot
         ? buildCodeMapView(
             snapshot,
             mode,
-            selectedId,
-            activeModuleId,
+            viewSelectedId,
             typeFilter,
             showImpact,
             folderDepth,
+            expandedFolderIds,
           )
-        : { nodes: [], edges: [], hiddenCount: 0 },
-    [snapshot, mode, selectedId, activeModuleId, typeFilter, showImpact, folderDepth],
+        : {
+            nodes: [],
+            edges: [],
+            hiddenCount: 0,
+            representativeByFile: new Map<string, string>(),
+          },
+    [
+      snapshot,
+      mode,
+      viewSelectedId,
+      typeFilter,
+      showImpact,
+      folderDepth,
+      expandedFolderIds,
+    ],
   );
 
   useEffect(() => {
@@ -41,7 +57,8 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
     setSnapshot(null);
     setSelectedId(null);
     setMode("modules");
-    setActiveModuleId(null);
+    setExpandedFolderIds(new Set());
+    setFolderDepth(3);
     setError("");
     window.devdesk.projects.codeMap(projectPath).then(
       (result) => {
@@ -88,15 +105,27 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
     showImpact && selectedId
       ? findImpactedNodeIds(selectedId, snapshot.edges)
       : [];
+  const visibleSelectedId = selectedId
+    ? (graphView.representativeByFile.get(selectedId) ?? null)
+    : null;
+  const visibleImpactIds = [
+    ...new Set(
+      impactedIds
+        .map((id) => graphView.representativeByFile.get(id))
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
   const selectFile = (id: string) => {
     setSelectedId(id);
-    setMode("focus");
   };
   const selectGraphNode = (id: string) => {
     if (id.startsWith("module:")) {
-      setActiveModuleId(id);
-      setSelectedId(null);
-      setMode("module");
+      setExpandedFolderIds((current) => {
+        const next = new Set(current);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      });
     } else selectFile(id);
   };
 
@@ -122,16 +151,19 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
             <div className={styles.mapControls}>
               {mode === "modules" && (
                 <select
-                    value={folderDepth}
-                    onChange={(e) => setFolderDepth(Number(e.target.value))}
-                    aria-label="폴더 깊이 선택"
-                  >
-                    {Array.from({ length: 5 }, (_, i) => i + 1).map((depth) => (
-                      <option key={depth} value={depth}>
-                        {depth}단계
-                      </option>
-                    ))}
-                  </select>
+                  value={folderDepth}
+                  onChange={(e) => {
+                    setFolderDepth(Number(e.target.value));
+                    setExpandedFolderIds(new Set());
+                  }}
+                  aria-label="폴더 깊이 선택"
+                >
+                  {Array.from({ length: 5 }, (_, i) => i + 1).map((depth) => (
+                    <option key={depth} value={depth}>
+                      {depth}단계
+                    </option>
+                  ))}
+                </select>
               )}
               <div className={styles.viewTabs}>
                 <button
@@ -141,11 +173,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
                   모듈
                 </button>
                 <button
-                  className={
-                    mode === "focus" || mode === "module"
-                      ? styles.activeView
-                      : undefined
-                  }
+                  className={mode === "focus" ? styles.activeView : undefined}
                   onClick={() => {
                     if (!selectedId) setSelectedId(snapshot.nodes[0].id);
                     setMode("focus");
@@ -208,14 +236,10 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               </button>
             </div>
           </section>
-          {mode === "module" && (
+          {mode === "modules" && (
             <p className={styles.graphHint}>
-              모듈 {activeModuleId?.slice("module:".length)}의 파일 ·{" "}
-              {graphView.nodes.length}개 표시
-              {graphView.hiddenCount > 0
-                ? ` · ${graphView.hiddenCount}개 더 있음`
-                : ""}{" "}
-              · 파일을 클릭하면 직접 관계를 표시합니다.
+              폴더를 클릭해 같은 그래프 안에서 펼치거나 접을 수 있습니다. 파일
+              선택은 상세 정보와 연결선만 강조합니다.
             </p>
           )}
           {mode === "focus" && (
@@ -237,8 +261,8 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
             <CodeMapGraph
               nodes={graphView.nodes}
               edges={graphView.edges}
-              selectedId={selectedId}
-              highlightIds={impactedIds}
+              selectedId={visibleSelectedId}
+              highlightIds={visibleImpactIds}
               zoom={zoom}
               onSelect={selectGraphNode}
             />
