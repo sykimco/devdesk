@@ -3,31 +3,34 @@ import type { CodeEdge, CodeNode, NodeType } from "../../shared/types/models";
 import { findImpactedNodeIds } from "./findImpactedNodeIds";
 import { buildFolderOverview } from "./buildFolderOverview";
 
-export type CodeMapMode = "modules" | "module" | "focus" | "all";
+export type CodeMapMode = "modules" | "focus" | "all";
 export type GraphNode = CodeNode & {
   kind: "file" | "module";
   fileCount?: number;
+  expanded?: boolean;
+  parentId?: string;
+  width?: number;
+  height?: number;
+};
+export type GraphEdge = CodeEdge & { count: number };
+export type GraphView = {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  hiddenCount: number;
+  representativeByFile: Map<string, string>;
 };
 
 const FOCUS_LIMIT = 14;
 const IMPACT_LIMIT = 20;
-const MODULE_LIMIT = 18;
-const modulePath = (filePath: string, depth = 4) => {
-  const parts = filePath.split("/");
-  return parts.slice(0, Math.min(depth, parts.length - 1)).join("/") || ".";
-};
-export const moduleIdFor = (filePath: string, depth = 4) =>
-  `module:${modulePath(filePath, depth)}`;
-
 export function buildCodeMapView(
   snapshot: CodeMapSnapshot,
   mode: CodeMapMode,
   selectedId: string | null,
-  activeModuleId: string | null,
   typeFilter: NodeType | "all",
   showImpact: boolean,
   folderDepth = 3,
-): { nodes: GraphNode[]; edges: CodeEdge[]; hiddenCount: number } {
+  expandedFolderIds: ReadonlySet<string> = new Set(),
+): GraphView {
   const filtered = snapshot.nodes.filter(
     (node) =>
       typeFilter === "all" ||
@@ -40,17 +43,16 @@ export function buildCodeMapView(
   );
 
   if (mode === "modules") {
-    return buildFolderOverview(filtered, relations, folderDepth);
+    return buildFolderOverview(
+      filtered,
+      relations,
+      folderDepth,
+      expandedFolderIds,
+    );
   }
 
   let visible = filtered;
-  if (mode === "module") {
-    const prefix = activeModuleId?.slice("module:".length);
-    visible = filtered.filter(
-      (node) =>
-        prefix === "." || Boolean(prefix && node.path.startsWith(`${prefix}/`)),
-    );
-  } else if (mode === "focus") {
+  if (mode === "focus") {
     const direct = new Set(
       relations
         .filter(
@@ -84,21 +86,18 @@ export function buildCodeMapView(
       : [...selected, ...directNodes];
   }
   const limit =
-    mode === "focus"
-      ? showImpact
-        ? IMPACT_LIMIT
-        : FOCUS_LIMIT
-      : mode === "module"
-        ? MODULE_LIMIT
-        : Infinity;
+    mode === "focus" ? (showImpact ? IMPACT_LIMIT : FOCUS_LIMIT) : Infinity;
   const hiddenCount = Math.max(0, visible.length - limit);
   if (Number.isFinite(limit)) visible = visible.slice(0, limit);
   const visibleIds = new Set(visible.map((node) => node.id));
   return {
     nodes: visible.map((node) => ({ ...node, kind: "file" as const })),
-    edges: relations.filter(
-      (edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target),
-    ),
+    edges: relations
+      .filter(
+        (edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target),
+      )
+      .map((edge) => ({ ...edge, count: 1 })),
     hiddenCount,
+    representativeByFile: new Map(visible.map((node) => [node.id, node.id])),
   };
 }
