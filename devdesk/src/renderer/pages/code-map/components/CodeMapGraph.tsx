@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   Background,
   Controls,
+  Handle,
   MarkerType,
   Position,
   ReactFlow,
@@ -9,17 +10,18 @@ import {
   type Edge,
   type Node,
   type ReactFlowInstance,
+  type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type { CodeEdge } from "../../../shared/types/models";
 import { NODE_COLORS } from "../../../styles/palette";
 import { layoutCodeMap, NODE_HEIGHT, NODE_WIDTH } from "../layoutCodeMap";
-import type { GraphNode } from "../buildCodeMapView";
+import type { GraphEdge, GraphNode } from "../buildCodeMapView";
 import styles from "./CodeMapGraph.module.css";
 
 type Props = {
   nodes: GraphNode[];
-  edges: CodeEdge[];
+  edges: GraphEdge[];
   selectedId: string | null;
   highlightIds: string[];
   zoom: number;
@@ -33,8 +35,8 @@ function nodeStyle(
 ): Node["style"] {
   const color = node.kind === "module" ? "#5b8aff" : NODE_COLORS[node.type];
   return {
-    width: NODE_WIDTH,
-    height: NODE_HEIGHT,
+    width: node.width ?? NODE_WIDTH,
+    height: node.height ?? NODE_HEIGHT,
     border: `1.5px solid ${highlighted.has(node.id) ? "#ffca5c" : selectedId === node.id ? "#52d9a6" : color}`,
     borderRadius: 8,
     background: selectedId === node.id ? "#183b38" : "#1a2331",
@@ -45,15 +47,38 @@ function nodeStyle(
 
 function makeNodes(
   source: GraphNode[],
-  relations: CodeEdge[],
+  relations: GraphEdge[],
   selectedId: string | null,
   highlightIds: string[],
 ): Node[] {
-  const positions = layoutCodeMap(source, relations);
+  const byId = new Map(source.map((node) => [node.id, node]));
+  const rootOf = (id: string) => {
+    let node = byId.get(id);
+    while (node?.parentId) node = byId.get(node.parentId);
+    return node?.id;
+  };
+  const rootRelations: CodeEdge[] = [];
+  const seen = new Set<string>();
+  for (const edge of relations) {
+    const from = rootOf(edge.source);
+    const to = rootOf(edge.target);
+    if (!from || !to || from === to || seen.has(`${from}\0${to}`)) continue;
+    seen.add(`${from}\0${to}`);
+    rootRelations.push({ source: from, target: to, relation: edge.relation });
+  }
+  const positions = layoutCodeMap(
+    source.filter((node) => !node.parentId),
+    rootRelations,
+  );
   const highlighted = new Set(highlightIds);
   return source.map((node) => ({
     id: node.id,
-    position: positions.get(node.id) ?? { x: 0, y: 0 },
+    position: node.parentId
+      ? { x: node.x, y: node.y }
+      : (positions.get(node.id) ?? { x: 0, y: 0 }),
+    parentId: node.parentId,
+    extent: node.parentId ? ("parent" as const) : undefined,
+    type: node.kind === "module" ? "folder" : undefined,
     sourcePosition: Position.Right,
     targetPosition: Position.Left,
     data: {
@@ -69,7 +94,9 @@ function makeNodes(
                 node.kind === "module" ? "#8fb5ff" : NODE_COLORS[node.type],
             }}
           >
-            {node.kind === "module" ? `${node.fileCount}개 파일` : node.type}
+            {node.kind === "module"
+              ? `${node.fileCount}개 파일 · ${node.expanded ? "접기" : "펼치기"}`
+              : node.type}
           </span>
         </div>
       ),
@@ -77,6 +104,18 @@ function makeNodes(
     style: nodeStyle(node, selectedId, highlighted),
   }));
 }
+
+function FolderNode({ data }: NodeProps) {
+  return (
+    <div className={styles.folderNode}>
+      <Handle type="target" position={Position.Left} />
+      {data.label as ReactNode}
+      <Handle type="source" position={Position.Right} />
+    </div>
+  );
+}
+
+const nodeTypes = { folder: FolderNode };
 
 function CodeMapGraph({
   nodes,
@@ -93,32 +132,8 @@ function CodeMapGraph({
   const [flowNodes, setFlowNodes, onNodesChange] = useNodesState(layoutedNodes);
   const flow = useRef<ReactFlowInstance | null>(null);
   const lastZoom = useRef(zoom);
-  const positionCache = useRef(new Map<string, { x: number; y: number }>());
-
   useEffect(() => {
-    const occupied = layoutedNodes.flatMap((node) => {
-      const cached = positionCache.current.get(node.id);
-      return cached ? [cached] : [];
-    });
-    const preserved = layoutedNodes.map((node) => {
-      const cached = positionCache.current.get(node.id);
-      const position = cached ? { ...cached } : { ...node.position };
-      if (!cached) {
-        while (
-          occupied.some(
-            (other) =>
-              Math.abs(other.x - position.x) < NODE_WIDTH &&
-              Math.abs(other.y - position.y) < NODE_HEIGHT,
-          )
-        ) {
-          position.y += NODE_HEIGHT + 36;
-        }
-      }
-      if (!cached) occupied.push(position);
-      positionCache.current.set(node.id, position);
-      return { ...node, position };
-    });
-    setFlowNodes(preserved);
+    setFlowNodes(layoutedNodes);
   }, [layoutedNodes, setFlowNodes]);
 
   useEffect(() => {
@@ -146,7 +161,8 @@ function CodeMapGraph({
     source: edge.source,
     target: edge.target,
     type: "smoothstep",
-    label: nodes[0]?.kind === "module" ? undefined : edge.relation,
+    label: edge.count > 1 ? `${edge.count} imports` : undefined,
+    zIndex: 1,
     style: {
       stroke:
         selectedId === edge.source || selectedId === edge.target
@@ -161,11 +177,9 @@ function CodeMapGraph({
       <ReactFlow
         nodes={flowNodes}
         edges={flowEdges}
+        nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onNodeClick={(_event, node) => onSelect(node.id)}
-        onNodeDragStop={(_event, node) => {
-          positionCache.current.set(node.id, node.position);
-        }}
         onInit={(instance) => {
           flow.current = instance;
         }}
