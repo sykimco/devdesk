@@ -1,6 +1,7 @@
 import type { CodeMapSnapshot } from "../../shared/types/codeMap";
 import type { CodeEdge, CodeNode, NodeType } from "../../shared/types/models";
 import { findImpactedNodeIds } from "./findImpactedNodeIds";
+import { buildFolderOverview } from "./buildFolderOverview";
 
 export type CodeMapMode = "modules" | "module" | "focus" | "all";
 export type GraphNode = CodeNode & {
@@ -25,6 +26,7 @@ export function buildCodeMapView(
   activeModuleId: string | null,
   typeFilter: NodeType | "all",
   showImpact: boolean,
+  folderDepth = 3,
 ): { nodes: GraphNode[]; edges: CodeEdge[]; hiddenCount: number } {
   const filtered = snapshot.nodes.filter(
     (node) =>
@@ -38,42 +40,7 @@ export function buildCodeMapView(
   );
 
   if (mode === "modules") {
-    const depth =
-      [4, 3, 2, 1, 0].find(
-        (candidate) =>
-          new Set(filtered.map((node) => moduleIdFor(node.path, candidate)))
-            .size <= 16,
-      ) ?? 0;
-    const groups = new Map<string, CodeNode[]>();
-    for (const node of filtered) {
-      const id = moduleIdFor(node.path, depth);
-      const files = groups.get(id) ?? [];
-      files.push(node);
-      groups.set(id, files);
-    }
-    const nodes: GraphNode[] = [...groups].map(([id, files]) => ({
-      id,
-      name: id.slice("module:".length).split("/").at(-1) ?? ".",
-      path: id.slice("module:".length),
-      type: "class",
-      kind: "module",
-      fileCount: files.length,
-      x: 0,
-      y: 0,
-    }));
-    const modulesByFile = new Map(
-      filtered.map((node) => [node.id, moduleIdFor(node.path, depth)]),
-    );
-    const seen = new Set<string>();
-    const edges = relations.flatMap((edge) => {
-      const source = modulesByFile.get(edge.source)!;
-      const target = modulesByFile.get(edge.target)!;
-      const key = `${source}\0${target}`;
-      if (source === target || seen.has(key)) return [];
-      seen.add(key);
-      return [{ source, target, relation: "import" as const }];
-    });
-    return { nodes, edges, hiddenCount: 0 };
+    return buildFolderOverview(filtered, relations, folderDepth);
   }
 
   let visible = filtered;
