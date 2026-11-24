@@ -10,6 +10,7 @@ import { findImpactedNodeIds } from "./findImpactedNodeIds";
 import styles from "./CodeMapPage.module.css";
 
 function CodeMapPage({ projectPath }: { projectPath?: string }) {
+  const [folderDepth, setFolderDepth] = useState(3);
   const [snapshot, setSnapshot] = useState<CodeMapSnapshot | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<CodeMapMode>("modules");
@@ -28,9 +29,10 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
             activeModuleId,
             typeFilter,
             showImpact,
+            folderDepth,
           )
         : { nodes: [], edges: [], hiddenCount: 0 },
-    [snapshot, mode, selectedId, activeModuleId, typeFilter, showImpact],
+    [snapshot, mode, selectedId, activeModuleId, typeFilter, showImpact, folderDepth],
   );
 
   useEffect(() => {
@@ -118,6 +120,19 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               </span>
             </div>
             <div className={styles.mapControls}>
+              {mode === "modules" && (
+                <select
+                    value={folderDepth}
+                    onChange={(e) => setFolderDepth(Number(e.target.value))}
+                    aria-label="폴더 깊이 선택"
+                  >
+                    {Array.from({ length: 5 }, (_, i) => i + 1).map((depth) => (
+                      <option key={depth} value={depth}>
+                        {depth}단계
+                      </option>
+                    ))}
+                  </select>
+              )}
               <div className={styles.viewTabs}>
                 <button
                   className={mode === "modules" ? styles.activeView : undefined}
