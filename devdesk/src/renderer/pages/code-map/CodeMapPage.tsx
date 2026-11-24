@@ -1,33 +1,49 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CodeMapSnapshot } from "../../shared/types/codeMap";
 import type { NodeType } from "../../shared/types/models";
 import FileExplorer from "./components/FileExplorer";
 import CodeMapGraph from "./components/CodeMapGraph";
 import NodeDetails from "./components/NodeDetails";
 import CodeMapInsights from "./components/CodeMapInsights";
+import { buildCodeMapView, type CodeMapMode } from "./buildCodeMapView";
 import { findImpactedNodeIds } from "./findImpactedNodeIds";
 import styles from "./CodeMapPage.module.css";
 
 function CodeMapPage({ projectPath }: { projectPath?: string }) {
   const [snapshot, setSnapshot] = useState<CodeMapSnapshot | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mode, setMode] = useState<CodeMapMode>("modules");
+  const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<NodeType | "all">("all");
   const [zoom, setZoom] = useState(1);
   const [showImpact, setShowImpact] = useState(false);
   const [error, setError] = useState("");
+  const graphView = useMemo(
+    () =>
+      snapshot
+        ? buildCodeMapView(
+            snapshot,
+            mode,
+            selectedId,
+            activeModuleId,
+            typeFilter,
+            showImpact,
+          )
+        : { nodes: [], edges: [], hiddenCount: 0 },
+    [snapshot, mode, selectedId, activeModuleId, typeFilter, showImpact],
+  );
 
   useEffect(() => {
     if (!projectPath) return;
     let active = true;
     setSnapshot(null);
     setSelectedId(null);
+    setMode("modules");
+    setActiveModuleId(null);
     setError("");
     window.devdesk.projects.codeMap(projectPath).then(
       (result) => {
-        if (active) {
-          setSnapshot(result);
-          setSelectedId(result.nodes[0]?.id ?? null);
-        }
+        if (active) setSnapshot(result);
       },
       (reason: unknown) => {
         if (active)
@@ -66,42 +82,21 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
 
   const selected =
     snapshot.nodes.find((node) => node.id === selectedId) ?? null;
-  const relatedIds = new Set(
-    snapshot.edges
-      .filter(
-        (edge) => edge.source === selectedId || edge.target === selectedId,
-      )
-      .flatMap((edge) => [edge.source, edge.target]),
-  );
-  const candidates = snapshot.nodes.filter(
-    (node) =>
-      typeFilter === "all" ||
-      node.type === typeFilter ||
-      node.id === selectedId,
-  );
-  const graphNodes = [
-    ...candidates.filter((node) => node.id === selectedId),
-    ...candidates.filter(
-      (node) => node.id !== selectedId && relatedIds.has(node.id),
-    ),
-    ...candidates.filter(
-      (node) => node.id !== selectedId && !relatedIds.has(node.id),
-    ),
-  ]
-    .slice(0, 12)
-    .map((node, index) => ({
-      ...node,
-      x: 105 + (index % 3) * 265,
-      y: 60 + Math.floor(index / 3) * 115,
-    }));
-  const graphIds = new Set(graphNodes.map((node) => node.id));
-  const graphEdges = snapshot.edges.filter(
-    (edge) => graphIds.has(edge.source) && graphIds.has(edge.target),
-  );
   const impactedIds =
     showImpact && selectedId
       ? findImpactedNodeIds(selectedId, snapshot.edges)
       : [];
+  const selectFile = (id: string) => {
+    setSelectedId(id);
+    setMode("focus");
+  };
+  const selectGraphNode = (id: string) => {
+    if (id.startsWith("module:")) {
+      setActiveModuleId(id);
+      setSelectedId(null);
+      setMode("module");
+    } else selectFile(id);
+  };
 
   return (
     <main className={styles.page}>
@@ -109,7 +104,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
         <FileExplorer
           nodes={snapshot.nodes}
           selectedId={selectedId}
-          onSelect={setSelectedId}
+          onSelect={selectFile}
         />
         <div className={styles.workArea}>
           <section className={styles.mapToolbar}>
@@ -123,9 +118,33 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               </span>
             </div>
             <div className={styles.mapControls}>
-              <span className={styles.muted}>
-                선택 파일과 주변 파일을 표시합니다
-              </span>
+              <div className={styles.viewTabs}>
+                <button
+                  className={mode === "modules" ? styles.activeView : undefined}
+                  onClick={() => setMode("modules")}
+                >
+                  모듈
+                </button>
+                <button
+                  className={
+                    mode === "focus" || mode === "module"
+                      ? styles.activeView
+                      : undefined
+                  }
+                  onClick={() => {
+                    if (!selectedId) setSelectedId(snapshot.nodes[0].id);
+                    setMode("focus");
+                  }}
+                >
+                  선택 파일
+                </button>
+                <button
+                  className={mode === "all" ? styles.activeView : undefined}
+                  onClick={() => setMode("all")}
+                >
+                  전체 보기
+                </button>
+              </div>
               <select
                 aria-label="파일 유형"
                 value={typeFilter}
@@ -144,7 +163,8 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               <button
                 className={showImpact ? styles.activeImpact : undefined}
                 onClick={() => setShowImpact(!showImpact)}
-                title="선택 파일을 import하는 파일"
+                disabled={mode !== "focus"}
+                title="간접적으로 영향받는 파일까지 표시"
               >
                 영향
               </button>
@@ -173,14 +193,39 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               </button>
             </div>
           </section>
+          {mode === "module" && (
+            <p className={styles.graphHint}>
+              모듈 {activeModuleId?.slice("module:".length)}의 파일 ·{" "}
+              {graphView.nodes.length}개 표시
+              {graphView.hiddenCount > 0
+                ? ` · ${graphView.hiddenCount}개 더 있음`
+                : ""}{" "}
+              · 파일을 클릭하면 직접 관계를 표시합니다.
+            </p>
+          )}
+          {mode === "focus" && (
+            <p className={styles.graphHint}>
+              선택 파일의 직접 관계{showImpact ? "와 간접 영향 범위" : ""} ·{" "}
+              {graphView.nodes.length}개 파일
+              {graphView.hiddenCount > 0
+                ? ` · ${graphView.hiddenCount}개 더 있음`
+                : ""}
+            </p>
+          )}
+          {mode === "all" && graphView.nodes.length > 40 && (
+            <p className={styles.graphWarning}>
+              전체 {graphView.nodes.length}개 파일을 표시합니다. 복잡하면 파일을
+              선택해 관계를 좁혀 보세요.
+            </p>
+          )}
           <div className={styles.graphGrid}>
             <CodeMapGraph
-              nodes={graphNodes}
-              edges={graphEdges}
+              nodes={graphView.nodes}
+              edges={graphView.edges}
               selectedId={selectedId}
               highlightIds={impactedIds}
               zoom={zoom}
-              onSelect={setSelectedId}
+              onSelect={selectGraphNode}
             />
             <NodeDetails node={selected} />
           </div>
@@ -189,7 +234,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
             nodes={snapshot.nodes}
             edges={snapshot.edges}
             projectPath={projectPath}
-            onSelect={setSelectedId}
+            onSelect={selectFile}
           />
         </div>
       </div>

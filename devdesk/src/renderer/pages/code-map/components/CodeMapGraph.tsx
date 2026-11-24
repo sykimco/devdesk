@@ -1,15 +1,82 @@
-import type { CodeEdge, CodeNode } from "../../../shared/types/models";
+import { useEffect, useMemo, useRef } from "react";
+import {
+  Background,
+  Controls,
+  MarkerType,
+  Position,
+  ReactFlow,
+  useNodesState,
+  type Edge,
+  type Node,
+  type ReactFlowInstance,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import type { CodeEdge } from "../../../shared/types/models";
 import { NODE_COLORS } from "../../../styles/palette";
+import { layoutCodeMap, NODE_HEIGHT, NODE_WIDTH } from "../layoutCodeMap";
+import type { GraphNode } from "../buildCodeMapView";
 import styles from "./CodeMapGraph.module.css";
 
 type Props = {
-  nodes: CodeNode[];
+  nodes: GraphNode[];
   edges: CodeEdge[];
   selectedId: string | null;
   highlightIds: string[];
   zoom: number;
   onSelect: (id: string) => void;
 };
+
+function nodeStyle(
+  node: GraphNode,
+  selectedId: string | null,
+  highlighted: Set<string>,
+): Node["style"] {
+  const color = node.kind === "module" ? "#5b8aff" : NODE_COLORS[node.type];
+  return {
+    width: NODE_WIDTH,
+    height: NODE_HEIGHT,
+    border: `1.5px solid ${highlighted.has(node.id) ? "#ffca5c" : selectedId === node.id ? "#52d9a6" : color}`,
+    borderRadius: 8,
+    background: selectedId === node.id ? "#183b38" : "#1a2331",
+    color: "#eef4ff",
+    boxShadow: selectedId === node.id ? "0 0 0 2px #52d9a633" : undefined,
+  };
+}
+
+function makeNodes(
+  source: GraphNode[],
+  relations: CodeEdge[],
+  selectedId: string | null,
+  highlightIds: string[],
+): Node[] {
+  const positions = layoutCodeMap(source, relations);
+  const highlighted = new Set(highlightIds);
+  return source.map((node) => ({
+    id: node.id,
+    position: positions.get(node.id) ?? { x: 0, y: 0 },
+    sourcePosition: Position.Right,
+    targetPosition: Position.Left,
+    data: {
+      label: (
+        <div className={styles.nodeContent} title={node.path}>
+          <span className={styles.nodeName}>
+            {node.kind === "module" ? `▱ ${node.name}` : node.name}
+          </span>
+          <span
+            className={styles.nodeType}
+            style={{
+              color:
+                node.kind === "module" ? "#8fb5ff" : NODE_COLORS[node.type],
+            }}
+          >
+            {node.kind === "module" ? `${node.fileCount}개 파일` : node.type}
+          </span>
+        </div>
+      ),
+    },
+    style: nodeStyle(node, selectedId, highlighted),
+  }));
+}
 
 function CodeMapGraph({
   nodes,
@@ -19,103 +86,99 @@ function CodeMapGraph({
   zoom,
   onSelect,
 }: Props) {
-  const width = 760 / zoom;
-  const height = 490 / zoom;
-  const viewBox = `${(760 - width) / 2} ${(490 - height) / 2} ${width} ${height}`;
+  const layoutedNodes = useMemo(
+    () => makeNodes(nodes, edges, selectedId, highlightIds),
+    [nodes, edges],
+  );
+  const [flowNodes, setFlowNodes, onNodesChange] = useNodesState(layoutedNodes);
+  const flow = useRef<ReactFlowInstance | null>(null);
+  const lastZoom = useRef(zoom);
+  const positionCache = useRef(new Map<string, { x: number; y: number }>());
+
+  useEffect(() => {
+    const occupied = layoutedNodes.flatMap((node) => {
+      const cached = positionCache.current.get(node.id);
+      return cached ? [cached] : [];
+    });
+    const preserved = layoutedNodes.map((node) => {
+      const cached = positionCache.current.get(node.id);
+      const position = cached ? { ...cached } : { ...node.position };
+      if (!cached) {
+        while (
+          occupied.some(
+            (other) =>
+              Math.abs(other.x - position.x) < NODE_WIDTH &&
+              Math.abs(other.y - position.y) < NODE_HEIGHT,
+          )
+        ) {
+          position.y += NODE_HEIGHT + 36;
+        }
+      }
+      if (!cached) occupied.push(position);
+      positionCache.current.set(node.id, position);
+      return { ...node, position };
+    });
+    setFlowNodes(preserved);
+  }, [layoutedNodes, setFlowNodes]);
+
+  useEffect(() => {
+    const highlighted = new Set(highlightIds);
+    const sourceById = new Map(nodes.map((node) => [node.id, node]));
+    setFlowNodes((current) =>
+      current.map((node) => {
+        const source = sourceById.get(node.id);
+        return source
+          ? { ...node, style: nodeStyle(source, selectedId, highlighted) }
+          : node;
+      }),
+    );
+  }, [selectedId, highlightIds, nodes, setFlowNodes]);
+
+  useEffect(() => {
+    if (zoom !== lastZoom.current) {
+      lastZoom.current = zoom;
+      void flow.current?.zoomTo(zoom);
+    }
+  }, [zoom]);
+
+  const flowEdges: Edge[] = edges.map((edge) => ({
+    id: `${edge.source}->${edge.target}`,
+    source: edge.source,
+    target: edge.target,
+    type: "smoothstep",
+    label: nodes[0]?.kind === "module" ? undefined : edge.relation,
+    style: {
+      stroke:
+        selectedId === edge.source || selectedId === edge.target
+          ? "#7da2df"
+          : "#405574",
+    },
+    markerEnd: { type: MarkerType.ArrowClosed, color: "#7da2df" },
+  }));
+
   return (
-    <div className={styles.canvas}>
-      <svg viewBox={viewBox} role="img" aria-label="코드 노드 관계 그래프">
-        <defs>
-          <pattern
-            id="code-map-dots"
-            width="17"
-            height="17"
-            patternUnits="userSpaceOnUse"
-          >
-            <circle cx="1" cy="1" r="1" fill="#263951" />
-          </pattern>
-          <marker
-            id="code-map-arrow"
-            markerWidth="8"
-            markerHeight="8"
-            refX="7"
-            refY="4"
-            orient="auto"
-          >
-            <path
-              d="M0 0 L8 4 L0 8"
-              fill="none"
-              stroke="#7da2df"
-              strokeWidth="1.5"
-            />
-          </marker>
-        </defs>
-        <rect x="0" y="0" width="760" height="490" fill="url(#code-map-dots)" />
-        {edges.map((edge, index) => {
-          const source = nodes.find((node) => node.id === edge.source);
-          const target = nodes.find((node) => node.id === edge.target);
-          if (!source || !target) return null;
-          const active = selectedId === source.id || selectedId === target.id;
-          return (
-            <line
-              key={index}
-              x1={source.x}
-              y1={source.y}
-              x2={target.x}
-              y2={target.y}
-              stroke={active ? "#7da2df" : "#405574"}
-              strokeWidth={active ? 2 : 1.2}
-              markerEnd="url(#code-map-arrow)"
-              opacity={selectedId && !active ? 0.45 : 1}
-            />
-          );
-        })}
-        {nodes.map((node) => {
-          const color = NODE_COLORS[node.type];
-          const selected = selectedId === node.id;
-          const impacted = highlightIds.includes(node.id);
-          return (
-            <g
-              key={node.id}
-              transform={`translate(${node.x},${node.y})`}
-              onClick={() => onSelect(node.id)}
-              className={styles.node}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") onSelect(node.id);
-              }}
-            >
-              <title>{node.path}</title>
-              <rect
-                x="-70"
-                y="-21"
-                width="140"
-                height="42"
-                rx="8"
-                fill={selected ? "#183b38" : "#1a2331"}
-                stroke={impacted ? "#ffca5c" : selected ? "#52d9a6" : color}
-                strokeWidth={selected ? 2 : 1}
-              />
-              <circle cx="-52" cy="0" r="7" fill={color} />
-              <text
-                x="-39"
-                y="-2"
-                fill="#eef4ff"
-                fontSize="11"
-                fontWeight="600"
-              >
-                {node.name.length > 18
-                  ? `${node.name.slice(0, 16)}…`
-                  : node.name}
-              </text>
-              <text x="-39" y="12" fill={color} fontSize="9">
-                {node.type}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+    <div className={styles.canvas} aria-label="코드 파일 import 관계 그래프">
+      <ReactFlow
+        nodes={flowNodes}
+        edges={flowEdges}
+        onNodesChange={onNodesChange}
+        onNodeClick={(_event, node) => onSelect(node.id)}
+        onNodeDragStop={(_event, node) => {
+          positionCache.current.set(node.id, node.position);
+        }}
+        onInit={(instance) => {
+          flow.current = instance;
+        }}
+        fitView
+        fitViewOptions={{ padding: 0.18, maxZoom: 1 }}
+        minZoom={0.1}
+        maxZoom={2}
+        nodesConnectable={false}
+        onlyRenderVisibleElements
+      >
+        <Background color="#263951" gap={17} size={1} />
+        <Controls showInteractive={false} />
+      </ReactFlow>
     </div>
   );
 }
