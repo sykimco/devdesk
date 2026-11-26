@@ -39,7 +39,6 @@ function PlanProgress({ items }: PlanProgressProps) {
         </div>
         <dl className={styles.progressStats}>
           <div>
-            <dt className={styles.green}>●</dt>
             <dd>
               <strong>{completed}</strong>
               <span>완료</span>
@@ -47,7 +46,6 @@ function PlanProgress({ items }: PlanProgressProps) {
             </dd>
           </div>
           <div>
-            <dt className={styles.blue}>◯</dt>
             <dd>
               <strong>{inProgress}</strong>
               <span>진행 중</span>
@@ -55,7 +53,6 @@ function PlanProgress({ items }: PlanProgressProps) {
             </dd>
           </div>
           <div>
-            <dt className={styles.purple}>↗</dt>
             <dd>
               <strong>—</strong>
               <span>연결된 TODO</span>
