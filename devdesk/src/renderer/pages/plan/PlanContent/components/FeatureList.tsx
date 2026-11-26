@@ -49,74 +49,81 @@ function FeatureList({
           ))}
         </select>
       </header>
-      <div className={styles.tableScroll}>
-        <table className={styles.featureTable}>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>기능</th>
-              <th>상태</th>
-              <th>진행률</th>
-              <th>연결된 TODO</th>
-              <th>버전</th>
-              <th aria-label="기타" />
-            </tr>
-          </thead>
-          <tbody>
-            {visibleItems.map((item, index) => {
-              const version = versions.find(
-                (entry) => entry.id === item.versionId,
-              );
-              const progress = statusProgress[item.status];
-              return (
-                <tr key={item.id}>
-                  <td>
-                    <span className={styles.indexBadge}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </td>
-                  <td>
-                    <strong>{item.name}</strong>
-                    <p>{item.description}</p>
-                  </td>
-                  <td>
-                    <span
-                      className={`${styles.statusBadge} ${styles[item.status]}`}
-                    >
-                      {statusLabels[item.status]}
-                    </span>
-                  </td>
-                  <td>
-                    <div className={styles.rowProgress}>
-                      <span>
-                        <i style={{ width: `${progress}%` }} />
+      {visibleItems.length > 0 && (
+        <div className={styles.tableScroll}>
+          <table className={styles.featureTable}>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>기능</th>
+                <th>상태</th>
+                <th>진행률</th>
+                <th>연결된 TODO</th>
+                <th>버전</th>
+                <th aria-label="기타" />
+              </tr>
+            </thead>
+            <tbody>
+              {visibleItems.map((item, index) => {
+                const version = versions.find(
+                  (entry) => entry.id === item.versionId,
+                );
+                const progress = statusProgress[item.status];
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <span className={styles.indexBadge}>
+                        {String(index + 1).padStart(2, "0")}
                       </span>
-                      <small>{progress}%</small>
-                    </div>
-                  </td>
-                  <td className={styles.pendingData}>연동 예정</td>
-                  <td>
-                    <span className={styles.versionBadge}>
-                      {version?.version ?? "—"}
-                    </span>
-                  </td>
-                  <td>
-                    <MoreButton label={`${item.name} 더보기`} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {visibleItems.length === 0 && (
+                    </td>
+                    <td>
+                      <strong>{item.name}</strong>
+                      <p>{item.description}</p>
+                    </td>
+                    <td>
+                      <span
+                        className={`${styles.statusBadge} ${styles[item.status]}`}
+                      >
+                        {statusLabels[item.status]}
+                      </span>
+                    </td>
+                    <td>
+                      <div className={styles.rowProgress}>
+                        <span>
+                          <i style={{ width: `${progress}%` }} />
+                        </span>
+                        <small>{progress}%</small>
+                      </div>
+                    </td>
+                    <td className={styles.pendingData}>연동 예정</td>
+                    <td>
+                      <span className={styles.versionBadge}>
+                        {version?.version ?? "—"}
+                      </span>
+                    </td>
+                    <td>
+                      <MoreButton label={`${item.name} 더보기`} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {items.length > 0 && visibleItems.length === 0 && (
         <p className={styles.noFeatures}>
           이 버전에 등록된 핵심 기능이 없습니다.
         </p>
       )}
-      <p className={styles.tableNote}>
-        진행률은 현재 기능 상태의 표시값입니다. TODO 연동은 추후 제공됩니다.
-      </p>
+      <button type="button" className={styles.addFeatureButton} disabled>
+        ＋ 핵심 기능 추가
+      </button>
+      {items.length > 0 && (
+        <p className={styles.tableNote}>
+          진행률은 현재 기능 상태의 표시값입니다. TODO 연동은 추후 제공됩니다.
+        </p>
+      )}
     </section>
   );
 }
