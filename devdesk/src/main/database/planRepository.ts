@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto';
 import type {
   CreatePlanInput,
   PlanSnapshot,
-} from '../../renderer/shared/types/plan';
+  UpdatePlanVersionInput,
+  UpdatePlanItemInput,
+} from "../../renderer/shared/types/plan";
 import { version } from 'node:os';
 
 interface PlanVersionRow {
@@ -31,6 +33,135 @@ interface PlanItemRow {
 
 export class PlanRepository {
   constructor(private readonly db:DatabaseSync){}
+  
+  updateVersion(input: UpdatePlanVersionInput): void {
+    const projectId = input.projectId.trim();
+    const id = input.id.trim();
+    const name = input.name.trim();
+    const version = input.version.trim();
+    const goal = input.goal.trim();
+
+    if (!projectId || !id || !name || !version || !goal) {
+      throw new Error("마일스톤 필수 항목을 입력하세요.");
+    }
+
+    const result = this.db.prepare(`
+      UPDATE plan_versions
+      SET name = ?,
+          version = ?,
+          goal = ?,
+          target_date = ?,
+          sort_order = ?,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND project_id = ?
+    `).run(
+      name,
+      version,
+      goal,
+      input.targetDate,
+      input.sortOrder,
+      id,
+      projectId,
+    );
+
+    if (result.changes === 0) {
+      throw new Error("수정할 마일스톤을 찾을 수 없습니다.");
+    }
+  }
+
+  deleteVersion(projectId: string, versionId: string): void {
+    if (!projectId.trim() || !versionId.trim()) {
+      throw new Error("프로젝트와 마일스톤 ID가 필요합니다.");
+    }
+
+    const result = this.db.prepare(`
+      DELETE FROM plan_versions
+      WHERE id = ? AND project_id = ?
+    `).run(versionId, projectId);
+
+    if (result.changes === 0) {
+      throw new Error("삭제할 마일스톤을 찾을 수 없습니다.");
+    }
+  }
+
+  updateItem(input: UpdatePlanItemInput): void {
+    const projectId = input.projectId.trim();
+    const id = input.id.trim();
+    const name = input.name.trim();
+
+    if (!projectId || !id || !name || !input.versionId.trim()) {
+      throw new Error("핵심 기능 이름과 마일스톤을 확인하세요.");
+    }
+
+    if (
+      !["planned", "in_progress", "completed"].includes(input.status) ||
+      !["high", "medium", "low"].includes(input.priority)
+    ) {
+      throw new Error("상태 또는 우선순위 값이 올바르지 않습니다.");
+    }
+
+    // 다른 프로젝트의 마일스톤에 연결하지 못하도록 확인
+    const targetVersion = this.db.prepare(`
+      SELECT id FROM plan_versions
+      WHERE id = ? AND project_id = ?
+    `).get(input.versionId, projectId);
+
+    if (!targetVersion) {
+      throw new Error("대상 마일스톤을 찾을 수 없습니다.");
+    }
+
+    const result = this.db.prepare(`
+      UPDATE plan_items
+      SET version_id = ?,
+          name = ?,
+          description = ?,
+          status = ?,
+          priority = ?,
+          target_date = ?,
+          acceptance_criteria = ?,
+          sort_order = ?,
+          completed_at = CASE
+            WHEN ? = 'completed'
+            THEN COALESCE(completed_at, CURRENT_TIMESTAMP)
+            ELSE NULL
+          END,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND project_id = ?
+    `).run(
+      input.versionId,
+      name,
+      input.description.trim(),
+      input.status,
+      input.priority,
+      input.targetDate,
+      input.acceptanceCriteria.trim(),
+      input.sortOrder,
+      input.status,
+      id,
+      projectId,
+    );
+
+    if (result.changes === 0) {
+      throw new Error("수정할 핵심 기능을 찾을 수 없습니다.");
+    }
+  }
+
+  deleteItem(projectId: string, itemId: string): void {
+    if (!projectId.trim() || !itemId.trim()) {
+      throw new Error("프로젝트와 핵심 기능 ID가 필요합니다.");
+    }
+
+    const result = this.db.prepare(`
+      DELETE FROM plan_items
+      WHERE id = ? AND project_id = ?
+    `).run(itemId, projectId);
+
+    if (result.changes === 0) {
+      throw new Error("삭제할 핵심 기능을 찾을 수 없습니다.");
+    }
+  }
+
+  
 
   list(projectId: string): PlanSnapshot {
   const versionStmt = this.db.prepare(`
