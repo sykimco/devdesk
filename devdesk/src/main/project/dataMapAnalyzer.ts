@@ -15,6 +15,7 @@ const IGNORE_DIRS = new Set([
   ".vite",
   "target",
   ".gradle",
+  ".bin"
 ]);
 const EXCLUDE_FILES = new Set([
   "package-lock.json",
@@ -29,7 +30,7 @@ const CONFIG_FILES = new Set([
   "settings.json",
   "launch.json",
 ]);
-const MAX_DEPTH = 8;
+const MAX_DEPTH = 16;
 const MAX_FILES = 500;
 const MAX_BYTES = 2 * 1024 * 1024;
 
