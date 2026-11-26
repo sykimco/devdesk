@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import type { AppDispatch, RootState } from "../../app/store";
 import type { PlanSnapshot } from "../../shared/types/plan";
 import { fetchPlan } from "../../features/plans/planSlice";
@@ -14,7 +13,6 @@ type PlanPageProps = {
 const emptyPlan: PlanSnapshot = { versions: [], items: [] };
 
 function PlanPage({ projectId }: PlanPageProps) {
-  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const plan = useSelector(
     (state: RootState) => state.plans.byProject[projectId],
@@ -36,7 +34,6 @@ function PlanPage({ projectId }: PlanPageProps) {
     );
   }
 
-  return <PlanContent plan={plan.data ?? emptyPlan} />;
-
+  return <PlanContent projectId={projectId} plan={plan.data ?? emptyPlan} />;
 }
 export default PlanPage;

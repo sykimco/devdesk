@@ -7,9 +7,10 @@ import styles from "./PlanContent.module.css";
 
 type PlanContentProps = {
   plan: PlanSnapshot;
+  projectId: string;
 };
 
-function PlanContent({ plan }: PlanContentProps) {
+function PlanContent({ plan, projectId }: PlanContentProps) {
   const [selectedVersionId, setSelectedVersionId] = useState("all");
 
   return (
@@ -17,13 +18,18 @@ function PlanContent({ plan }: PlanContentProps) {
       <div className={styles.mainColumn}>
         <PlanProgress items={plan.items} />
         <FeatureList
+          projectId={projectId}
           items={plan.items}
           versions={plan.versions}
           selectedVersionId={selectedVersionId}
           onSelectVersion={setSelectedVersionId}
         />
       </div>
-      <MilestoneTimeline versions={plan.versions} items={plan.items} />
+      <MilestoneTimeline
+        projectId={projectId}
+        versions={plan.versions}
+        items={plan.items}
+      />
     </main>
   );
 }
