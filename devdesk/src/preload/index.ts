@@ -77,11 +77,29 @@ contextBridge.exposeInMainWorld("devdesk", {
     updateVersion: (input: UpdatePlanVersionInput): Promise<void> =>
       ipcRenderer.invoke("plan:update-version", input),
 
+    updateVersions: (
+      projectId: string,
+      inputs: UpdatePlanVersionInput[],
+    ): Promise<void> =>
+      ipcRenderer.invoke("plan:update-versions", projectId, inputs),
+
+    deleteVersions: (projectId: string, versionIds: string[]): Promise<void> =>
+      ipcRenderer.invoke("plan:delete-versions", projectId, versionIds),
+
     deleteVersion: (projectId: string, versionId: string): Promise<void> =>
       ipcRenderer.invoke("plan:delete-version", projectId, versionId),
 
     updateItem: (input: UpdatePlanItemInput): Promise<void> =>
       ipcRenderer.invoke("plan:update-item", input),
+
+    updateItems: (
+      projectId: string,
+      inputs: UpdatePlanItemInput[],
+    ): Promise<void> =>
+      ipcRenderer.invoke("plan:update-items", projectId, inputs),
+
+    deleteItems: (projectId: string, itemIds: string[]): Promise<void> =>
+      ipcRenderer.invoke("plan:delete-items", projectId, itemIds),
 
     deleteItem: (projectId: string, itemId: string): Promise<void> =>
       ipcRenderer.invoke("plan:delete-item", projectId, itemId),

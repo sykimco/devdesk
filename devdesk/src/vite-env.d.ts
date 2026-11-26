@@ -67,10 +67,23 @@ declare global {
 
         createVersion: (input: CreatePlanVersionInput) => Promise<string>;
         updateVersion: (input: UpdatePlanVersionInput) => Promise<void>;
+        updateVersions: (
+          projectId: string,
+          inputs: UpdatePlanVersionInput[],
+        ) => Promise<void>;
+        deleteVersions: (
+          projectId: string,
+          versionIds: string[],
+        ) => Promise<void>;
         deleteVersion: (projectId: string, versionId: string) => Promise<void>;
 
         createItem: (input: CreatePlanItemInput) => Promise<string>;
         updateItem: (input: UpdatePlanItemInput) => Promise<void>;
+        updateItems: (
+          projectId: string,
+          inputs: UpdatePlanItemInput[],
+        ) => Promise<void>;
+        deleteItems: (projectId: string, itemIds: string[]) => Promise<void>;
         deleteItem: (projectId: string, itemId: string) => Promise<void>;
       };
     };
