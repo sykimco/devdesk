@@ -137,7 +137,7 @@ function ProjectDetailPage() {
 
       {tab === "datamap" && (
         <div>
-          <DataMapPage projectPath={project.projectPath} />
+          <DataMapPage projectId={project.id} />
         </div>
       )}
     </div>
