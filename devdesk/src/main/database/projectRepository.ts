@@ -92,6 +92,19 @@ export class ProjectRepository {
     return stmt.all() as unknown as ProjectRecord[];
   }
 
+  findProjectById(projectId: string): ProjectRecord | null {
+    if (!projectId.trim()) throw new Error("프로젝트 ID가 필요합니다.");
+    const stmt = this.db.prepare(`
+      SELECT id, name, description, project_path AS projectPath,
+             start_date AS startDate, target_date AS targetDate, status,
+             created_at AS createdAt, updated_at AS updatedAt
+      FROM projects WHERE id = ?
+    `);
+    return (
+      (stmt.get(projectId) as unknown as ProjectRecord | undefined) ?? null
+    );
+  }
+
   createTodo(input: CreateTodoInput): string {
     const projectId = input.projectId.trim();
     const text = input.text.trim();

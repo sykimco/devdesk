@@ -9,6 +9,7 @@ import type {
   CreatePlanInput,
   PlanSnapshot,
 } from "../renderer/shared/types/plan";
+import type { JsonReferenceRule } from "../renderer/shared/types/dataMap";
 
 contextBridge.exposeInMainWorld("devdesk", {
   projects: {
@@ -37,6 +38,15 @@ contextBridge.exposeInMainWorld("devdesk", {
       ipcRenderer.invoke("git:dashboard", folderPath),
     fileDiff: (folderPath: string, filePath: string) =>
       ipcRenderer.invoke("git:file-diff", folderPath, filePath),
+  },
+
+  dataMap: {
+    analyze: (projectId: string) =>
+      ipcRenderer.invoke("data-map:analyze", projectId),
+    saveRule: (projectId: string, rule: JsonReferenceRule) =>
+      ipcRenderer.invoke("data-map:save-rule", projectId, rule),
+    deleteRule: (projectId: string, ruleId: string) =>
+      ipcRenderer.invoke("data-map:delete-rule", projectId, ruleId),
   },
 
   todos: {

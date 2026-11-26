@@ -16,6 +16,10 @@ import type {
 } from "./main/database/projectRepository";
 import type { GitDashboard, GitInfo } from "./renderer/shared/types/git";
 import type { CodeMapSnapshot } from "./renderer/shared/types/codeMap";
+import type {
+  DataMapSnapshot,
+  JsonReferenceRule,
+} from "./renderer/shared/types/dataMap";
 
 declare global {
   interface Window {
@@ -39,6 +43,12 @@ declare global {
         inspect: (folderPath: string) => Promise<GitInfo>;
         dashboard: (folderPath: string) => Promise<GitDashboard>;
         fileDiff: (folderPath: string, filePath: string) => Promise<string>;
+      };
+
+      dataMap: {
+        analyze: (projectId: string) => Promise<DataMapSnapshot>;
+        saveRule: (projectId: string, rule: JsonReferenceRule) => Promise<void>;
+        deleteRule: (projectId: string, ruleId: string) => Promise<void>;
       };
 
       todos: {
