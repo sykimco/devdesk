@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { TodoRecord } from "../../../main/database/projectRepository";
 import styles from "./TodoPage.module.css";
+import { AddRowButton } from "../../shared/components/button/AddRowButton/AddRowButton";
 
 type Props = { projectId?: string };
 
@@ -103,7 +104,6 @@ function TodoPage({ projectId }: Props) {
       <div className={styles.heading}>
         <div>
           <h2 className={styles.title}>TODO</h2>
-          <p className={styles.subtitle}>이 프로젝트의 작업을 관리합니다.</p>
         </div>
       </div>
       <div className={styles.summary}>
@@ -216,13 +216,8 @@ function TodoPage({ projectId }: Props) {
               <span className={styles.due}>{todo.createdAt.slice(0, 10)}</span>
             </div>
           ))}
-          {!loading && !error && visibleTodos.length === 0 && (
-            <p className={styles.empty}>
-              {todos.length === 0
-                ? "등록된 TODO가 없습니다."
-                : "검색 조건에 맞는 TODO가 없습니다."}
-            </p>
-          )}
+        <AddRowButton label="TODO"/>
+
           {loading && <p className={styles.empty}>TODO를 불러오는 중...</p>}
         </div>
       </div>

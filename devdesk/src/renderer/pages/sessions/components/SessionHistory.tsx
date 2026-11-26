@@ -1,3 +1,4 @@
+import { AddRowButton } from "../../../shared/components/button/AddRowButton/AddRowButton";
 import type { Session } from "../../../shared/types/models";
 import styles from "../SessionsPage.module.css";
 
@@ -19,14 +20,6 @@ function SessionHistory({ sessions, query, onQueryChange }: Props) {
           />{" "}
           세션 기록
         </h2>
-        <button
-          className={styles.primaryButton}
-          type="button"
-          disabled
-          title="수동 기록은 아직 연결되지 않았습니다."
-        >
-          ＋ 수동 기록 추가
-        </button>
       </header>
       <div className={styles.historyFilters}>
         <input
@@ -65,9 +58,7 @@ function SessionHistory({ sessions, query, onQueryChange }: Props) {
             </strong>
           </article>
         ))}
-        {sessions.length === 0 && (
-          <p className={styles.empty}>표시할 세션이 없습니다.</p>
-        )}
+        <AddRowButton label=""/>
       </div>
     </section>
   );
