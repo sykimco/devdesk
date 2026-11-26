@@ -33,7 +33,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
   const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
   const [showExplorer, setShowExplorer] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const [mode, setMode] = useState<CodeMapMode>("modules");
+  const [mode, setMode] = useState<CodeMapMode>("all");
   const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(
     new Set(),
   );
@@ -77,7 +77,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
     setSnapshot(null);
     setSelectedId(null);
     setFocusNodeId(null);
-    setMode("modules");
+    setMode("all");
     setExpandedFolderIds(new Set());
     setFolderDepth(1);
     setError("");
