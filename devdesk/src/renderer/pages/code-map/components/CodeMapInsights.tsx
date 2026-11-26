@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CodeEdge, CodeNode } from "../../../shared/types/models";
 import styles from "../CodeMapPage.module.css";
 
 type Props = {
-  node: CodeNode | null;
+  node: CodeNode;
   nodes: CodeNode[];
   edges: CodeEdge[];
   projectPath: string;
@@ -11,18 +11,50 @@ type Props = {
 };
 
 function CodeMapInsights({ node, nodes, edges, projectPath, onSelect }: Props) {
-  const [direction, setDirection] = useState<"incoming" | "outgoing">(
-    "incoming",
-  );
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [preview, setPreview] = useState("");
   const [previewError, setPreviewError] = useState("");
+  const nodeById = useMemo(
+    () => new Map(nodes.map((item) => [item.id, item])),
+    [nodes],
+  );
+  const incoming = useMemo(
+    () =>
+      [
+        ...new Set(
+          edges
+            .filter((edge) => edge.target === node.id)
+            .map((edge) => edge.source),
+        ),
+      ]
+        .map((id) => nodeById.get(id))
+        .filter((item): item is CodeNode => Boolean(item)),
+    [edges, node.id, nodeById],
+  );
+  const outgoing = useMemo(
+    () =>
+      [
+        ...new Set(
+          edges
+            .filter((edge) => edge.source === node.id)
+            .map((edge) => edge.target),
+        ),
+      ]
+        .map((id) => nodeById.get(id))
+        .filter((item): item is CodeNode => Boolean(item)),
+    [edges, node.id, nodeById],
+  );
+
   useEffect(() => {
-    if (!node) {
-      setPreview("");
-      return;
-    }
+    setPreviewOpen(false);
+    setPreview("");
+    setPreviewError("");
+  }, [projectPath, node.path]);
+
+  useEffect(() => {
+    if (!previewOpen) return;
     let active = true;
-    setPreview("불러오는 중...");
+    setPreview("");
     setPreviewError("");
     window.devdesk.projects.codePreview(projectPath, node.path).then(
       (content) => {
@@ -40,99 +72,64 @@ function CodeMapInsights({ node, nodes, edges, projectPath, onSelect }: Props) {
     return () => {
       active = false;
     };
-  }, [projectPath, node?.path]);
-  if (!node) return null;
-  const related = edges
-    .filter((edge) =>
-      direction === "incoming"
-        ? edge.target === node.id
-        : edge.source === node.id,
-    )
-    .map((edge) =>
-      nodes.find(
-        (item) =>
-          item.id === (direction === "incoming" ? edge.source : edge.target),
-      ),
-    )
-    .filter((item): item is CodeNode => Boolean(item));
-  const neighbors = edges
-    .filter((edge) => edge.source === node.id || edge.target === node.id)
-    .map((edge) =>
-      nodes.find(
-        (item) =>
-          item.id === (edge.source === node.id ? edge.target : edge.source),
-      ),
-    )
-    .filter((item): item is CodeNode => Boolean(item));
+  }, [previewOpen, projectPath, node.path]);
+
+  const renderRelated = (items: CodeNode[], empty: string) =>
+    items.length ? (
+      items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={styles.relatedRow}
+          onClick={() => onSelect(item.id)}
+          title={item.path}
+        >
+          <span>▤ {item.name}</span>
+          <small>{item.path}</small>
+        </button>
+      ))
+    ) : (
+      <p className={styles.empty}>{empty}</p>
+    );
+
   return (
     <div className={styles.insights}>
-      <section className={styles.panel}>
-        <h2 className={styles.bottomTitle}>♧　의존성 분석</h2>
-        <div className={styles.miniTabs}>
-          <button
-            className={
-              direction === "incoming" ? styles.activeMiniTab : undefined
-            }
-            onClick={() => setDirection("incoming")}
-          >
-            들어오는 의존성
-          </button>
-          <button
-            className={
-              direction === "outgoing" ? styles.activeMiniTab : undefined
-            }
-            onClick={() => setDirection("outgoing")}
-          >
-            나가는 의존성
-          </button>
-        </div>
-        {related.length ? (
-          related.map((item) => (
-            <button
-              className={styles.relatedRow}
-              key={item.id}
-              onClick={() => onSelect(item.id)}
-            >
-              <span>▤　{item.name}</span>
-              <small>{item.type}</small>
-            </button>
-          ))
-        ) : (
-          <p className={styles.empty}>연결된 노드가 없습니다.</p>
+      <section className={styles.relationSection}>
+        <h3>
+          들어오는 의존성 <span>{incoming.length}</span>
+        </h3>
+        <p>이 파일을 참조하는 파일</p>
+        {renderRelated(incoming, "이 파일을 참조하는 파일이 없습니다.")}
+      </section>
+      <section className={styles.relationSection}>
+        <h3>
+          나가는 의존성 <span>{outgoing.length}</span>
+        </h3>
+        <p>이 파일이 참조하는 파일</p>
+        {renderRelated(outgoing, "이 파일이 참조하는 파일이 없습니다.")}
+      </section>
+      <section className={styles.relationSection}>
+        <button
+          type="button"
+          className={styles.previewToggle}
+          onClick={() => setPreviewOpen((open) => !open)}
+          aria-expanded={previewOpen}
+        >
+          코드 미리보기 {previewOpen ? "접기" : "열기"}
+        </button>
+        {previewOpen && (
+          <div className={styles.codePreview}>
+            {previewError ? (
+              <p role="alert">{previewError}</p>
+            ) : preview ? (
+              <pre>
+                <code>{preview}</code>
+              </pre>
+            ) : (
+              <p>불러오는 중...</p>
+            )}
+          </div>
         )}
-      </section>
-      <section className={styles.panel}>
-        <h2 className={styles.bottomTitle}>▱　관련 파일</h2>
-        <div className={styles.miniTabs}>
-          <span className={styles.activeMiniTab}>
-            직접 연결 ({neighbors.length})
-          </span>
-        </div>
-        {neighbors.map((item) => (
-          <button
-            className={styles.relatedRow}
-            key={item.id}
-            onClick={() => onSelect(item.id)}
-          >
-            <span>▤　{item.name}</span>
-            <small>{item.type}</small>
-          </button>
-        ))}
-      </section>
-      <section className={styles.panel}>
-        <h2 className={styles.bottomTitle}>▤　코드 미리보기</h2>
-        <div className={styles.codePreview}>
-          {previewError ? (
-            <p role="alert">{previewError}</p>
-          ) : (
-            preview.split("\n").map((line, index) => (
-              <div key={index}>
-                <span>{index + 1}</span>
-                <code>{line}</code>
-              </div>
-            ))
-          )}
-        </div>
       </section>
     </div>
   );

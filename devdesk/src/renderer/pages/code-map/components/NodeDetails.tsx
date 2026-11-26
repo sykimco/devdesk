@@ -1,40 +1,43 @@
-import type { AnalyzedCodeNode } from "../../../shared/types/codeMap";
+import type { CodeMapSnapshot } from "../../../shared/types/codeMap";
+import type { CodeNode } from "../../../shared/types/models";
+import CodeMapInsights from "./CodeMapInsights";
 import styles from "../CodeMapPage.module.css";
 
-type Props = { node: AnalyzedCodeNode | null };
+type Props = {
+  node: CodeNode | null;
+  snapshot: CodeMapSnapshot;
+  projectPath: string;
+  onSelect: (id: string) => void;
+};
 
-function NodeDetails({ node }: Props) {
-  if (!node)
-    return (
-      <aside className={styles.panel}>
-        <p className={styles.empty}>노드를 선택하면 파일 정보가 표시됩니다.</p>
-      </aside>
-    );
+function NodeDetails({ node, snapshot, projectPath, onSelect }: Props) {
   return (
-    <aside className={styles.panel}>
-      <div className={styles.panelHeader}>
-        <h2>
-          <span className={styles.blueIcon}>▤</span> 파일 정보
-        </h2>
-      </div>
-      <div className={styles.infoHeading}>
-        <strong>{node.name}</strong>
-        <span>{node.type}</span>
-        <small>{node.path}</small>
-      </div>
-      <div className={styles.infoStats}>
-        <div>
-          <b>{node.lineCount}줄</b>
-          <small>라인 수</small>
+    <aside className={styles.details} aria-label="파일 상세">
+      <h2 className={styles.panelTitle}>파일 상세</h2>
+      {!node ? (
+        <div className={styles.detailsEmpty}>
+          <p>탐색기나 그래프에서 파일을 선택해 주세요.</p>
+          <strong>{snapshot.nodes.length}개 파일</strong>
+          <span>{snapshot.edges.length}개 import 관계를 분석했습니다.</span>
         </div>
-        <div>
-          <b>{new Date(node.modifiedAt).toLocaleDateString("ko-KR")}</b>
-          <small>수정일</small>
-        </div>
-      </div>
-      <p className={styles.description}>
-        파일 경로와 import 관계는 현재 프로젝트의 소스에서 읽었습니다.
-      </p>
+      ) : (
+        <>
+          <div className={styles.infoHeading}>
+            <strong>{node.name}</strong>
+            <span>{node.type}</span>
+            <small title={`${projectPath}/${node.path}`}>
+              {projectPath.replace(/[\\/]$/, "")}/{node.path}
+            </small>
+          </div>
+          <CodeMapInsights
+            node={node}
+            nodes={snapshot.nodes}
+            edges={snapshot.edges}
+            projectPath={projectPath}
+            onSelect={onSelect}
+          />
+        </>
+      )}
     </aside>
   );
 }
