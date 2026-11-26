@@ -1,12 +1,13 @@
-import type { DatabaseSync } from 'node:sqlite';
-import { randomUUID } from 'node:crypto';
+import type { DatabaseSync } from "node:sqlite";
+import { randomUUID } from "node:crypto";
 import type {
   CreatePlanInput,
+  CreatePlanVersionInput,
+  CreatePlanItemInput,
   PlanSnapshot,
   UpdatePlanVersionInput,
   UpdatePlanItemInput,
 } from "../../renderer/shared/types/plan";
-import { version } from 'node:os';
 
 interface PlanVersionRow {
   id: string;
@@ -24,16 +25,93 @@ interface PlanItemRow {
   version_id: string;
   name: string;
   description: string;
-  status: 'planned' | 'in_progress' | 'completed';
-  priority: 'high' | 'medium' | 'low';
+  status: "planned" | "in_progress" | "completed";
+  priority: "high" | "medium" | "low";
   target_date: string | null;
   acceptance_criteria: string;
   sort_order: number;
 }
 
 export class PlanRepository {
-  constructor(private readonly db:DatabaseSync){}
-  
+  constructor(private readonly db: DatabaseSync) {}
+
+  createVersion(input: CreatePlanVersionInput): string {
+    const projectId = input.projectId.trim();
+    const name = input.name.trim();
+    const version = input.version.trim();
+    const goal = input.goal.trim();
+    if (!projectId || !name || !version || !goal) {
+      throw new Error("마일스톤의 이름, 버전, 목표를 입력하세요.");
+    }
+    const id = randomUUID();
+    this.db
+      .prepare(
+        `
+      INSERT INTO plan_versions
+        (id, project_id, name, version, goal, target_date, sort_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `,
+      )
+      .run(
+        id,
+        projectId,
+        name,
+        version,
+        goal,
+        input.targetDate,
+        input.sortOrder,
+      );
+    return id;
+  }
+
+  createItem(input: CreatePlanItemInput): string {
+    const projectId = input.projectId.trim();
+    const versionId = input.versionId.trim();
+    const name = input.name.trim();
+    if (!projectId || !versionId || !name) {
+      throw new Error("핵심 기능 이름과 마일스톤을 입력하세요.");
+    }
+    if (
+      !["planned", "in_progress", "completed"].includes(input.status) ||
+      !["high", "medium", "low"].includes(input.priority)
+    ) {
+      throw new Error("상태 또는 우선순위 값이 올바르지 않습니다.");
+    }
+    const version = this.db
+      .prepare(
+        `
+      SELECT id FROM plan_versions WHERE id = ? AND project_id = ?
+    `,
+      )
+      .get(versionId, projectId);
+    if (!version) throw new Error("이 프로젝트의 마일스톤을 선택하세요.");
+
+    const id = randomUUID();
+    this.db
+      .prepare(
+        `
+      INSERT INTO plan_items
+        (id, project_id, version_id, name, description, status, priority,
+         target_date, acceptance_criteria, sort_order, completed_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `,
+      )
+      .run(
+        id,
+        projectId,
+        versionId,
+        name,
+        input.description.trim(),
+        input.status,
+        input.priority,
+        input.targetDate,
+        input.acceptanceCriteria.trim(),
+        input.sortOrder,
+        input.status === "completed" ? new Date().toISOString() : null,
+      );
+    return id;
+  }
+
   updateVersion(input: UpdatePlanVersionInput): void {
     const projectId = input.projectId.trim();
     const id = input.id.trim();
@@ -45,7 +123,9 @@ export class PlanRepository {
       throw new Error("마일스톤 필수 항목을 입력하세요.");
     }
 
-    const result = this.db.prepare(`
+    const result = this.db
+      .prepare(
+        `
       UPDATE plan_versions
       SET name = ?,
           version = ?,
@@ -54,15 +134,17 @@ export class PlanRepository {
           sort_order = ?,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = ? AND project_id = ?
-    `).run(
-      name,
-      version,
-      goal,
-      input.targetDate,
-      input.sortOrder,
-      id,
-      projectId,
-    );
+    `,
+      )
+      .run(
+        name,
+        version,
+        goal,
+        input.targetDate,
+        input.sortOrder,
+        id,
+        projectId,
+      );
 
     if (result.changes === 0) {
       throw new Error("수정할 마일스톤을 찾을 수 없습니다.");
@@ -74,10 +156,14 @@ export class PlanRepository {
       throw new Error("프로젝트와 마일스톤 ID가 필요합니다.");
     }
 
-    const result = this.db.prepare(`
+    const result = this.db
+      .prepare(
+        `
       DELETE FROM plan_versions
       WHERE id = ? AND project_id = ?
-    `).run(versionId, projectId);
+    `,
+      )
+      .run(versionId, projectId);
 
     if (result.changes === 0) {
       throw new Error("삭제할 마일스톤을 찾을 수 없습니다.");
@@ -101,16 +187,22 @@ export class PlanRepository {
     }
 
     // 다른 프로젝트의 마일스톤에 연결하지 못하도록 확인
-    const targetVersion = this.db.prepare(`
+    const targetVersion = this.db
+      .prepare(
+        `
       SELECT id FROM plan_versions
       WHERE id = ? AND project_id = ?
-    `).get(input.versionId, projectId);
+    `,
+      )
+      .get(input.versionId, projectId);
 
     if (!targetVersion) {
       throw new Error("대상 마일스톤을 찾을 수 없습니다.");
     }
 
-    const result = this.db.prepare(`
+    const result = this.db
+      .prepare(
+        `
       UPDATE plan_items
       SET version_id = ?,
           name = ?,
@@ -127,19 +219,21 @@ export class PlanRepository {
           END,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = ? AND project_id = ?
-    `).run(
-      input.versionId,
-      name,
-      input.description.trim(),
-      input.status,
-      input.priority,
-      input.targetDate,
-      input.acceptanceCriteria.trim(),
-      input.sortOrder,
-      input.status,
-      id,
-      projectId,
-    );
+    `,
+      )
+      .run(
+        input.versionId,
+        name,
+        input.description.trim(),
+        input.status,
+        input.priority,
+        input.targetDate,
+        input.acceptanceCriteria.trim(),
+        input.sortOrder,
+        input.status,
+        id,
+        projectId,
+      );
 
     if (result.changes === 0) {
       throw new Error("수정할 핵심 기능을 찾을 수 없습니다.");
@@ -151,70 +245,78 @@ export class PlanRepository {
       throw new Error("프로젝트와 핵심 기능 ID가 필요합니다.");
     }
 
-    const result = this.db.prepare(`
+    const result = this.db
+      .prepare(
+        `
       DELETE FROM plan_items
       WHERE id = ? AND project_id = ?
-    `).run(itemId, projectId);
+    `,
+      )
+      .run(itemId, projectId);
 
     if (result.changes === 0) {
       throw new Error("삭제할 핵심 기능을 찾을 수 없습니다.");
     }
   }
 
-  
-
   list(projectId: string): PlanSnapshot {
-  const versionStmt = this.db.prepare(`
+    const versionStmt = this.db.prepare(`
       SELECT id, project_id, name, version, goal, target_date, sort_order
       FROM plan_versions
       WHERE project_id = ?
       ORDER BY sort_order, created_at, id
   `);
 
-  const versionRows = versionStmt.all(projectId) as unknown as PlanVersionRow[];
+    const versionRows = versionStmt.all(
+      projectId,
+    ) as unknown as PlanVersionRow[];
 
-  const itemRows = this.db.prepare(`
+    const itemRows = this.db
+      .prepare(
+        `
       SELECT id, project_id, version_id, name, description,
             status, priority, target_date, acceptance_criteria, sort_order
       FROM plan_items
       WHERE project_id = ?
       ORDER BY sort_order, created_at, id
-  `).all(projectId) as unknown as PlanItemRow[];
+  `,
+      )
+      .all(projectId) as unknown as PlanItemRow[];
 
-  return {
-    versions: versionRows.map((row) => ({
-      id: row.id,
-      projectId: row.project_id,
-      name: row.name,
-      version: row.version,
-      goal: row.goal,
-      targetDate: row.target_date,
-      sortOrder: row.sort_order,
-    })),
-    items: itemRows.map((row) => ({
-      id: row.id,
-      projectId: row.project_id,
-      versionId: row.version_id,
-      name: row.name,
-      description: row.description,
-      status: row.status,
-      priority: row.priority,
-      targetDate: row.target_date,
-      acceptanceCriteria: row.acceptance_criteria,
-      sortOrder: row.sort_order,
-    })),
-  };
+    return {
+      versions: versionRows.map((row) => ({
+        id: row.id,
+        projectId: row.project_id,
+        name: row.name,
+        version: row.version,
+        goal: row.goal,
+        targetDate: row.target_date,
+        sortOrder: row.sort_order,
+      })),
+      items: itemRows.map((row) => ({
+        id: row.id,
+        projectId: row.project_id,
+        versionId: row.version_id,
+        name: row.name,
+        description: row.description,
+        status: row.status,
+        priority: row.priority,
+        targetDate: row.target_date,
+        acceptanceCriteria: row.acceptance_criteria,
+        sortOrder: row.sort_order,
+      })),
+    };
   }
 
   createPlan(input: CreatePlanInput): PlanSnapshot {
     const projectId = input.projectId.trim();
-    
+
     if (!projectId) {
-      throw new Error('프로젝트 ID가 필요합니다.');
+      throw new Error("프로젝트 ID가 필요합니다.");
     }
 
     if (input.milestones.length === 0 || input.items.length === 0) {
-      throw new Error('마일스톤과 핵심 기능을 각각 하나 이상 입력하세요.');
+      throw new Error("마일스톤과 핵심 기능을 각각 하나 이상 입력하세요.");
     }
 
     const versionStmt = this.db.prepare(`
@@ -231,9 +333,9 @@ export class PlanRepository {
       VALUES (?,?,?,?,?,?)
       `);
 
-    const versionIdByClientId = new Map<string,string>();
+    const versionIdByClientId = new Map<string, string>();
 
-    this.db.exec('BEGIN IMMEDIATE')
+    this.db.exec("BEGIN IMMEDIATE");
 
     try {
       for (const milestone of input.milestones) {
@@ -242,11 +344,11 @@ export class PlanRepository {
         const goal = milestone.goal.trim();
 
         if (!milestone.clientId || !name || !version || !goal) {
-          throw new Error('마일스톤의 이름, 버전, 목표를 입력하세요.');
+          throw new Error("마일스톤의 이름, 버전, 목표를 입력하세요.");
         }
 
         if (versionIdByClientId.has(milestone.clientId)) {
-          throw new Error('중복된 마일스톤 ID가 있습니다.');
+          throw new Error("중복된 마일스톤 ID가 있습니다.");
         }
 
         const versionId = randomUUID();
@@ -269,11 +371,11 @@ export class PlanRepository {
         const versionId = versionIdByClientId.get(item.milestoneClientId);
 
         if (!name) {
-          throw new Error('핵심 기능 이름을 입력하세요.');
+          throw new Error("핵심 기능 이름을 입력하세요.");
         }
 
         if (!versionId) {
-          throw new Error('핵심 기능의 마일스톤을 선택하세요.');
+          throw new Error("핵심 기능의 마일스톤을 선택하세요.");
         }
 
         itemStmt.run(
@@ -286,14 +388,12 @@ export class PlanRepository {
         );
       }
 
-      this.db.exec('COMMIT');
+      this.db.exec("COMMIT");
     } catch (error) {
-      this.db.exec('ROLLBACK');
+      this.db.exec("ROLLBACK");
       throw error;
     }
 
     return this.list(projectId);
-    }
-    
-
+  }
 }
