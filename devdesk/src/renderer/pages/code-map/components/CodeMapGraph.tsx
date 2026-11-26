@@ -24,6 +24,7 @@ type Props = {
   edges: GraphEdge[];
   selectedId: string | null;
   highlightIds: string[];
+  focusNodeId: string | null;
   zoom: number;
   onSelect: (id: string) => void;
 };
@@ -42,6 +43,13 @@ function nodeStyle(
     background: selectedId === node.id ? "#183b38" : "#1a2331",
     color: "#eef4ff",
     boxShadow: selectedId === node.id ? "0 0 0 2px #52d9a633" : undefined,
+    opacity:
+      selectedId &&
+      node.kind !== "module" &&
+      node.id !== selectedId &&
+      !highlighted.has(node.id)
+        ? 0.35
+        : 1,
   };
 }
 
@@ -122,6 +130,7 @@ function CodeMapGraph({
   edges,
   selectedId,
   highlightIds,
+  focusNodeId,
   zoom,
   onSelect,
 }: Props) {
@@ -156,6 +165,20 @@ function CodeMapGraph({
     }
   }, [zoom]);
 
+  useEffect(() => {
+    if (!focusNodeId || !layoutedNodes.some((node) => node.id === focusNodeId))
+      return;
+    const frame = requestAnimationFrame(() => {
+      void flow.current?.fitView({
+        nodes: [{ id: focusNodeId }],
+        minZoom: 0.8,
+        maxZoom: 1.1,
+        duration: 250,
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusNodeId, layoutedNodes]);
+
   const flowEdges: Edge[] = edges.map((edge) => ({
     id: `${edge.source}->${edge.target}`,
     source: edge.source,
@@ -168,6 +191,10 @@ function CodeMapGraph({
         selectedId === edge.source || selectedId === edge.target
           ? "#7da2df"
           : "#405574",
+      opacity:
+        selectedId && edge.source !== selectedId && edge.target !== selectedId
+          ? 0.2
+          : 1,
     },
     markerEnd: { type: MarkerType.ArrowClosed, color: "#7da2df" },
   }));
@@ -183,15 +210,18 @@ function CodeMapGraph({
         onInit={(instance) => {
           flow.current = instance;
         }}
-        fitView
-        fitViewOptions={{ padding: 0.18, maxZoom: 1 }}
+        defaultViewport={{ x: 28, y: 28, zoom: 0.9 }}
+        proOptions={{ hideAttribution: true }}
         minZoom={0.1}
         maxZoom={2}
         nodesConnectable={false}
         onlyRenderVisibleElements
       >
         <Background color="#263951" gap={17} size={1} />
-        <Controls showInteractive={false} />
+        <Controls
+          showInteractive={false}
+          fitViewOptions={{ padding: 0.18, maxZoom: 1 }}
+        />
       </ReactFlow>
     </div>
   );
