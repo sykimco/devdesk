@@ -1,3 +1,4 @@
+import { MoreButton } from "../../../../shared/components/MoreButton";
 import type { PlanItem, PlanVersion } from "../../../../shared/types/plan";
 import styles from "../PlanContent.module.css";
 
@@ -16,7 +17,7 @@ function MilestoneTimeline({ versions, items }: MilestoneTimelineProps) {
         <h2 className={styles.sectionTitle} id="milestones-title">
           마일스톤
         </h2>
-        <span>전체 보기 ›</span>
+        <MoreButton label="마일스톤 더보기" />
       </header>
       <ol className={styles.timeline}>
         {versions.map((version) => {
