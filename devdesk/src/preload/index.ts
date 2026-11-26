@@ -8,7 +8,10 @@ import type {
 import type {
   CreatePlanInput,
   PlanSnapshot,
+  UpdatePlanVersionInput,
+  UpdatePlanItemInput,
 } from "../renderer/shared/types/plan";
+
 import type { JsonReferenceRule } from "../renderer/shared/types/dataMap";
 
 contextBridge.exposeInMainWorld("devdesk", {
@@ -62,5 +65,24 @@ contextBridge.exposeInMainWorld("devdesk", {
 
     create: (input: CreatePlanInput): Promise<PlanSnapshot> =>
       ipcRenderer.invoke("plan:create", input),
-  },
+
+    updateVersion: (input: UpdatePlanVersionInput): Promise<void> =>
+      ipcRenderer.invoke("plan:update-version", input),
+
+    deleteVersion: (
+      projectId: string,
+      versionId: string,
+    ): Promise<void> =>
+      ipcRenderer.invoke("plan:delete-version", projectId, versionId),
+
+    updateItem: (input: UpdatePlanItemInput): Promise<void> =>
+      ipcRenderer.invoke("plan:update-item", input),
+
+    deleteItem: (
+      projectId: string,
+      itemId: string,
+    ): Promise<void> =>
+      ipcRenderer.invoke("plan:delete-item", projectId, itemId),
+
+      },
 });

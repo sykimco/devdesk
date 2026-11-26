@@ -14,7 +14,11 @@ import { analyzeDataMap } from "./project/dataMapAnalyzer";
 import { DataMapRuleRepository } from "./database/dataMapRuleRepository";
 import type { JsonReferenceRule } from "../renderer/shared/types/dataMap";
 import { PlanRepository } from "./database/planRepository";
-import type { CreatePlanInput } from "../renderer/shared/types/plan";
+import type {
+  CreatePlanInput,
+  UpdatePlanVersionInput,
+  UpdatePlanItemInput,
+} from "../renderer/shared/types/plan";
 
 if (started) {
   app.quit();
@@ -85,6 +89,35 @@ void app.whenReady().then(() => {
   ipcMain.handle("plan:create", (_event, input: CreatePlanInput) => {
     return planRepository.createPlan(input);
   });
+
+  ipcMain.handle(
+    "plan:update-version",
+    (_event, input: UpdatePlanVersionInput) => {
+      planRepository.updateVersion(input);
+    },
+  );
+
+  ipcMain.handle(
+    "plan:delete-version",
+    (_event, projectId: string, versionId: string) => {
+      planRepository.deleteVersion(projectId, versionId);
+    },
+  );
+
+  ipcMain.handle(
+    "plan:update-item",
+    (_event, input: UpdatePlanItemInput) => {
+      planRepository.updateItem(input);
+    },
+  );
+
+  ipcMain.handle(
+    "plan:delete-item",
+    (_event, projectId: string, itemId: string) => {
+      planRepository.deleteItem(projectId, itemId);
+    },
+  );
+
 
   ipcMain.handle("dialog:select-folder", async () => {
     const result = await dialog.showOpenDialog({
