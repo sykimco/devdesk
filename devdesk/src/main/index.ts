@@ -111,6 +111,20 @@ void app.whenReady().then(() => {
   );
 
   ipcMain.handle(
+    "plan:update-versions",
+    (_event, projectId: string, inputs: UpdatePlanVersionInput[]) => {
+      planRepository.updateVersions(projectId, inputs);
+    },
+  );
+
+  ipcMain.handle(
+    "plan:delete-versions",
+    (_event, projectId: string, versionIds: string[]) => {
+      planRepository.deleteVersions(projectId, versionIds);
+    },
+  );
+
+  ipcMain.handle(
     "plan:delete-version",
     (_event, projectId: string, versionId: string) => {
       planRepository.deleteVersion(projectId, versionId);
@@ -120,6 +134,20 @@ void app.whenReady().then(() => {
   ipcMain.handle("plan:update-item", (_event, input: UpdatePlanItemInput) => {
     planRepository.updateItem(input);
   });
+
+  ipcMain.handle(
+    "plan:update-items",
+    (_event, projectId: string, inputs: UpdatePlanItemInput[]) => {
+      planRepository.updateItems(projectId, inputs);
+    },
+  );
+
+  ipcMain.handle(
+    "plan:delete-items",
+    (_event, projectId: string, itemIds: string[]) => {
+      planRepository.deleteItems(projectId, itemIds);
+    },
+  );
 
   ipcMain.handle(
     "plan:delete-item",
