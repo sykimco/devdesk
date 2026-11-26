@@ -9,6 +9,19 @@
   padding: 18px 20px 24px;
 }
 
+.codeMapPage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.codeMapContent {
+  flex: 1;
+  min-height: 0;
+}
+
 .overviewPage .projectHeader {
   margin-bottom: 12px;
 }

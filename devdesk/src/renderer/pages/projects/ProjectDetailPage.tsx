@@ -58,6 +58,7 @@ function ProjectDetailPage() {
         tab === "datamap"
           ? styles.overviewPage
           : "",
+        tab === "codemap" ? styles.codeMapPage : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -129,7 +130,7 @@ function ProjectDetailPage() {
       )}
 
       {tab === "codemap" && (
-        <div>
+        <div className={styles.codeMapContent}>
           <CodeMapPage projectPath={project.projectPath} />
         </div>
       )}
