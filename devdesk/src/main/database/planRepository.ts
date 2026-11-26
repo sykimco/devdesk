@@ -151,23 +151,66 @@ export class PlanRepository {
     }
   }
 
+  updateVersions(projectId: string, inputs: UpdatePlanVersionInput[]): void {
+    if (
+      !projectId.trim() ||
+      inputs.length === 0 ||
+      inputs.some((input) => input.projectId !== projectId) ||
+      new Set(inputs.map((input) => input.id)).size !== inputs.length
+    ) {
+      throw new Error("수정할 마일스톤 목록이 올바르지 않습니다.");
+    }
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const input of inputs) this.updateVersion(input);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  deleteVersions(projectId: string, versionIds: string[]): void {
+    if (
+      !projectId.trim() ||
+      versionIds.length === 0 ||
+      versionIds.some((id) => !id.trim()) ||
+      new Set(versionIds).size !== versionIds.length
+    ) {
+      throw new Error("삭제할 마일스톤을 선택하세요.");
+    }
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const deleteStmt = this.db.prepare(
+        "DELETE FROM plan_versions WHERE id = ? AND project_id = ?",
+      );
+      for (const id of versionIds) {
+        if (deleteStmt.run(id, projectId).changes === 0) {
+          throw new Error("이 프로젝트에 없는 마일스톤이 포함되어 있습니다.");
+        }
+      }
+      const remaining = this.db
+        .prepare(
+          `
+        SELECT id FROM plan_versions WHERE project_id = ?
+        ORDER BY sort_order, created_at, id
+      `,
+        )
+        .all(projectId) as unknown as { id: string }[];
+      const reorder = this.db.prepare(
+        "UPDATE plan_versions SET sort_order = ? WHERE id = ? AND project_id = ?",
+      );
+      remaining.forEach((row, index) => reorder.run(index, row.id, projectId));
+      this.reorderItems(projectId);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
   deleteVersion(projectId: string, versionId: string): void {
-    if (!projectId.trim() || !versionId.trim()) {
-      throw new Error("프로젝트와 마일스톤 ID가 필요합니다.");
-    }
-
-    const result = this.db
-      .prepare(
-        `
-      DELETE FROM plan_versions
-      WHERE id = ? AND project_id = ?
-    `,
-      )
-      .run(versionId, projectId);
-
-    if (result.changes === 0) {
-      throw new Error("삭제할 마일스톤을 찾을 수 없습니다.");
-    }
+    this.deleteVersions(projectId, [versionId]);
   }
 
   updateItem(input: UpdatePlanItemInput): void {
@@ -240,23 +283,69 @@ export class PlanRepository {
     }
   }
 
-  deleteItem(projectId: string, itemId: string): void {
-    if (!projectId.trim() || !itemId.trim()) {
-      throw new Error("프로젝트와 핵심 기능 ID가 필요합니다.");
+  updateItems(projectId: string, inputs: UpdatePlanItemInput[]): void {
+    if (
+      !projectId.trim() ||
+      inputs.length === 0 ||
+      inputs.some((input) => input.projectId !== projectId) ||
+      new Set(inputs.map((input) => input.id)).size !== inputs.length
+    ) {
+      throw new Error("수정할 핵심 기능 목록이 올바르지 않습니다.");
     }
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const input of inputs) this.updateItem(input);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
 
-    const result = this.db
+  deleteItems(projectId: string, itemIds: string[]): void {
+    if (
+      !projectId.trim() ||
+      itemIds.length === 0 ||
+      itemIds.some((id) => !id.trim()) ||
+      new Set(itemIds).size !== itemIds.length
+    ) {
+      throw new Error("삭제할 핵심 기능을 선택하세요.");
+    }
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const deleteStmt = this.db.prepare(
+        "DELETE FROM plan_items WHERE id = ? AND project_id = ?",
+      );
+      for (const id of itemIds) {
+        if (deleteStmt.run(id, projectId).changes === 0) {
+          throw new Error("이 프로젝트에 없는 핵심 기능이 포함되어 있습니다.");
+        }
+      }
+      this.reorderItems(projectId);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  deleteItem(projectId: string, itemId: string): void {
+    this.deleteItems(projectId, [itemId]);
+  }
+
+  private reorderItems(projectId: string): void {
+    const remaining = this.db
       .prepare(
         `
-      DELETE FROM plan_items
-      WHERE id = ? AND project_id = ?
+      SELECT id FROM plan_items WHERE project_id = ?
+      ORDER BY sort_order, created_at, id
     `,
       )
-      .run(itemId, projectId);
-
-    if (result.changes === 0) {
-      throw new Error("삭제할 핵심 기능을 찾을 수 없습니다.");
-    }
+      .all(projectId) as unknown as { id: string }[];
+    const reorder = this.db.prepare(
+      "UPDATE plan_items SET sort_order = ? WHERE id = ? AND project_id = ?",
+    );
+    remaining.forEach((row, index) => reorder.run(index, row.id, projectId));
   }
 
   list(projectId: string): PlanSnapshot {
