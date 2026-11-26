@@ -22,11 +22,15 @@ function PlanPage({ projectId }: PlanPageProps) {
     void dispatch(fetchPlan(projectId));
   }, [dispatch, projectId]);
 
-  if (!plan || plan.status === "idle" || plan.status === "loading") {
+  if (
+    !plan ||
+    (plan.status === "loading" && !plan.data) ||
+    plan.status === "idle"
+  ) {
     return <p className={styles.message}>계획을 불러오는 중...</p>;
   }
 
-  if (plan.status === "failed") {
+  if (plan.status === "failed" && !plan.data) {
     return (
       <p className={styles.message} role="alert">
         계획을 불러오지 못했습니다.
@@ -34,6 +38,15 @@ function PlanPage({ projectId }: PlanPageProps) {
     );
   }
 
-  return <PlanContent projectId={projectId} plan={plan.data ?? emptyPlan} />;
+  return (
+    <>
+      {plan.status === "failed" && (
+        <p className={styles.message} role="alert">
+          계획을 새로 불러오지 못했습니다.
+        </p>
+      )}
+      <PlanContent projectId={projectId} plan={plan.data ?? emptyPlan} />
+    </>
+  );
 }
 export default PlanPage;

@@ -12,6 +12,11 @@ type PlanContentProps = {
 
 function PlanContent({ plan, projectId }: PlanContentProps) {
   const [selectedVersionId, setSelectedVersionId] = useState("all");
+  const activeVersionId = plan.versions.some(
+    (version) => version.id === selectedVersionId,
+  )
+    ? selectedVersionId
+    : "all";
 
   return (
     <main className={styles.page}>
@@ -21,7 +26,7 @@ function PlanContent({ plan, projectId }: PlanContentProps) {
           projectId={projectId}
           items={plan.items}
           versions={plan.versions}
-          selectedVersionId={selectedVersionId}
+          selectedVersionId={activeVersionId}
           onSelectVersion={setSelectedVersionId}
         />
       </div>
