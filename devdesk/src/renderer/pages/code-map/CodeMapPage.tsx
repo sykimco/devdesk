@@ -4,21 +4,41 @@ import type { NodeType } from "../../shared/types/models";
 import FileExplorer from "./components/FileExplorer";
 import CodeMapGraph from "./components/CodeMapGraph";
 import NodeDetails from "./components/NodeDetails";
-import CodeMapInsights from "./components/CodeMapInsights";
 import { buildCodeMapView, type CodeMapMode } from "./buildCodeMapView";
 import { findImpactedNodeIds } from "./findImpactedNodeIds";
 import styles from "./CodeMapPage.module.css";
 
+function getFolderIds(snapshot: CodeMapSnapshot): Set<string> {
+  const ids = new Set<string>();
+  for (const node of snapshot.nodes) {
+    const directories = node.path.split("/").slice(0, -1);
+    for (let depth = 1; depth <= directories.length; depth++) {
+      ids.add(`module:${directories.slice(0, depth).join("/")}`);
+    }
+  }
+  return ids;
+}
+
+function getAncestorIds(path: string): string[] {
+  const directories = path.split("/").slice(0, -1);
+  return directories.map(
+    (_, index) => `module:${directories.slice(0, index + 1).join("/")}`,
+  );
+}
+
 function CodeMapPage({ projectPath }: { projectPath?: string }) {
-  const [folderDepth, setFolderDepth] = useState(3);
+  const [folderDepth, setFolderDepth] = useState(1);
   const [snapshot, setSnapshot] = useState<CodeMapSnapshot | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
+  const [showExplorer, setShowExplorer] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [mode, setMode] = useState<CodeMapMode>("modules");
   const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(
     new Set(),
   );
   const [typeFilter, setTypeFilter] = useState<NodeType | "all">("all");
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(0.9);
   const [showImpact, setShowImpact] = useState(false);
   const [error, setError] = useState("");
   const viewSelectedId = mode === "modules" ? null : selectedId;
@@ -56,13 +76,17 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
     let active = true;
     setSnapshot(null);
     setSelectedId(null);
+    setFocusNodeId(null);
     setMode("modules");
     setExpandedFolderIds(new Set());
-    setFolderDepth(3);
+    setFolderDepth(1);
     setError("");
     window.devdesk.projects.codeMap(projectPath).then(
       (result) => {
-        if (active) setSnapshot(result);
+        if (active) {
+          setExpandedFolderIds(getFolderIds(result));
+          setSnapshot(result);
+        }
       },
       (reason: unknown) => {
         if (active)
@@ -108,113 +132,159 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
   const visibleSelectedId = selectedId
     ? (graphView.representativeByFile.get(selectedId) ?? null)
     : null;
+  const directIds = selectedId
+    ? snapshot.edges
+        .filter(
+          (edge) => edge.source === selectedId || edge.target === selectedId,
+        )
+        .map((edge) => (edge.source === selectedId ? edge.target : edge.source))
+    : [];
   const visibleImpactIds = [
     ...new Set(
-      impactedIds
+      [...directIds, ...impactedIds]
         .map((id) => graphView.representativeByFile.get(id))
-        .filter((id): id is string => Boolean(id)),
+        .filter((id): id is string => Boolean(id) && id !== visibleSelectedId),
     ),
   ];
   const selectFile = (id: string) => {
     setSelectedId(id);
+    const file = snapshot.nodes.find((node) => node.id === id);
+    if (file) {
+      setExpandedFolderIds((current) => {
+        const missing = getAncestorIds(file.path).filter(
+          (folder) => !current.has(folder),
+        );
+        return missing.length ? new Set([...current, ...missing]) : current;
+      });
+    }
+    setFocusNodeId(id);
+  };
+  const toggleFolder = (id: string) => {
+    setExpandedFolderIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
   const selectGraphNode = (id: string) => {
     if (id.startsWith("module:")) {
-      setExpandedFolderIds((current) => {
-        const next = new Set(current);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        return next;
-      });
-    } else selectFile(id);
+      toggleFolder(id);
+    } else setSelectedId(id);
   };
 
   return (
     <main className={styles.page}>
-      <div className={styles.mainGrid}>
+      <div
+        className={`${styles.workspace} ${showExplorer ? styles.showExplorer : ""} ${showDetails ? styles.showDetails : ""}`}
+      >
         <FileExplorer
           nodes={snapshot.nodes}
           selectedId={selectedId}
+          expandedFolderIds={expandedFolderIds}
+          onToggleFolder={toggleFolder}
           onSelect={selectFile}
         />
-        <div className={styles.workArea}>
+        <div className={styles.graphArea}>
           <section className={styles.mapToolbar}>
             <div className={styles.panelHeader}>
-              <h2>
-                <span className={styles.blueIcon}>♧</span> 코드 맵
-              </h2>
+              <h2>의존성 그래프</h2>
               <span className={styles.muted}>
                 {snapshot.nodes.length}개 파일 · {snapshot.edges.length}개
                 import 관계
               </span>
             </div>
             <div className={styles.mapControls}>
-              {mode === "modules" && (
-                <select
-                  value={folderDepth}
-                  onChange={(e) => {
-                    setFolderDepth(Number(e.target.value));
-                    setExpandedFolderIds(new Set());
-                  }}
-                  aria-label="폴더 깊이 선택"
-                >
-                  {Array.from({ length: 5 }, (_, i) => i + 1).map((depth) => (
-                    <option key={depth} value={depth}>
-                      {depth}단계
-                    </option>
-                  ))}
-                </select>
-              )}
-              <div className={styles.viewTabs}>
-                <button
-                  className={mode === "modules" ? styles.activeView : undefined}
-                  onClick={() => setMode("modules")}
-                >
-                  모듈
-                </button>
-                <button
-                  className={mode === "focus" ? styles.activeView : undefined}
-                  onClick={() => {
-                    if (!selectedId) setSelectedId(snapshot.nodes[0].id);
-                    setMode("focus");
-                  }}
-                >
-                  선택 파일
-                </button>
-                <button
-                  className={mode === "all" ? styles.activeView : undefined}
-                  onClick={() => setMode("all")}
-                >
-                  전체 보기
-                </button>
-              </div>
-              <select
-                aria-label="파일 유형"
-                value={typeFilter}
-                onChange={(event) =>
-                  setTypeFilter(event.target.value as NodeType | "all")
-                }
-              >
-                <option value="all">전체</option>
-                <option value="controller">Controller</option>
-                <option value="service">Service</option>
-                <option value="repository">Repository</option>
-                <option value="entity">Model</option>
-                <option value="component">Component</option>
-                <option value="class">Class</option>
-              </select>
               <button
-                className={showImpact ? styles.activeImpact : undefined}
-                onClick={() => setShowImpact(!showImpact)}
-                disabled={mode !== "focus"}
-                title="간접적으로 영향받는 파일까지 표시"
+                type="button"
+                className={styles.panelToggle}
+                onClick={() => setShowExplorer((open) => !open)}
+                aria-label="파일 탐색기 열기 또는 닫기"
               >
-                영향
+                파일
               </button>
+              <button
+                type="button"
+                className={styles.panelToggle}
+                onClick={() => setShowDetails((open) => !open)}
+                aria-label="파일 상세 열기 또는 닫기"
+              >
+                상세
+              </button>
+              <details className={styles.advancedControls}>
+                <summary>보기 설정</summary>
+                <div className={styles.advancedMenu}>
+                  {mode === "modules" && (
+                    <select
+                      value={folderDepth}
+                      onChange={(e) => {
+                        setFolderDepth(Number(e.target.value));
+                        setExpandedFolderIds(getFolderIds(snapshot));
+                      }}
+                      aria-label="폴더 깊이 선택"
+                    >
+                      {Array.from({ length: 5 }, (_, i) => i + 1).map(
+                        (depth) => (
+                          <option key={depth} value={depth}>
+                            {depth}단계
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  )}
+                  <div className={styles.viewTabs}>
+                    <button
+                      className={
+                        mode === "focus" ? styles.activeView : undefined
+                      }
+                      onClick={() => {
+                        if (mode === "focus") setMode("modules");
+                        else {
+                          if (!selectedId) setSelectedId(snapshot.nodes[0].id);
+                          setMode("focus");
+                        }
+                      }}
+                    >
+                      선택 파일
+                    </button>
+                    <button
+                      className={mode === "all" ? styles.activeView : undefined}
+                      onClick={() =>
+                        setMode(mode === "all" ? "modules" : "all")
+                      }
+                    >
+                      전체 보기
+                    </button>
+                  </div>
+                  <select
+                    aria-label="파일 유형"
+                    value={typeFilter}
+                    onChange={(event) =>
+                      setTypeFilter(event.target.value as NodeType | "all")
+                    }
+                  >
+                    <option value="all">전체</option>
+                    <option value="controller">Controller</option>
+                    <option value="service">Service</option>
+                    <option value="repository">Repository</option>
+                    <option value="entity">Model</option>
+                    <option value="component">Component</option>
+                    <option value="class">Class</option>
+                  </select>
+                  <button
+                    className={showImpact ? styles.activeImpact : undefined}
+                    onClick={() => setShowImpact(!showImpact)}
+                    disabled={mode !== "focus"}
+                    title="간접적으로 영향받는 파일까지 표시"
+                  >
+                    영향
+                  </button>
+                </div>
+              </details>
               <button
                 onClick={() =>
                   setZoom((value) =>
-                    Math.max(0.7, Math.round((value - 0.1) * 10) / 10),
+                    Math.max(0.1, Math.round((value - 0.1) * 10) / 10),
                   )
                 }
                 aria-label="축소"
@@ -227,7 +297,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               <button
                 onClick={() =>
                   setZoom((value) =>
-                    Math.min(1.5, Math.round((value + 0.1) * 10) / 10),
+                    Math.min(2, Math.round((value + 0.1) * 10) / 10),
                   )
                 }
                 aria-label="확대"
@@ -257,25 +327,28 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               선택해 관계를 좁혀 보세요.
             </p>
           )}
-          <div className={styles.graphGrid}>
+          <div className={styles.graphFrame}>
             <CodeMapGraph
               nodes={graphView.nodes}
               edges={graphView.edges}
               selectedId={visibleSelectedId}
               highlightIds={visibleImpactIds}
+              focusNodeId={
+                focusNodeId
+                  ? (graphView.representativeByFile.get(focusNodeId) ?? null)
+                  : null
+              }
               zoom={zoom}
               onSelect={selectGraphNode}
             />
-            <NodeDetails node={selected} />
           </div>
-          <CodeMapInsights
-            node={selected}
-            nodes={snapshot.nodes}
-            edges={snapshot.edges}
-            projectPath={projectPath}
-            onSelect={selectFile}
-          />
         </div>
+        <NodeDetails
+          node={selected}
+          snapshot={snapshot}
+          projectPath={projectPath}
+          onSelect={selectFile}
+        />
       </div>
       {snapshot.partial && (
         <p className={styles.mockNote}>
