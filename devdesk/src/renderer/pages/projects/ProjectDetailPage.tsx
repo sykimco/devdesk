@@ -8,11 +8,10 @@ import SessionsPage from "../sessions/SessionsPage";
 import GitPage from "../git/GitPage";
 import CodeMapPage from "../code-map/CodeMapPage";
 import OverviewPage from "../overview/OverviewPage";
-import DataMapPage from "../data-map/DataMapPage";
 import PlanPage from "../plan/PlanPage";
 
 type TabKey =
-  "overview" | "plan" | "todo" | "session" | "git" | "codemap" | "datamap";
+  "overview" | "plan" | "todo" | "session" | "git" | "codemap" ;
 
 function ProjectDetailPage() {
   const { id } = useParams();
@@ -27,8 +26,7 @@ function ProjectDetailPage() {
     requestedTab === "todo" ||
     requestedTab === "session" ||
     requestedTab === "git" ||
-    requestedTab === "codemap" ||
-    requestedTab === "datamap"
+    requestedTab === "codemap" 
       ? requestedTab
       : "overview";
 
@@ -43,7 +41,6 @@ function ProjectDetailPage() {
     { key: "session", label: "Sessions" },
     { key: "git", label: "Git" },
     { key: "codemap", label: "Code Map" },
-    { key: "datamap", label: "Data Map" },
   ] as const;
 
   return (
@@ -54,8 +51,7 @@ function ProjectDetailPage() {
         tab === "plan" ||
         tab === "session" ||
         tab === "git" ||
-        tab === "codemap" ||
-        tab === "datamap"
+        tab === "codemap"
           ? styles.overviewPage
           : "",
         tab === "codemap" ? styles.codeMapPage : "",
@@ -135,11 +131,6 @@ function ProjectDetailPage() {
         </div>
       )}
 
-      {tab === "datamap" && (
-        <div>
-          <DataMapPage projectId={project.id} />
-        </div>
-      )}
     </div>
   );
 }
