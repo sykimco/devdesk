@@ -1,28 +1,66 @@
-import { DATA_FILES, FILE_REFERENCES, MONSTER_ROWS } from "../mockDataMap";
+import type {
+  JsonFileStructure,
+  JsonReference,
+  JsonRecord,
+} from "../../../shared/types/dataMap";
 import styles from "../DataMapPage.module.css";
 
-type Props = { selectedId: string };
+type Props = {
+  files: JsonFileStructure[];
+  references: JsonReference[];
+  records: JsonRecord[];
+  selectedId: string | null;
+};
 
-function DataMapTables({ selectedId }: Props) {
-  const selected =
-    DATA_FILES.find((file) => file.id === selectedId) ?? DATA_FILES[0];
-  const outgoing = FILE_REFERENCES.filter(
-    (reference) => reference.source === selected.id,
+function DataMapTables({ files, references, records, selectedId }: Props) {
+  const selected = files.find((file) => file.id === selectedId);
+  if (!selected) return null;
+  const outgoing = references.filter(
+    (reference) => reference.sourceFileId === selected.id,
   );
-  const incoming = FILE_REFERENCES.filter(
-    (reference) => reference.target === selected.id,
+  const incoming = references.filter(
+    (reference) => reference.targetFileId === selected.id,
   );
-  const rows =
-    selected.id === "monsters"
-      ? MONSTER_ROWS
-      : [
-          {
-            id: Number(selected.sample.id ?? 1),
-            name: String(selected.sample.name ?? selected.name),
-            type: String(selected.sample.type ?? "데이터"),
-            level: Number(selected.sample.level ?? 1),
-          },
-        ];
+  const ownRecords = records
+    .filter((record) => record.fileId === selected.id)
+    .map((record) => record.data);
+  const objects = ownRecords.filter(
+    (record): record is Record<string, unknown> =>
+      record !== null && typeof record === "object" && !Array.isArray(record),
+  );
+  const columns = [
+    ...new Set(objects.flatMap((record) => Object.keys(record))),
+  ].slice(0, 8);
+  const renderReferences = (
+    items: JsonReference[],
+    direction: "outgoing" | "incoming",
+  ) =>
+    items.length ? (
+      items.map((reference) => (
+        <tr
+          key={`${reference.sourceFileId}:${reference.sourceField}:${reference.targetFileId}`}
+        >
+          <td>
+            {direction === "outgoing"
+              ? reference.targetFileId
+              : reference.sourceFileId}
+          </td>
+          <td>
+            {direction === "outgoing"
+              ? reference.sourceField
+              : reference.targetField}
+          </td>
+          <td>
+            {reference.matchedCount} 일치 · {reference.unmatchedCount} 미발견 ·{" "}
+            {reference.evidence === "verified" ? "검증" : "후보"}
+          </td>
+        </tr>
+      ))
+    ) : (
+      <tr>
+        <td colSpan={3}>참조 관계가 없습니다.</td>
+      </tr>
+    );
   return (
     <div className={styles.bottomGrid}>
       <section className={styles.panel}>
@@ -36,28 +74,10 @@ function DataMapTables({ selectedId }: Props) {
               <tr>
                 <th>파일명</th>
                 <th>참조 필드</th>
-                <th>참조 데이터 수</th>
+                <th>일치 상태</th>
               </tr>
             </thead>
-            <tbody>
-              {outgoing.map((reference) => (
-                <tr key={reference.target}>
-                  <td>
-                    {
-                      DATA_FILES.find((file) => file.id === reference.target)
-                        ?.name
-                    }
-                  </td>
-                  <td>{reference.fields}</td>
-                  <td>{reference.count}</td>
-                </tr>
-              ))}
-              {outgoing.length === 0 && (
-                <tr>
-                  <td colSpan={3}>연결된 파일이 없습니다.</td>
-                </tr>
-              )}
-            </tbody>
+            <tbody>{renderReferences(outgoing, "outgoing")}</tbody>
           </table>
         </div>
       </section>
@@ -71,58 +91,48 @@ function DataMapTables({ selectedId }: Props) {
             <thead>
               <tr>
                 <th>파일명</th>
-                <th>참조 필드</th>
-                <th>참조 데이터 수</th>
+                <th>대상 필드</th>
+                <th>일치 상태</th>
               </tr>
             </thead>
-            <tbody>
-              {incoming.map((reference) => (
-                <tr key={reference.source}>
-                  <td>
-                    {
-                      DATA_FILES.find((file) => file.id === reference.source)
-                        ?.name
-                    }
-                  </td>
-                  <td>{reference.fields}</td>
-                  <td>{reference.count}</td>
-                </tr>
-              ))}
-              {incoming.length === 0 && (
-                <tr>
-                  <td colSpan={3}>이 파일을 참조하는 파일이 없습니다.</td>
-                </tr>
-              )}
-            </tbody>
+            <tbody>{renderReferences(incoming, "incoming")}</tbody>
           </table>
         </div>
       </section>
       <section className={styles.panel}>
         <h3 className={styles.panelTitle}>
-          <span className={styles.icon}>▤</span> 데이터 목록{" "}
-          <em>({selected.count})</em>
+          <span className={styles.icon}>▤</span> 데이터 미리보기{" "}
+          <em>({selected.itemCount ?? "—"})</em>
         </h3>
         <div className={styles.tableWrap}>
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>이름</th>
-                <th>타입</th>
-                <th>레벨</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.id}</td>
-                  <td>{row.name}</td>
-                  <td>{row.type}</td>
-                  <td>{row.level}</td>
+          {columns.length ? (
+            <table>
+              <thead>
+                <tr>
+                  {columns.map((column) => (
+                    <th key={column}>{column}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {objects.map((record, index) => (
+                  <tr key={index}>
+                    {columns.map((column) => (
+                      <td key={column}>
+                        {typeof record[column] === "object"
+                          ? JSON.stringify(record[column])
+                          : String(record[column] ?? "")}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : selected.preview !== null ? (
+            <p className={styles.empty}>{JSON.stringify(selected.preview)}</p>
+          ) : (
+            <p className={styles.empty}>미리볼 데이터가 없습니다.</p>
+          )}
         </div>
       </section>
     </div>
