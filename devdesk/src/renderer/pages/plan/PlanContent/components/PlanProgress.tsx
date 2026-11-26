@@ -17,7 +17,7 @@ function PlanProgress({ items }: PlanProgressProps) {
     <section className={styles.panel} aria-labelledby="plan-progress-title">
       <h2 className={styles.sectionTitle} id="plan-progress-title">
         전체 진행률{" "}
-        <span title="완료한 핵심 기능 수 / 전체 핵심 기능 수">ⓘ</span>
+        <span title="완료한 핵심 기능 수 / 전체 핵심 기능 수"></span>
       </h2>
       <div className={styles.progressBody}>
         <div
