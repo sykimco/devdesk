@@ -135,6 +135,11 @@
   color: #a3b1c8;
   font-size: 12px;
 }
+.featureHeadingActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .featureHeading select {
   min-width: 118px;
   padding: 7px 10px;
@@ -171,25 +176,42 @@
   vertical-align: middle;
 }
 .featureTable th:nth-child(1) {
-  width: 7%;
+  width: 10%;
 }
 .featureTable th:nth-child(2) {
-  width: 32%;
+  width: 31%;
 }
 .featureTable th:nth-child(3) {
-  width: 13%;
+  width: 14%;
 }
 .featureTable th:nth-child(4) {
-  width: 19%;
+  width: 18%;
 }
 .featureTable th:nth-child(5) {
-  width: 15%;
+  width: 14%;
 }
 .featureTable th:nth-child(6) {
-  width: 11%;
+  width: 13%;
 }
-.featureTable th:nth-child(7) {
-  width: 3%;
+.featureTable td:first-child > input {
+  margin-right: 5px;
+  accent-color: #497bff;
+}
+.featureEditFields {
+  display: grid;
+  gap: 5px;
+}
+.featureEditFields input,
+.featureEditSelect {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid #344362;
+  border-radius: 5px;
+  background: #101722;
+  color: #f1f4fb;
+  font: inherit;
+  font-size: 11px;
 }
 .featureTable td strong {
   display: block;
@@ -305,6 +327,11 @@
   border-radius: 6px;
   background: #141d2a;
 }
+.formTitle {
+  color: #f1f4fb;
+  font-size: 13px;
+  font-weight: 600;
+}
 .inlineForm label {
   display: grid;
   gap: 5px;
@@ -340,6 +367,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  margin-top: 12px;
 }
 .formActions button {
   padding: 7px 14px;
@@ -356,6 +384,59 @@
 .formActions button:disabled {
   cursor: wait;
   opacity: 0.6;
+}
+.formActions .deleteAction {
+  border-color: #ad4a54;
+  background: #4a222a;
+  color: #ffe1e1;
+}
+.milestoneCheck {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.selectAllMilestones {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: #a6b3cb;
+  font-size: 11px;
+  cursor: pointer;
+}
+.selectAllMilestones input {
+  accent-color: #497bff;
+}
+.milestoneCheck input {
+  width: 16px;
+  height: 16px;
+  accent-color: #497bff;
+}
+.milestoneEditFields {
+  display: grid;
+  gap: 8px;
+  padding-right: 4px;
+}
+.milestoneEditFields label {
+  display: grid;
+  gap: 4px;
+  color: #a6b3cb;
+  font-size: 11px;
+}
+.milestoneEditFields input,
+.milestoneEditFields textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid #344362;
+  border-radius: 5px;
+  background: #101722;
+  color: #f1f4fb;
+  font: inherit;
+}
+.milestoneEditFields textarea {
+  min-height: 64px;
+  resize: vertical;
 }
 .timelineHeading span {
   color: #a9b9d1;
