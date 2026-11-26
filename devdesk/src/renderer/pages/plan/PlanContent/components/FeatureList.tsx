@@ -1,4 +1,5 @@
 import type { PlanItem, PlanVersion } from "../../../../shared/types/plan";
+import { MoreButton } from "../../../../shared/components/MoreButton";
 import styles from "../PlanContent.module.css";
 
 type FeatureListProps = {
@@ -100,7 +101,7 @@ function FeatureList({
                     </span>
                   </td>
                   <td>
-                    <span className={styles.moreMark}>⋮</span>
+                    <MoreButton label={`${item.name} 더보기`} />
                   </td>
                 </tr>
               );
