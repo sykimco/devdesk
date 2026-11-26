@@ -1,18 +1,15 @@
-import { app } from 'electron';
-import { DatabaseSync } from 'node:sqlite';
-import path from 'node:path';
+import { app } from "electron";
+import { DatabaseSync } from "node:sqlite";
+import path from "node:path";
 
 export function initDatabase() {
-    const dbPath = path.join(
-        app.getPath('userData'),
-        'devdesk.sqlite'
-    );
+  const dbPath = path.join(app.getPath("userData"), "devdesk.sqlite");
 
-    const db = new DatabaseSync(dbPath);
+  const db = new DatabaseSync(dbPath);
 
-    db.exec('PRAGMA foreign_keys = ON;');
+  db.exec("PRAGMA foreign_keys = ON;");
 
-    db.exec(`
+  db.exec(`
         CREATE TABLE IF NOT EXISTS projects (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -87,19 +84,36 @@ export function initDatabase() {
 
             CREATE INDEX IF NOT EXISTS idx_plan_items_project_version
             ON plan_items(project_id, version_id, sort_order);
+
+        CREATE TABLE IF NOT EXISTS data_map_rules (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL,
+            source_file_id TEXT NOT NULL,
+            source_field TEXT NOT NULL,
+            target_file_id TEXT NOT NULL,
+            target_field TEXT NOT NULL,
+            FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_data_map_rules_project
+            ON data_map_rules(project_id);
         `);
 
-         const versionColumns = db
-            .prepare('PRAGMA table_info(plan_versions)')
-            .all() as unknown as { name: string }[];
+  const versionColumns = db
+    .prepare("PRAGMA table_info(plan_versions)")
+    .all() as unknown as { name: string }[];
 
-            if (!versionColumns.some((column) => column.name === 'version')) {
-            db.exec("ALTER TABLE plan_versions ADD COLUMN version TEXT NOT NULL DEFAULT ''");
-            }
+  if (!versionColumns.some((column) => column.name === "version")) {
+    db.exec(
+      "ALTER TABLE plan_versions ADD COLUMN version TEXT NOT NULL DEFAULT ''",
+    );
+  }
 
-            if (!versionColumns.some((column) => column.name === 'goal')) {
-            db.exec("ALTER TABLE plan_versions ADD COLUMN goal TEXT NOT NULL DEFAULT ''");
-            }
+  if (!versionColumns.some((column) => column.name === "goal")) {
+    db.exec(
+      "ALTER TABLE plan_versions ADD COLUMN goal TEXT NOT NULL DEFAULT ''",
+    );
+  }
 
-    return db;
+  return db;
 }
