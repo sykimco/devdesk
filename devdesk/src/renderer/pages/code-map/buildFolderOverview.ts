@@ -1,6 +1,6 @@
 import type { CodeEdge, CodeNode } from "../../shared/types/models";
 import type { GraphEdge, GraphNode, GraphView } from "./buildCodeMapView";
-import { NODE_HEIGHT, NODE_WIDTH } from "./layoutCodeMap";
+import { layoutGrid, NODE_HEIGHT, NODE_WIDTH } from "./layoutCodeMap";
 
 type Folder = {
   path: string;
@@ -76,7 +76,7 @@ export function buildFolderOverview(
     parentId?: string,
     x = 0,
     y = 0,
-  ): { width: number; height: number } => {
+  ): GraphNode => {
     const folder = folders.get(folderPath)!;
     const children = [...folder.children].sort((a, b) => a.localeCompare(b));
     const directFiles = [...folder.files].sort((a, b) =>
@@ -100,35 +100,43 @@ export function buildFolderOverview(
       height: NODE_HEIGHT,
     };
     nodes.push(node);
-    if (!expanded) return { width: NODE_WIDTH, height: NODE_HEIGHT };
+    if (!expanded) return node;
 
-    let nextY = HEADER_HEIGHT + PADDING;
-    let widest = NODE_WIDTH;
+    const childNodes: GraphNode[] = [];
     const childrenWithKinds = [
       ...children.map((path) => ({ kind: "folder" as const, path })),
       ...directFiles.map((file) => ({ kind: "file" as const, file })),
     ];
     for (const child of childrenWithKinds) {
       if (child.kind === "folder") {
-        const size = addFolder(child.path, node.id, PADDING, nextY);
-        nextY += size.height + GAP;
-        widest = Math.max(widest, size.width);
+        childNodes.push(addFolder(child.path, node.id));
       } else {
-        nodes.push({
+        const fileNode: GraphNode = {
           ...child.file,
           kind: "file",
           parentId: node.id,
-          x: PADDING,
-          y: nextY,
+          x: 0,
+          y: 0,
           width: NODE_WIDTH,
           height: NODE_HEIGHT,
-        });
-        nextY += NODE_HEIGHT + GAP;
+        };
+        nodes.push(fileNode);
+        childNodes.push(fileNode);
       }
     }
-    node.width = widest + PADDING * 2;
-    node.height = nextY - GAP + PADDING;
-    return { width: node.width, height: node.height };
+    const columns = childNodes.length > 4 ? 3 : 2;
+    const grid = layoutGrid(childNodes, columns, GAP, GAP);
+    for (const child of childNodes) {
+      const position = grid.positions.get(child.id)!;
+      child.x = PADDING + position.x;
+      child.y = HEADER_HEIGHT + PADDING + position.y;
+    }
+    node.width = Math.max(NODE_WIDTH, grid.width + PADDING * 2);
+    node.height = Math.max(
+      NODE_HEIGHT,
+      grid.height + HEADER_HEIGHT + PADDING * 2,
+    );
+    return node;
   };
 
   for (const root of [...roots].sort((a, b) => a.localeCompare(b)))

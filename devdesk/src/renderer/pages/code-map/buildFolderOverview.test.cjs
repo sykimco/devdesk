@@ -16,6 +16,7 @@ require.extensions[".ts"] = (module, filename) => {
 };
 
 const { buildFolderOverview } = require("./buildFolderOverview.ts");
+const { layoutCodeMap } = require("./layoutCodeMap.ts");
 
 const paths = [
   "pages/A.tsx",
@@ -205,4 +206,100 @@ test("root files do not collapse every folder into a single dot node", () => {
   assert.ok(ids(view).has("module:src/main"));
   assert.ok(ids(view).has("module:src/renderer"));
   assert.ok(!ids(view).has("module:."));
+});
+
+test("expanded folder places files in multiple columns without overlap", () => {
+  const many = Array.from({ length: 7 }, (_, index) => ({
+    id: `pages/F${index}.tsx`,
+    path: `pages/F${index}.tsx`,
+    name: `F${index}.tsx`,
+    type: "class",
+    x: 0,
+    y: 0,
+  }));
+  const view = buildFolderOverview(many, [], 1, new Set(["module:pages"]));
+  const parent = view.nodes.find((node) => node.id === "module:pages");
+  const children = view.nodes.filter((node) => node.parentId === parent.id);
+  assert.equal(new Set(children.map((node) => node.x)).size, 3);
+  for (const child of children) {
+    assert.ok(child.x + child.width <= parent.width);
+    assert.ok(child.y + child.height <= parent.height);
+  }
+  for (const [index, left] of children.entries()) {
+    for (const right of children.slice(index + 1)) {
+      assert.ok(
+        left.x + left.width <= right.x ||
+          right.x + right.width <= left.x ||
+          left.y + left.height <= right.y ||
+          right.y + right.height <= left.y,
+      );
+    }
+  }
+});
+
+test("expanded nested folder uses its actual size and preserves directed edges", () => {
+  const paths = [
+    "pages/deep/A.tsx",
+    "pages/deep/B.tsx",
+    "pages/deep/C.tsx",
+    "pages/Root.tsx",
+    "services/api.ts",
+  ];
+  const many = paths.map((path) => ({
+    id: path,
+    path,
+    name: path.split("/").at(-1),
+    type: "class",
+    x: 0,
+    y: 0,
+  }));
+  const relation = [
+    { source: paths[0], target: paths[4], relation: "import" },
+    { source: paths[3], target: paths[4], relation: "import" },
+  ];
+  const expanded = buildFolderOverview(
+    many,
+    relation,
+    1,
+    new Set(["module:pages", "module:pages/deep"]),
+  );
+  const parent = expanded.nodes.find((node) => node.id === "module:pages");
+  const nested = expanded.nodes.find((node) => node.id === "module:pages/deep");
+  const sibling = expanded.nodes.find((node) => node.id === paths[3]);
+  assert.ok(nested.width > sibling.width);
+  assert.ok(nested.height > sibling.height);
+  assert.ok(nested.x + nested.width <= parent.width);
+  assert.ok(nested.y + nested.height <= parent.height);
+  assert.ok(
+    nested.x + nested.width <= sibling.x ||
+      sibling.x + sibling.width <= nested.x ||
+      nested.y + nested.height <= sibling.y ||
+      sibling.y + sibling.height <= nested.y,
+  );
+  assert.equal(edge(expanded, paths[0], "module:services").count, 1);
+  assert.equal(edge(expanded, paths[3], "module:services").count, 1);
+  const collapsed = buildFolderOverview(many, relation, 1);
+  assert.equal(edge(collapsed, "module:pages", "module:services").count, 2);
+});
+
+test("unconnected top-level nodes form a grid using their actual sizes", () => {
+  const nodes = Array.from({ length: 6 }, (_, index) => ({
+    id: `node-${index}`,
+    width: index === 0 ? 350 : 180,
+    height: index === 1 ? 200 : 58,
+  }));
+  const positions = layoutCodeMap(nodes, []);
+  assert.equal(new Set(nodes.map((node) => positions.get(node.id).x)).size, 3);
+  for (const [index, left] of nodes.entries()) {
+    const a = positions.get(left.id);
+    for (const right of nodes.slice(index + 1)) {
+      const b = positions.get(right.id);
+      assert.ok(
+        a.x + left.width <= b.x ||
+          b.x + right.width <= a.x ||
+          a.y + left.height <= b.y ||
+          b.y + right.height <= a.y,
+      );
+    }
+  }
 });
