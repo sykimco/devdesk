@@ -32,6 +32,8 @@ export interface PlanSnapshot {
 export interface CreatePlanVersionInput {
   projectId: string;
   name: string;
+  version: string;
+  goal: string;
   targetDate: string | null;
   sortOrder: number;
 }
