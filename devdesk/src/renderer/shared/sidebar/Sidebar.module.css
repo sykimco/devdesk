@@ -10,12 +10,12 @@
 
 .brandName {
   @apply text-sm font-semibold tracking-tight text-zinc-100;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
 }
 
 .version {
   @apply text-[9px] text-zinc-600 ml-2 tracking-widest uppercase;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
 }
 
 .navigation {
@@ -24,7 +24,7 @@
 
 .itemLabel {
   @apply tracking-wide;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
 }
 
 .sessionFooter {
@@ -33,7 +33,38 @@
 
 .sessionStatus {
   @apply text-[9px] text-zinc-700 tracking-widest uppercase;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.activeTracker {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 10px;
+  color: #edf0ff;
+}
+.activeTracker > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.activeTracker strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.activeTracker span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.activeDot {
+  width: 8px;
+  height: 8px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: #8b78ff;
+  flex: none;
 }
 
 .navItem {

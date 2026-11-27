@@ -18,9 +18,9 @@ const features = [
   },
   {
     value: "sessions",
-    name: "Sessions",
+    name: "Time Tracker",
     description: "개발 시간 기록 및 분석",
-    icon: "sessions.svg",
+    icon: "time-tracker.svg",
   },
   {
     value: "codeMap",

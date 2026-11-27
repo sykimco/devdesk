@@ -35,7 +35,7 @@ function PlanFormHeader({ projectId }: PlanFormHeaderProps) {
         >
           TODO
         </button>
-        <span>Sessions</span>
+        <span>Time Tracker</span>
         <span>Git</span>
         <span>Code Map</span>
         <span>Data Map</span>

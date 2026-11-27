@@ -1,6 +1,6 @@
-import styles from './RecentActivitySection.module.css';
-import type { ErrorEntry, Session } from '../../../shared/types/models';
-import { Card, SectionHeader } from '../../../shared/components/ui';
+import styles from "./RecentActivitySection.module.css";
+import type { ErrorEntry, Session } from "../../../shared/types/models";
+import { Card, SectionHeader } from "../../../shared/components/ui";
 
 type RecentActivitySectionProps = {
   sessions: Session[];
@@ -8,16 +8,27 @@ type RecentActivitySectionProps = {
   onOpenSessions: () => void;
 };
 
-export default function RecentActivitySection({ sessions, recentError, onOpenSessions }: RecentActivitySectionProps) {
+export default function RecentActivitySection({
+  sessions,
+  recentError,
+  onOpenSessions,
+}: RecentActivitySectionProps) {
   return (
     <div className={styles.activityGrid}>
       <section>
-        <SectionHeader title="Recent Sessions" />
+        <SectionHeader title="Recent Work" />
         <Card className={styles.sessionList}>
           {sessions.map((session) => (
-            <button key={session.id} type="button" onClick={onOpenSessions} className={styles.sessionItem}>
+            <button
+              key={session.id}
+              type="button"
+              onClick={onOpenSessions}
+              className={styles.sessionItem}
+            >
               <p className={styles.sessionProject}>{session.projectName}</p>
-              <p className={styles.sessionMeta}>{session.startedAt.split(' ')[0]} · {session.duration}</p>
+              <p className={styles.sessionMeta}>
+                {session.startedAt.split(" ")[0]} · {session.duration}
+              </p>
             </button>
           ))}
         </Card>
@@ -30,7 +41,9 @@ export default function RecentActivitySection({ sessions, recentError, onOpenSes
             <p className={styles.solvedAt}>Solved {recentError.solvedAt}</p>
             <div className={styles.tagList}>
               {recentError.tags.map((tag) => (
-                <span key={tag} className={styles.errorTag}>{tag}</span>
+                <span key={tag} className={styles.errorTag}>
+                  {tag}
+                </span>
               ))}
             </div>
           </Card>
