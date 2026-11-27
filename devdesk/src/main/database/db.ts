@@ -2,6 +2,7 @@ import { app } from "electron";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { migrateTodos } from "./todoMigration";
+import { ensureProjectDailyGoal } from "./projectGoalMigration";
 
 export function initDatabase() {
   const dbPath = path.join(app.getPath("userData"), "devdesk.sqlite");
@@ -20,6 +21,8 @@ export function initDatabase() {
         target_date TEXT,
         status TEXT NOT NULL DEFAULT 'active'
             CHECK (status IN ('active', 'paused')),
+        daily_goal_minutes INTEGER NOT NULL DEFAULT 240
+            CHECK (daily_goal_minutes BETWEEN 1 AND 1440),
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
@@ -108,6 +111,8 @@ export function initDatabase() {
         `);
 
   migrateTodos(db);
+
+  ensureProjectDailyGoal(db);
 
   const versionColumns = db
     .prepare("PRAGMA table_info(plan_versions)")
