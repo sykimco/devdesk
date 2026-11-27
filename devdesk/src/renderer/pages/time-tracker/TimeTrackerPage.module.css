@@ -1,0 +1,529 @@
+.page {
+  width: 100%;
+  padding: 10px 0 28px;
+  color: #edf1ff;
+  container-type: inline-size;
+}
+
+.overviewGrid,
+.summaryGrid,
+.bottomGrid {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.overviewGrid {
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+}
+.summaryGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.bottomGrid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(240px, 0.72fr);
+}
+
+.timerCard,
+.goalCard,
+.summaryCard,
+.panel {
+  min-width: 0;
+  border: 1px solid #2c354b;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #191f2c, #151a25);
+}
+
+.timerCard,
+.goalCard {
+  min-height: 218px;
+  padding: 20px 23px;
+}
+.timerCard {
+  border: 2px solid #837aff;
+  background:
+    radial-gradient(circle at 10% 120%, #3c396f 0, transparent 37%),
+    linear-gradient(135deg, #24243b, #181d2b 70%);
+  box-shadow:
+    0 0 0 2px #685fff1a,
+    inset 0 0 20px #8c7aff12;
+}
+
+.cardHeading,
+.panelHeader,
+.goalNumbers,
+.historyHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cardHeading img,
+.panelHeader img,
+.summaryCard > img {
+  width: 27px;
+  height: 27px;
+  flex: none;
+}
+.cardHeading h2,
+.panelHeader h2,
+.summaryCard h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.cardHeading h2 {
+  margin-right: auto;
+}
+
+.runningBadge,
+.pausedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.runningBadge {
+  color: #8deba9;
+  background: #2a5c40;
+}
+.pausedBadge {
+  color: #b9c4de;
+  background: #293145;
+}
+.runningBadge i,
+.pausedBadge i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.timerBody {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  margin: 21px 0 19px;
+}
+.timerDigits {
+  font-size: clamp(30px, 3.2vw, 51px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1;
+}
+.timerFacts {
+  min-width: 145px;
+  margin: 0;
+  padding-left: 28px;
+  border-left: 1px solid #364057;
+}
+.timerFacts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.timerFacts dt {
+  color: #aab6d1;
+}
+.timerFacts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.timerActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+}
+.timerActions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: min(40%, 240px);
+  min-height: 43px;
+  border: 1px solid #918bff;
+  border-radius: 9px;
+  background: #252941;
+  color: #f5f5ff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.timerActions button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.timerActions img {
+  width: 16px;
+  height: 16px;
+}
+.timerActions .stopButton {
+  border-color: #f25564;
+  background: #512934;
+}
+
+.goalEdit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #6e6ca9;
+  border-radius: 7px;
+  background: #252a3b;
+  color: #f0f2ff;
+  font-size: 11px;
+  cursor: pointer;
+}
+.goalEdit img {
+  width: 15px;
+  height: 15px;
+}
+.goalNumbers {
+  justify-content: center;
+  margin: 30px 0 21px;
+}
+.goalNumbers strong {
+  padding-right: 28px;
+  border-right: 1px solid #333b50;
+  font-size: clamp(24px, 2.5vw, 35px);
+  white-space: nowrap;
+}
+.goalNumbers span {
+  padding-left: 14px;
+  color: #b8b7e4;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.goalNumbers b {
+  color: #9b91ff;
+  font-size: 25px;
+}
+.goalProgress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 18px;
+}
+.goalProgress > div {
+  flex: 1;
+  height: 14px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #44495d;
+}
+.goalProgress > div span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7b6eff, #9a83ff);
+}
+.goalProgress small {
+  white-space: nowrap;
+  color: #d4d9e8;
+  font-size: 11px;
+}
+.goalForm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 34px 0 30px;
+  font-size: 13px;
+}
+.goalForm input {
+  width: 72px;
+  margin: 0 8px;
+  padding: 8px;
+  border: 1px solid #5c6385;
+  border-radius: 5px;
+  background: #171d2d;
+  color: white;
+}
+.goalForm button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: #7169e8;
+  color: white;
+  cursor: pointer;
+}
+
+.summaryCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 110px;
+  padding: 17px 19px;
+}
+.summaryCard > div {
+  min-width: 0;
+}
+.summaryCard h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.summaryCard strong {
+  font-size: clamp(20px, 2vw, 27px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.summaryCard p {
+  margin: 8px 0 0;
+  color: #bdc6dc;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.summaryCard em {
+  color: #70e99e;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.panel {
+  min-height: 270px;
+  padding: 18px 20px;
+}
+.panelHeader {
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.panelHeader h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.panelHeader h2 img {
+  width: 23px;
+  height: 23px;
+}
+.weekControls,
+.calendarControls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #d2dbec;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.weekControls button,
+.calendarControls button {
+  border: 0;
+  background: transparent;
+  color: #c5cde3;
+  cursor: pointer;
+  font-size: 21px;
+}
+.weekControls button:disabled { opacity: 0.45; cursor: default; }
+.calendarControls .todayButton {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #283453;
+  font-size: 10px;
+}
+
+.trendChart {
+  display: flex;
+  gap: 10px;
+  height: 175px;
+}
+.chartAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 0 18px;
+  color: #c2cee0;
+  font-size: 10px;
+}
+.chartBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  flex: 1;
+  gap: 9px;
+}
+.chartColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.chartBarArea {
+  display: flex;
+  align-items: end;
+  width: 100%;
+  height: 153px;
+  border-bottom: 1px solid #39435b;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 24px,
+    #293348 25px
+  );
+}
+.chartBarArea span {
+  display: block;
+  width: 65%;
+  max-width: 42px;
+  margin: 0 auto;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#9888ff, #524aa0);
+}
+.chartColumn small {
+  margin-top: 4px;
+  font-size: 10px;
+}
+
+.historyHeading {
+  justify-content: space-between;
+  padding: 7px 9px;
+  margin-bottom: 2px;
+  border-radius: 6px;
+  background: #292b43;
+}
+.historyHeading h3 {
+  margin: 0;
+  font-size: 12px;
+}
+.historyHeading span {
+  font-size: 10px;
+  color: #c8cff0;
+}
+.historyList {
+  max-height: 195px;
+  overflow-y: auto;
+}
+.historyEntry {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 8px;
+  border-bottom: 1px solid #293347;
+  font-size: 11px;
+}
+.historyEntry p {
+  overflow: hidden;
+  margin: 4px 0 0;
+  color: #a7b4cc;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.historyEntry > div {
+  min-width: 0;
+}
+.historyEntry > span {
+  flex: none;
+}
+.historyEmpty {
+  display: flex;
+  min-height: 162px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.historyEmpty strong {
+  font-size: 13px;
+}
+.historyEmpty p {
+  color: #aab6d1;
+  font-size: 11px;
+}
+.primaryButton {
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 6px;
+  background: #6e72ed;
+  color: white;
+  cursor: pointer;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.weekday {
+  padding: 6px 0;
+  color: #aab6d1;
+  text-align: center;
+  font-size: 10px;
+}
+.calendarGrid button {
+  position: relative;
+  height: 26px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #e0e7f6;
+  font-size: 10px;
+  cursor: pointer;
+}
+.calendarGrid .selectedDay {
+  background: #746aff;
+  color: white;
+}
+.calendarGrid button i {
+  position: absolute;
+  bottom: 1px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9992ff;
+}
+.calendarDetail {
+  padding-top: 10px;
+  border-top: 1px solid #30394c;
+  font-size: 11px;
+}
+.calendarDetail p {
+  margin: 4px 0 0;
+  color: #a8b5cf;
+}
+
+@container (max-width: 1120px) {
+  .overviewGrid {
+    grid-template-columns: 1fr;
+  }
+  .bottomGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bottomGrid > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 760px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bottomGrid {
+    grid-template-columns: 1fr;
+  }
+  .bottomGrid > :last-child {
+    grid-column: auto;
+  }
+}
+
+@container (max-width: 520px) {
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+  .timerBody {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .timerFacts {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .timerActions button {
+    width: 50%;
+  }
+}

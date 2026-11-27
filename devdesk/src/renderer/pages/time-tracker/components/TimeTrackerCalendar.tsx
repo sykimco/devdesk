@@ -1,12 +1,16 @@
 import { useState } from "react";
+import { getLocalDateKey } from "../../../features/time-tracker/timeTracker";
 import type { Session } from "../../../shared/types/models";
-import styles from "../SessionsPage.module.css";
+import styles from "../TimeTrackerPage.module.css";
 
-type Props = { sessions: Session[] };
+type Props = {
+  sessions: Session[];
+  selectedDate: string;
+  onSelectDate: (date: string) => void;
+};
 
-function SessionCalendar({ sessions }: Props) {
+function TimeTrackerCalendar({ sessions, selectedDate, onSelectDate }: Props) {
   const [month, setMonth] = useState(() => new Date());
-  const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const firstDay = new Date(year, monthIndex, 1).getDay();
@@ -14,14 +18,18 @@ function SessionCalendar({ sessions }: Props) {
   const cells = Array.from({ length: firstDay + daysInMonth }, (_, index) =>
     index < firstDay ? null : index - firstDay + 1,
   );
-  const selectedDate = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`;
   const selectedSessions = sessions.filter((session) =>
     session.startedAt.startsWith(selectedDate),
   );
+  const selectedDay = Number(selectedDate.slice(8, 10));
+  const isSelectedMonth = selectedDate.startsWith(
+    `${year}-${String(monthIndex + 1).padStart(2, "0")}`,
+  );
 
   const changeMonth = (offset: number) => {
-    setMonth(new Date(year, monthIndex + offset, 1));
-    setSelectedDay(1);
+    const nextMonth = new Date(year, monthIndex + offset, 1);
+    setMonth(nextMonth);
+    onSelectDate(getLocalDateKey(nextMonth.getTime()));
   };
 
   return (
@@ -30,26 +38,36 @@ function SessionCalendar({ sessions }: Props) {
         <h2>
           <img
             className={styles.blueIcon}
-            src="/icons/sessions/calendar.svg"
+            src="/icons/time-tracker/calendar.svg"
             alt=""
-          />{" "}
+          />
           캘린더
         </h2>
         <div className={styles.calendarControls}>
-          <button onClick={() => changeMonth(-1)} aria-label="이전 달">
+          <button
+            type="button"
+            onClick={() => changeMonth(-1)}
+            aria-label="이전 달"
+          >
             ‹
           </button>
           <span>
             {year}년 {monthIndex + 1}월
           </span>
-          <button onClick={() => changeMonth(1)} aria-label="다음 달">
+          <button
+            type="button"
+            onClick={() => changeMonth(1)}
+            aria-label="다음 달"
+          >
             ›
           </button>
           <button
+            type="button"
             className={styles.todayButton}
             onClick={() => {
-              setMonth(new Date());
-              setSelectedDay(new Date().getDate());
+              const today = new Date();
+              setMonth(today);
+              onSelectDate(getLocalDateKey(today.getTime()));
             }}
           >
             오늘
@@ -67,14 +85,24 @@ function SessionCalendar({ sessions }: Props) {
             <span key={`blank-${index}`} />
           ) : (
             <button
+              type="button"
               key={day}
-              onClick={() => setSelectedDay(day)}
-              className={day === selectedDay ? styles.selectedDay : undefined}
+              onClick={() =>
+                onSelectDate(
+                  getLocalDateKey(new Date(year, monthIndex, day).getTime()),
+                )
+              }
+              className={
+                isSelectedMonth && day === selectedDay
+                  ? styles.selectedDay
+                  : undefined
+              }
+              aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
             >
               {day}
               {sessions.some((session) =>
                 session.startedAt.startsWith(
-                  `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+                  getLocalDateKey(new Date(year, monthIndex, day).getTime()),
                 ),
               ) && <i />}
             </button>
@@ -82,26 +110,13 @@ function SessionCalendar({ sessions }: Props) {
         )}
       </div>
       <div className={styles.calendarDetail}>
-        <div className={styles.calendarDetailTitle}>
-          <strong>
-            {monthIndex + 1}월 {selectedDay}일
-          </strong>
-          <span>{selectedSessions.length}개 세션</span>
-        </div>
-        {selectedSessions.length ? (
-          selectedSessions.map((session) => (
-            <div className={styles.calendarSession} key={session.id}>
-              <i />
-              <span>{session.summary}</span>
-              <b>{session.duration}</b>
-            </div>
-          ))
-        ) : (
-          <p>이 날짜에 기록된 세션이 없습니다.</p>
-        )}
+        <strong>
+          {monthIndex + 1}월 {isSelectedMonth ? selectedDay : 1}일
+        </strong>
+        <p>{selectedSessions.length}개의 작업 기록이 있습니다.</p>
       </div>
     </section>
   );
 }
 
-export default SessionCalendar;
+export default TimeTrackerCalendar;
