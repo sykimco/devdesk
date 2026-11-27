@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { getLocalDateKey } from "../../../features/time-tracker/timeTracker";
-import type { Session } from "../../../shared/types/models";
+import type { DailyWorkTime } from "../../../shared/types/timeTracker";
 import styles from "../TimeTrackerPage.module.css";
 
 type Props = {
-  sessions: Session[];
+  days: DailyWorkTime[];
   selectedDate: string;
   onSelectDate: (date: string) => void;
 };
 
-function TimeTrackerCalendar({ sessions, selectedDate, onSelectDate }: Props) {
+function TimeTrackerCalendar({ days, selectedDate, onSelectDate }: Props) {
   const [month, setMonth] = useState(() => new Date());
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
@@ -18,29 +18,19 @@ function TimeTrackerCalendar({ sessions, selectedDate, onSelectDate }: Props) {
   const cells = Array.from({ length: firstDay + daysInMonth }, (_, index) =>
     index < firstDay ? null : index - firstDay + 1,
   );
-  const selectedSessions = sessions.filter((session) =>
-    session.startedAt.startsWith(selectedDate),
-  );
-  const selectedDay = Number(selectedDate.slice(8, 10));
-  const isSelectedMonth = selectedDate.startsWith(
-    `${year}-${String(monthIndex + 1).padStart(2, "0")}`,
-  );
-
+  const selectedSeconds =
+    days.find((day) => day.workDate === selectedDate)?.totalSeconds ?? 0;
   const changeMonth = (offset: number) => {
-    const nextMonth = new Date(year, monthIndex + offset, 1);
-    setMonth(nextMonth);
-    onSelectDate(getLocalDateKey(nextMonth.getTime()));
+    const next = new Date(year, monthIndex + offset, 1);
+    setMonth(next);
+    onSelectDate(getLocalDateKey(next.getTime()));
   };
 
   return (
     <section className={styles.panel}>
       <header className={styles.panelHeader}>
         <h2>
-          <img
-            className={styles.blueIcon}
-            src="/icons/time-tracker/calendar.svg"
-            alt=""
-          />
+          <img src="/icons/time-tracker/calendar.svg" alt="" />
           캘린더
         </h2>
         <div className={styles.calendarControls}>
@@ -84,36 +74,38 @@ function TimeTrackerCalendar({ sessions, selectedDate, onSelectDate }: Props) {
           day === null ? (
             <span key={`blank-${index}`} />
           ) : (
-            <button
-              type="button"
-              key={day}
-              onClick={() =>
-                onSelectDate(
-                  getLocalDateKey(new Date(year, monthIndex, day).getTime()),
-                )
-              }
-              className={
-                isSelectedMonth && day === selectedDay
-                  ? styles.selectedDay
-                  : undefined
-              }
-              aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
-            >
-              {day}
-              {sessions.some((session) =>
-                session.startedAt.startsWith(
-                  getLocalDateKey(new Date(year, monthIndex, day).getTime()),
-                ),
-              ) && <i />}
-            </button>
+            (() => {
+              const dateKey = getLocalDateKey(
+                new Date(year, monthIndex, day).getTime(),
+              );
+              return (
+                <button
+                  type="button"
+                  key={dateKey}
+                  onClick={() => onSelectDate(dateKey)}
+                  className={
+                    dateKey === selectedDate ? styles.selectedDay : undefined
+                  }
+                  aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
+                >
+                  {day}
+                  {days.some((entry) => entry.workDate === dateKey) && <i />}
+                </button>
+              );
+            })()
           ),
         )}
       </div>
       <div className={styles.calendarDetail}>
         <strong>
-          {monthIndex + 1}월 {isSelectedMonth ? selectedDay : 1}일
+          {Number(selectedDate.slice(5, 7))}월{" "}
+          {Number(selectedDate.slice(8, 10))}일
         </strong>
-        <p>{selectedSessions.length}개의 작업 기록이 있습니다.</p>
+        <p>
+          {selectedSeconds > 0
+            ? `${Math.floor(selectedSeconds / 3600)}시간 ${Math.floor((selectedSeconds % 3600) / 60)}분 작업했습니다.`
+            : "기록된 작업 시간이 없습니다."}
+        </p>
       </div>
     </section>
   );

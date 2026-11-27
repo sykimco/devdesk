@@ -8,7 +8,6 @@ type Props = {
   canTrack: boolean;
   onStart: () => void;
   onPause: () => void;
-  onStop: () => void;
 };
 
 function clockTime(milliseconds: number) {
@@ -29,15 +28,14 @@ function TimeTrackerOverview({
   canTrack,
   onStart,
   onPause,
-  onStop,
 }: Props) {
   const [goalHours, setGoalHours] = useState(4);
+  const [goalMinute, setGoalMinute] = useState(0);
   const [editingGoal, setEditingGoal] = useState(false);
-  const [draftGoal, setDraftGoal] = useState("4");
-  const percent = Math.min(
-    100,
-    Math.round((elapsedMs / (goalHours * 3_600_000)) * 100),
-  );
+  const [draftHours, setDraftHours] = useState("4");
+  const [draftMinutes, setDraftMinutes] = useState("0");
+  const goalMs = (goalHours * 60 + goalMinute) * 60_000;
+  const percent = Math.min(100, Math.round((elapsedMs / goalMs) * 100));
   const startTime =
     startedAt == null
       ? "—"
@@ -89,15 +87,6 @@ function TimeTrackerOverview({
             />
             {isRunning ? "일시정지" : "작업 시작"}
           </button>
-          <button
-            type="button"
-            className={styles.stopButton}
-            onClick={onStop}
-            disabled={!isRunning}
-          >
-            <img src="/icons/time-tracker/stop.svg" alt="" />
-            작업 종료
-          </button>
         </div>
       </section>
       <section className={styles.goalCard} aria-label="일일 목표">
@@ -107,7 +96,11 @@ function TimeTrackerOverview({
           <button
             type="button"
             className={styles.goalEdit}
-            onClick={() => setEditingGoal((value) => !value)}
+            onClick={() => {
+              setDraftHours(String(goalHours));
+              setDraftMinutes(String(goalMinute));
+              setEditingGoal((value) => !value);
+            }}
           >
             <img src="/icons/time-tracker/edit.svg" alt="" />
             목표 설정
@@ -118,30 +111,54 @@ function TimeTrackerOverview({
             className={styles.goalForm}
             onSubmit={(event) => {
               event.preventDefault();
-              const nextGoal = Number(draftGoal);
-              if (Number.isFinite(nextGoal) && nextGoal > 0 && nextGoal <= 24) {
-                setGoalHours(nextGoal);
+              const hours = Number(draftHours);
+              const minutes = Number(draftMinutes);
+              if (
+                Number.isInteger(hours) &&
+                Number.isInteger(minutes) &&
+                hours >= 0 &&
+                hours <= 24 &&
+                minutes >= 0 &&
+                minutes < 60 &&
+                hours * 60 + minutes > 0 &&
+                hours * 60 + minutes <= 24 * 60
+              ) {
+                setGoalHours(hours);
+                setGoalMinute(minutes);
                 setEditingGoal(false);
               }
             }}
           >
             <label>
-              목표 시간{" "}
+              목표 시간
               <input
                 type="number"
-                min="0.5"
+                min="0"
                 max="24"
-                step="0.5"
-                value={draftGoal}
-                onChange={(event) => setDraftGoal(event.target.value)}
+                step="1"
+                value={draftHours}
+                onChange={(event) => setDraftHours(event.target.value)}
+                aria-label="목표 시간"
               />
               시간
+              <input
+                type="number"
+                min="0"
+                max="59"
+                step="1"
+                value={draftMinutes}
+                onChange={(event) => setDraftMinutes(event.target.value)}
+                aria-label="목표 분"
+              />
+              분
             </label>
             <button type="submit">적용</button>
           </form>
         ) : (
           <div className={styles.goalNumbers}>
-            <strong>{goalHours}시간 00분</strong>
+            <strong>
+              {goalHours}시간 {String(goalMinute).padStart(2, "0")}분
+            </strong>
             <span>
               달성률 <b>{percent}%</b>
             </span>
@@ -159,7 +176,8 @@ function TimeTrackerOverview({
           </div>
           <small>
             {Math.floor(elapsedMs / 3_600_000)}h{" "}
-            {Math.floor((elapsedMs % 3_600_000) / 60_000)}m / {goalHours}h
+            {Math.floor((elapsedMs % 3_600_000) / 60_000)}m / {goalHours}h{" "}
+            {String(goalMinute).padStart(2, "0")}m
           </small>
         </div>
       </section>

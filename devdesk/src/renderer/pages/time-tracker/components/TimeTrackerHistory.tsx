@@ -1,39 +1,37 @@
-import type { Session } from "../../../shared/types/models";
+import type { DailyWorkTime } from "../../../shared/types/timeTracker";
 import styles from "../TimeTrackerPage.module.css";
 
 type Props = {
-  sessions: Session[];
+  days: DailyWorkTime[];
   selectedDate: string;
   canStart: boolean;
   onStart: () => void;
 };
 
-function TimeTrackerHistory({
-  sessions,
-  selectedDate,
-  canStart,
-  onStart,
-}: Props) {
-  const date = new Date(`${selectedDate}T00:00:00`);
-  const dateLabel = `${date.getMonth() + 1}월 ${date.getDate()}일 (${["일", "월", "화", "수", "목", "금", "토"][date.getDay()]})`;
-
+function TimeTrackerHistory({ days, selectedDate, canStart, onStart }: Props) {
+  const selected = days.find((day) => day.workDate === selectedDate);
+  const recent = [...days]
+    .sort((left, right) => right.workDate.localeCompare(left.workDate))
+    .slice(0, 5);
   return (
     <section className={styles.panel}>
       <header className={styles.panelHeader}>
         <h2>
-          <img
-            className={styles.blueIcon}
-            src="/icons/time-tracker/list.svg"
-            alt=""
-          />
+          <img src="/icons/time-tracker/list.svg" alt="" />
           작업 기록
         </h2>
+        <span className={styles.historyCaption}>날짜별 누적 시간</span>
       </header>
-      <div className={styles.historyHeading}>
-        <h3>{dateLabel}</h3>
-        <span>{sessions.length}개 기록</span>
-      </div>
-      {sessions.length === 0 ? (
+      {selected && (
+        <div className={styles.historyHeading}>
+          <h3>{selectedDate}</h3>
+          <span>
+            {Math.floor(selected.totalSeconds / 3600)}h{" "}
+            {Math.floor((selected.totalSeconds % 3600) / 60)}m
+          </span>
+        </div>
+      )}
+      {recent.length === 0 ? (
         <div className={styles.historyEmpty}>
           <strong>기록된 작업이 없습니다.</strong>
           <p>지금 시간 추적을 시작하고 작업 시간을 기록해보세요.</p>
@@ -49,13 +47,17 @@ function TimeTrackerHistory({
         </div>
       ) : (
         <div className={styles.historyList}>
-          {sessions.map((session) => (
-            <article className={styles.historyEntry} key={session.id}>
-              <div>
-                <strong>{session.nextTask || session.summary}</strong>
-                <p>{session.summary}</p>
-              </div>
-              <span>{session.duration}</span>
+          {recent.map((day) => (
+            <article className={styles.historyEntry} key={day.workDate}>
+              <strong>{day.workDate}</strong>
+              <span>
+                {Math.floor(day.totalSeconds / 3600)}h{" "}
+                {String(Math.floor((day.totalSeconds % 3600) / 60)).padStart(
+                  2,
+                  "0",
+                )}
+                m
+              </span>
             </article>
           ))}
         </div>

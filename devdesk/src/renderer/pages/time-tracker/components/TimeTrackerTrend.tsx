@@ -1,9 +1,35 @@
+import { getLocalDateKey } from "../../../features/time-tracker/timeTracker";
+import type { DailyWorkTime } from "../../../shared/types/timeTracker";
 import styles from "../TimeTrackerPage.module.css";
 
-const weeklyHours = [2, 3, 1.7, 4, 5.1, 2.5, 0.2];
-const weekdayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+type Props = { days: DailyWorkTime[] };
 
-function TimeTrackerTrend() {
+function TimeTrackerTrend({ days }: Props) {
+  const today = new Date();
+  const monday = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate() - ((today.getDay() + 6) % 7),
+  );
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(
+      monday.getFullYear(),
+      monday.getMonth(),
+      monday.getDate() + index,
+    );
+    const dateKey = getLocalDateKey(date.getTime());
+    return {
+      label: ["월", "화", "수", "목", "금", "토", "일"][index],
+      hours:
+        (days.find((day) => day.workDate === dateKey)?.totalSeconds ?? 0) /
+        3600,
+    };
+  });
+  const maxHours = Math.max(
+    6,
+    Math.ceil(Math.max(...week.map((day) => day.hours))),
+  );
+
   return (
     <section className={styles.panel}>
       <header className={styles.panelHeader}>
@@ -11,29 +37,26 @@ function TimeTrackerTrend() {
           <img src="/icons/time-tracker/bars.svg" alt="" />
           주간 작업 추이
         </h2>
-        <div className={styles.weekControls}>
-          <button type="button" disabled aria-label="이전 주">
-            ‹
-          </button>
-          <span>이번 주</span>
-          <button type="button" disabled aria-label="다음 주">
-            ›
-          </button>
-        </div>
+        <span className={styles.historyCaption}>이번 주</span>
       </header>
-      <div className={styles.trendChart} aria-label="주간 작업 시간 목업 차트">
+      <div className={styles.trendChart} aria-label="이번 주 날짜별 작업 시간">
         <div className={styles.chartAxis}>
-          {["6h", "5h", "4h", "3h", "2h", "1h", "0h"].map((hour) => (
-            <span key={hour}>{hour}</span>
+          {[1, 0.8, 0.6, 0.4, 0.2, 0].map((ratio) => (
+            <span key={ratio}>{Math.round(maxHours * ratio)}h</span>
           ))}
         </div>
         <div className={styles.chartBars}>
-          {weeklyHours.map((hours, index) => (
-            <div className={styles.chartColumn} key={weekdayLabels[index]}>
+          {week.map((day) => (
+            <div className={styles.chartColumn} key={day.label}>
               <div className={styles.chartBarArea}>
-                <span style={{ height: `${(hours / 6) * 100}%` }} />
+                <span
+                  style={{
+                    height: `${Math.min(100, (day.hours / maxHours) * 100)}%`,
+                  }}
+                  title={`${day.hours.toFixed(1)}시간`}
+                />
               </div>
-              <small>{weekdayLabels[index]}</small>
+              <small>{day.label}</small>
             </div>
           ))}
         </div>

@@ -230,13 +230,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin: 34px 0 30px;
   font-size: 13px;
 }
+.goalForm label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
 .goalForm input {
-  width: 72px;
-  margin: 0 8px;
+  width: 64px;
+  margin: 0 4px;
   padding: 8px;
   border: 1px solid #5c6385;
   border-radius: 5px;
@@ -320,7 +328,10 @@
   cursor: pointer;
   font-size: 21px;
 }
-.weekControls button:disabled { opacity: 0.45; cursor: default; }
+.weekControls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .calendarControls .todayButton {
   padding: 4px 8px;
   border-radius: 5px;
