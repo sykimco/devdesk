@@ -14,6 +14,8 @@ import { analyzeDataMap } from "./project/dataMapAnalyzer";
 import { DataMapRuleRepository } from "./database/dataMapRuleRepository";
 import type { JsonReferenceRule } from "../renderer/shared/types/dataMap";
 import { PlanRepository } from "./database/planRepository";
+import { DailyWorkTimeRepository } from "./database/dailyWorkTimeRepository";
+import { TimeTrackerService } from "./timeTracker/timeTrackerService";
 import type {
   CreatePlanInput,
   CreatePlanVersionInput,
@@ -60,6 +62,49 @@ void app.whenReady().then(() => {
   const projectRepository = new ProjectRepository(db);
   const planRepository = new PlanRepository(db);
   const dataMapRuleRepository = new DataMapRuleRepository(db);
+  const timeTracker = new TimeTrackerService(new DailyWorkTimeRepository(db));
+
+  const requireProject = (projectId: string) => {
+    if (
+      typeof projectId !== "string" ||
+      !projectRepository.findProjectById(projectId)
+    ) {
+      throw new Error("등록된 프로젝트를 찾을 수 없습니다.");
+    }
+  };
+
+  ipcMain.handle("time-tracker:start", (_event, projectId: string) => {
+    requireProject(projectId);
+    return timeTracker.start(projectId);
+  });
+  ipcMain.handle("time-tracker:pause", (_event, projectId: string) => {
+    requireProject(projectId);
+    return timeTracker.pause(projectId);
+  });
+  ipcMain.handle("time-tracker:snapshot", (_event, projectId: string) => {
+    requireProject(projectId);
+    return timeTracker.snapshot(projectId);
+  });
+  ipcMain.handle("time-tracker:list", (_event, projectId: string) => {
+    requireProject(projectId);
+    return timeTracker.list(projectId);
+  });
+  ipcMain.handle("time-tracker:active", () => {
+    const projectId = timeTracker.activeProjectId();
+    return projectId ? timeTracker.snapshot(projectId) : null;
+  });
+
+  const saveInterval = setInterval(() => {
+    try {
+      timeTracker.flush();
+    } catch (error) {
+      console.error("작업 시간 자동 저장 실패:", error);
+    }
+  }, 60_000);
+  app.on("before-quit", () => {
+    clearInterval(saveInterval);
+    timeTracker.flush();
+  });
 
   ipcMain.handle("project:create", (_event, input) => {
     return projectRepository.createProject(input);

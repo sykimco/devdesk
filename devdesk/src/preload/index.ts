@@ -15,8 +15,24 @@ import type {
 } from "../renderer/shared/types/plan";
 
 import type { JsonReferenceRule } from "../renderer/shared/types/dataMap";
+import type {
+  DailyWorkTime,
+  TimeTrackerSnapshot,
+} from "../renderer/shared/types/timeTracker";
 
 contextBridge.exposeInMainWorld("devdesk", {
+  timeTracker: {
+    start: (projectId: string): Promise<TimeTrackerSnapshot> =>
+      ipcRenderer.invoke("time-tracker:start", projectId),
+    pause: (projectId: string): Promise<TimeTrackerSnapshot> =>
+      ipcRenderer.invoke("time-tracker:pause", projectId),
+    snapshot: (projectId: string): Promise<TimeTrackerSnapshot> =>
+      ipcRenderer.invoke("time-tracker:snapshot", projectId),
+    list: (projectId: string): Promise<DailyWorkTime[]> =>
+      ipcRenderer.invoke("time-tracker:list", projectId),
+    active: (): Promise<TimeTrackerSnapshot | null> =>
+      ipcRenderer.invoke("time-tracker:active"),
+  },
   projects: {
     create: (input: CreateProjectInput) =>
       ipcRenderer.invoke("project:create", input),

@@ -17,6 +17,10 @@ import type {
 import type { GitDashboard, GitInfo } from "./renderer/shared/types/git";
 import type { CodeMapSnapshot } from "./renderer/shared/types/codeMap";
 import type {
+  DailyWorkTime,
+  TimeTrackerSnapshot,
+} from "./renderer/shared/types/timeTracker";
+import type {
   DataMapSnapshot,
   JsonReferenceRule,
 } from "./renderer/shared/types/dataMap";
@@ -24,6 +28,13 @@ import type {
 declare global {
   interface Window {
     devdesk: {
+      timeTracker: {
+        start: (projectId: string) => Promise<TimeTrackerSnapshot>;
+        pause: (projectId: string) => Promise<TimeTrackerSnapshot>;
+        snapshot: (projectId: string) => Promise<TimeTrackerSnapshot>;
+        list: (projectId: string) => Promise<DailyWorkTime[]>;
+        active: () => Promise<TimeTrackerSnapshot | null>;
+      };
       projects: {
         create: (input: CreateProjectInput) => Promise<string>;
         list: () => Promise<ProjectRecord[]>;
