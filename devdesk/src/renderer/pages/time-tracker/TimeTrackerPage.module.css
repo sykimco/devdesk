@@ -259,6 +259,12 @@
   color: white;
   cursor: pointer;
 }
+.goalError {
+  margin: -15px 0 12px;
+  color: #ff8f9b;
+  font-size: 11px;
+  text-align: center;
+}
 
 .summaryCard {
   display: flex;

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../app/store";
+import { fetchProjects } from "../../features/projects/projectSlice";
 import { getLocalDateKey } from "../../features/time-tracker/timeTracker";
 import { useTimeTracker } from "../../features/time-tracker/useTimeTracker";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
@@ -8,6 +11,10 @@ import TimeTrackerHistory from "./components/TimeTrackerHistory";
 import TimeTrackerOverview from "./components/TimeTrackerOverview";
 import TimeTrackerTrend from "./components/TimeTrackerTrend";
 import styles from "./TimeTrackerPage.module.css";
+import {
+  mergeDailyTimes,
+  calculateTimeStats,
+} from "../../features/time-tracker/timeTrackerStats";
 
 type Props = { projectId?: string };
 
@@ -18,6 +25,10 @@ function formatHours(seconds: number): string {
 function TimeTrackerPage({ projectId }: Props) {
   const { id } = useParams<{ id: string }>();
   const currentProjectId = projectId ?? id;
+  const dispatch = useDispatch<AppDispatch>();
+  const project = useSelector((state: RootState) =>
+    state.projects.items.find((item) => item.id === currentProjectId),
+  );
   const tracker = useTimeTracker(currentProjectId);
   const [days, setDays] = useState<DailyWorkTime[]>([]);
   const [daysProjectId, setDaysProjectId] = useState<string | undefined>();
@@ -66,32 +77,27 @@ function TimeTrackerPage({ projectId }: Props) {
     );
   }
 
+  
   const today = getLocalDateKey(Date.now());
-  const projectDays = daysProjectId === currentProjectId ? days : [];
-  const shownDays = projectDays.filter((day) => day.workDate !== today);
-  const todaySeconds =
-    tracker.snapshot?.workDate === today
-      ? tracker.snapshot.totalSeconds
-      : (projectDays.find((day) => day.workDate === today)?.totalSeconds ?? 0);
-  if (todaySeconds > 0) {
-    shownDays.push({ workDate: today, totalSeconds: todaySeconds });
-  }
-  const todayDate = new Date(`${today}T00:00:00`);
-  const weekStart = new Date(todayDate);
-  weekStart.setDate(todayDate.getDate() - ((todayDate.getDay() + 6) % 7));
-  const weekKey = getLocalDateKey(weekStart.getTime());
-  const weekSeconds = shownDays
-    .filter((day) => day.workDate >= weekKey && day.workDate <= today)
-    .reduce((sum, day) => sum + day.totalSeconds, 0);
-  const monthSeconds = shownDays
-    .filter((day) => day.workDate.startsWith(today.slice(0, 7)))
-    .reduce((sum, day) => sum + day.totalSeconds, 0);
-  const totalSeconds = shownDays.reduce(
-    (sum, day) => sum + day.totalSeconds,
-    0,
+
+  const projectDays =
+    daysProjectId === currentProjectId ? days : [];
+
+  // DB 기록과 오늘의 실시간 작업 시간 합치기
+  const shownDays = mergeDailyTimes(
+    projectDays,
+    tracker.snapshot,
+    today,
   );
-  const averageSeconds =
-    shownDays.length > 0 ? Math.round(totalSeconds / shownDays.length) : 0;
+
+  // 통계 계산
+  const {
+    weekSeconds,
+    monthSeconds,
+    totalSeconds,
+    averageSeconds,
+  } = calculateTimeStats(shownDays);
+
 
   const pause = async () => {
     await tracker.pause();
@@ -106,6 +112,11 @@ function TimeTrackerPage({ projectId }: Props) {
         </p>
       )}
       <TimeTrackerOverview
+        goalMinutes={project?.dailyGoalMinutes ?? 240}
+        onGoalChange={async (minutes) => {
+          await window.devdesk.projects.setDailyGoal(currentProjectId, minutes);
+          await dispatch(fetchProjects()).unwrap();
+        }}
         elapsedMs={(tracker.snapshot?.totalSeconds ?? 0) * 1000}
         startedAt={tracker.snapshot?.startedAt ?? null}
         isRunning={tracker.snapshot?.isRunning ?? false}
@@ -138,7 +149,7 @@ function TimeTrackerPage({ projectId }: Props) {
         <div className={styles.summaryCard}>
           <img src="/icons/time-tracker/target.svg" alt="" />
           <div>
-            <h2>일일 평균 작업 시간</h2>
+            <h2>작업일 평균 시간</h2>
             <strong>{formatHours(averageSeconds)}</strong>
           </div>
         </div>

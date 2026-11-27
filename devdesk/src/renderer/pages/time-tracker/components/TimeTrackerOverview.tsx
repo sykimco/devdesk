@@ -2,6 +2,8 @@ import { useState } from "react";
 import styles from "../TimeTrackerPage.module.css";
 
 type Props = {
+  goalMinutes: number;
+  onGoalChange: (minutes: number) => Promise<void>;
   elapsedMs: number;
   startedAt: number | null;
   isRunning: boolean;
@@ -22,6 +24,8 @@ function clockTime(milliseconds: number) {
 }
 
 function TimeTrackerOverview({
+  goalMinutes,
+  onGoalChange,
   elapsedMs,
   startedAt,
   isRunning,
@@ -29,12 +33,14 @@ function TimeTrackerOverview({
   onStart,
   onPause,
 }: Props) {
-  const [goalHours, setGoalHours] = useState(4);
-  const [goalMinute, setGoalMinute] = useState(0);
   const [editingGoal, setEditingGoal] = useState(false);
   const [draftHours, setDraftHours] = useState("4");
   const [draftMinutes, setDraftMinutes] = useState("0");
-  const goalMs = (goalHours * 60 + goalMinute) * 60_000;
+  const [goalError, setGoalError] = useState("");
+  const [savingGoal, setSavingGoal] = useState(false);
+  const goalHours = Math.floor(goalMinutes / 60);
+  const goalMinute = goalMinutes % 60;
+  const goalMs = goalMinutes * 60_000;
   const percent = Math.min(100, Math.round((elapsedMs / goalMs) * 100));
   const startTime =
     startedAt == null
@@ -99,6 +105,7 @@ function TimeTrackerOverview({
             onClick={() => {
               setDraftHours(String(goalHours));
               setDraftMinutes(String(goalMinute));
+              setGoalError("");
               setEditingGoal((value) => !value);
             }}
           >
@@ -109,7 +116,7 @@ function TimeTrackerOverview({
         {editingGoal ? (
           <form
             className={styles.goalForm}
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault();
               const hours = Number(draftHours);
               const minutes = Number(draftMinutes);
@@ -123,9 +130,24 @@ function TimeTrackerOverview({
                 hours * 60 + minutes > 0 &&
                 hours * 60 + minutes <= 24 * 60
               ) {
-                setGoalHours(hours);
-                setGoalMinute(minutes);
-                setEditingGoal(false);
+                setSavingGoal(true);
+                setGoalError("");
+                try {
+                  await onGoalChange(hours * 60 + minutes);
+                  setEditingGoal(false);
+                } catch (cause) {
+                  setGoalError(
+                    cause instanceof Error
+                      ? cause.message
+                      : "목표시간을 저장하지 못했습니다.",
+                  );
+                } finally {
+                  setSavingGoal(false);
+                }
+              } else {
+                setGoalError(
+                  "목표시간은 1분부터 24시간까지 설정할 수 있습니다.",
+                );
               }
             }}
           >
@@ -152,7 +174,9 @@ function TimeTrackerOverview({
               />
               분
             </label>
-            <button type="submit">적용</button>
+            <button type="submit" disabled={savingGoal}>
+              {savingGoal ? "저장 중..." : "적용"}
+            </button>
           </form>
         ) : (
           <div className={styles.goalNumbers}>
@@ -163,6 +187,11 @@ function TimeTrackerOverview({
               달성률 <b>{percent}%</b>
             </span>
           </div>
+        )}
+        {goalError && (
+          <p role="alert" className={styles.goalError}>
+            {goalError}
+          </p>
         )}
         <div className={styles.goalProgress}>
           <div
