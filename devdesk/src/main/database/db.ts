@@ -1,6 +1,7 @@
 import { app } from "electron";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
+import { migrateTodos } from "./todoMigration";
 
 export function initDatabase() {
   const dbPath = path.join(app.getPath("userData"), "devdesk.sqlite");
@@ -39,7 +40,6 @@ export function initDatabase() {
             project_id TEXT NOT NULL,
             text TEXT NOT NULL,
             done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0,1)),
-            priority TEXT NOT NULL  DEFAULT 'medium' CHECK (priority IN ('high','medium','low')),
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
         );
@@ -98,6 +98,8 @@ export function initDatabase() {
         CREATE INDEX IF NOT EXISTS idx_data_map_rules_project
             ON data_map_rules(project_id);
         `);
+
+  migrateTodos(db);
 
   const versionColumns = db
     .prepare("PRAGMA table_info(plan_versions)")
