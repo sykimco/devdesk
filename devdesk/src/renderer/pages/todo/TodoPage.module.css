@@ -21,17 +21,6 @@
   color: #8794ae;
   font-size: 12px;
 }
-.addButton,
-.addForm button {
-  border: 0;
-  border-radius: 7px;
-  background: #586df2;
-  padding: 10px 18px;
-  color: white;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
 .summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -94,7 +83,7 @@
   display: grid;
   grid-template-columns:
     minmax(240px, 2.3fr) minmax(120px, 1.2fr) minmax(95px, 0.75fr)
-    minmax(85px, 0.65fr) minmax(55px, 0.5fr);
+    minmax(80px, 0.6fr) 28px;
   align-items: center;
   gap: 10px;
   min-height: 54px;
@@ -124,6 +113,106 @@
   gap: 12px;
   min-width: 0;
   cursor: pointer;
+}
+.taskTextButton {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: text;
+}
+.taskTextButton strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editingRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 7px 17px;
+  border-bottom: 1px solid #273044;
+  background: #151b27;
+}
+.editCheckbox {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #5b76f4;
+  cursor: pointer;
+}
+.editForm {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+}
+.editForm > input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid #475062;
+  border-radius: 999px;
+  background: #0e1118;
+  color: #e9eefb;
+  font: inherit;
+  font-size: 15px;
+}
+.editForm > input:focus-visible {
+  outline: 1px solid #7189ff;
+}
+.editSaveButton,
+.editCancelButton {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 17px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.editSaveButton {
+  border: 1px solid #e9eefb;
+  background: #e9eefb;
+  color: #111722;
+}
+.editCancelButton {
+  border: 1px solid #475062;
+  background: transparent;
+  color: #d9e1ee;
+}
+.editSaveButton:disabled,
+.editCancelButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.deleteButton {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #8d9bb3;
+  cursor: pointer;
+}
+.deleteButton:hover,
+.deleteButton:focus-visible {
+  background: #38222e;
+  color: #ff8a95;
+}
+.deleteButton:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 .taskCell input {
   width: 15px;
@@ -188,18 +277,6 @@
   background: #153c33;
   color: #75dbaa;
 }
-.high {
-  background: #4b2b34;
-  color: #ff8a95;
-}
-.medium {
-  background: #4a3d24;
-  color: #f7cf76;
-}
-.low {
-  background: #273b61;
-  color: #93b9ff;
-}
 .empty {
   padding: 24px;
   text-align: center;
@@ -208,8 +285,10 @@
 .addForm {
   display: flex;
   gap: 8px;
-  margin-top: 28px;
-  margin-bottom: 20px;
+  padding: 12px 17px;
+}
+.addRow {
+  padding: 0 17px 12px;
 }
 .addForm input {
   flex: 1;
@@ -219,6 +298,20 @@
   border-radius: 7px;
   background: #171e2d;
   color: #e9eefb;
+}
+.addForm .cancelButton {
+  padding: 8px 14px;
+  border: 1px solid #344362;
+  border-radius: 5px;
+  background: #1b2534;
+  color: #c6d2e8;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.addForm .cancelButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 .footer {
   margin-top: 10px;
