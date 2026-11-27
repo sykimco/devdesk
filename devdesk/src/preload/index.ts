@@ -39,6 +39,9 @@ contextBridge.exposeInMainWorld("devdesk", {
 
     list: () => ipcRenderer.invoke("project:list"),
 
+    setDailyGoal: (projectId: string, minutes: number): Promise<void> =>
+      ipcRenderer.invoke("project:set-daily-goal", projectId, minutes),
+
     analyze: (folderPath: string) =>
       ipcRenderer.invoke("project:analyze", folderPath),
     codeMap: (folderPath: string) =>

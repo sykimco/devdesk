@@ -114,6 +114,13 @@ void app.whenReady().then(() => {
     return projectRepository.findAllProjects();
   });
 
+  ipcMain.handle(
+    "project:set-daily-goal",
+    (_event, projectId: string, minutes: number) => {
+      projectRepository.setDailyGoal(projectId, minutes);
+    },
+  );
+
   ipcMain.handle("todo:list", (_event, projectId: string) => {
     return projectRepository.findTodos(projectId);
   });

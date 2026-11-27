@@ -38,6 +38,7 @@ declare global {
       projects: {
         create: (input: CreateProjectInput) => Promise<string>;
         list: () => Promise<ProjectRecord[]>;
+        setDailyGoal: (projectId: string, minutes: number) => Promise<void>;
         analyze: (folderPath: string) => Promise<ProjectAnalysis>;
         codeMap: (folderPath: string) => Promise<CodeMapSnapshot>;
         codePreview: (
