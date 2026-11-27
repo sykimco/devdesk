@@ -1,34 +1,44 @@
 import styles from "./ProjectDetailPage.module.css";
-import { useSelector } from "react-redux";
-import type { RootState } from "../../app/store";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../app/store";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Icon } from "../../shared/components/ui";
 import TodoPage from "../todo/TodoPage";
-import SessionsPage from "../sessions/SessionsPage";
+import TimeTrackerPage from "../time-tracker/TimeTrackerPage";
 import GitPage from "../git/GitPage";
 import CodeMapPage from "../code-map/CodeMapPage";
 import OverviewPage from "../overview/OverviewPage";
 import PlanPage from "../plan/PlanPage";
+import {
+  pauseTracking,
+  startTracking,
+} from "../../features/time-tracker/timeTrackerSlice";
 
-type TabKey =
-  "overview" | "plan" | "todo" | "session" | "git" | "codemap" ;
+type TabKey = "overview" | "plan" | "todo" | "time-tracker" | "git" | "codemap";
 
 function ProjectDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
   const project = useSelector((state: RootState) =>
     state.projects.items.find((item) => item.id === id),
   );
+  const timer = useSelector(
+    (state: RootState) => state.timeTrackers.byProject[id ?? ""],
+  );
+  const isTracking = timer?.startedAt != null;
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const tab: TabKey =
     requestedTab === "plan" ||
     requestedTab === "todo" ||
-    requestedTab === "session" ||
+    requestedTab === "time-tracker" ||
     requestedTab === "git" ||
-    requestedTab === "codemap" 
+    requestedTab === "codemap"
       ? requestedTab
-      : "overview";
+      : requestedTab === "session"
+        ? "time-tracker"
+        : "overview";
 
   if (!project) {
     return <p>프로젝트를 불러오는 중이거나 찾을 수 없습니다.</p>;
@@ -38,7 +48,7 @@ function ProjectDetailPage() {
     { key: "overview", label: "Overview" },
     { key: "plan", label: "Plan" },
     { key: "todo", label: "TODO" },
-    { key: "session", label: "Sessions" },
+    { key: "time-tracker", label: "Time Tracker" },
     { key: "git", label: "Git" },
     { key: "codemap", label: "Code Map" },
   ] as const;
@@ -49,7 +59,7 @@ function ProjectDetailPage() {
         styles.page,
         tab === "overview" ||
         tab === "plan" ||
-        tab === "session" ||
+        tab === "time-tracker" ||
         tab === "git" ||
         tab === "codemap"
           ? styles.overviewPage
@@ -68,13 +78,27 @@ function ProjectDetailPage() {
           <p className={styles.projectPath}>{project.projectPath}</p>
         </div>
         <div className={styles.metaRow}>
-          <button
-            onClick={() => navigate("/sessions")}
-            className={styles.startSessionButton}
-          >
-            <Icon name="play" size={12} />
-            Start Session
-          </button>
+          {tab !== "time-tracker" && (
+            <button
+              type="button"
+              onClick={() => {
+                if (isTracking) {
+                  dispatch(
+                    pauseTracking({ projectId: project.id, now: Date.now() }),
+                  );
+                } else {
+                  dispatch(
+                    startTracking({ projectId: project.id, now: Date.now() }),
+                  );
+                  setSearchParams({ tab: "time-tracker" });
+                }
+              }}
+              className={styles.startSessionButton}
+            >
+              <Icon name={isTracking ? "pause" : "play"} size={12} />
+              {isTracking ? "Pause Tracking" : "Start Tracking"}
+            </button>
+          )}
         </div>
       </div>
 
@@ -113,9 +137,9 @@ function ProjectDetailPage() {
         </div>
       )}
 
-      {tab === "session" && (
+      {tab === "time-tracker" && (
         <div>
-          <SessionsPage projectId={project.id} />
+          <TimeTrackerPage projectId={project.id} />
         </div>
       )}
 
@@ -130,7 +154,6 @@ function ProjectDetailPage() {
           <CodeMapPage projectPath={project.projectPath} />
         </div>
       )}
-
     </div>
   );
 }
