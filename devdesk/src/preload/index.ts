@@ -60,6 +60,14 @@ contextBridge.exposeInMainWorld("devdesk", {
       ipcRenderer.invoke("todo:create", input),
     setDone: (projectId: string, todoId: string, done: boolean) =>
       ipcRenderer.invoke("todo:setDone", projectId, todoId, done),
+    updateText: (
+      projectId: string,
+      todoId: string,
+      text: string,
+    ): Promise<void> =>
+      ipcRenderer.invoke("todo:updateText", projectId, todoId, text),
+    delete: (projectId: string, todoId: string): Promise<void> =>
+      ipcRenderer.invoke("todo:delete", projectId, todoId),
   },
 
   plans: {

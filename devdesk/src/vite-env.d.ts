@@ -59,6 +59,12 @@ declare global {
           todoId: string,
           done: boolean,
         ) => Promise<void>;
+        updateText: (
+          projectId: string,
+          todoId: string,
+          text: string,
+        ) => Promise<void>;
+        delete: (projectId: string, todoId: string) => Promise<void>;
       };
 
       plans: {

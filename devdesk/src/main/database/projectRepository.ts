@@ -25,7 +25,6 @@ export interface CreateTodoInput {
   projectId: string;
   text: string;
   done?: boolean;
-  priority?: "high" | "medium" | "low";
 }
 
 export interface TodoRecord {
@@ -33,7 +32,6 @@ export interface TodoRecord {
   projectId: string;
   text: string;
   done: boolean;
-  priority: "high" | "medium" | "low";
   createdAt: string;
 }
 
@@ -120,19 +118,12 @@ export class ProjectRepository {
         id,
         project_id,
         text,
-        done,
-        priority
+        done
       )
-      VALUES (?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?)
     `);
 
-    stmt.run(
-      id,
-      projectId,
-      text,
-      input.done ? 1 : 0,
-      input.priority ?? "medium",
-    );
+    stmt.run(id, projectId, text, input.done ? 1 : 0);
 
     return id;
   }
@@ -142,7 +133,7 @@ export class ProjectRepository {
     const rows = this.db
       .prepare(
         `
-      SELECT id, project_id AS projectId, text, done, priority,
+      SELECT id, project_id AS projectId, text, done,
              created_at AS createdAt
       FROM todos
       WHERE project_id = ?
@@ -166,6 +157,35 @@ export class ProjectRepository {
     `,
       )
       .run(done ? 1 : 0, todoId, projectId);
+    if (result.changes === 0) throw new Error("TODO를 찾을 수 없습니다.");
+  }
+
+  updateTodoText(projectId: string, todoId: string, text: string): void {
+    const nextText = text.trim();
+    if (!projectId.trim() || !todoId.trim() || !nextText) {
+      throw new Error("프로젝트 ID, TODO ID, 내용은 필수입니다.");
+    }
+    const result = this.db
+      .prepare(
+        `
+      UPDATE todos SET text = ? WHERE id = ? AND project_id = ?
+    `,
+      )
+      .run(nextText, todoId, projectId);
+    if (result.changes === 0) throw new Error("TODO를 찾을 수 없습니다.");
+  }
+
+  deleteTodo(projectId: string, todoId: string): void {
+    if (!projectId.trim() || !todoId.trim()) {
+      throw new Error("프로젝트 ID와 TODO ID가 필요합니다.");
+    }
+    const result = this.db
+      .prepare(
+        `
+      DELETE FROM todos WHERE id = ? AND project_id = ?
+    `,
+      )
+      .run(todoId, projectId);
     if (result.changes === 0) throw new Error("TODO를 찾을 수 없습니다.");
   }
 }

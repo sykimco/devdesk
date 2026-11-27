@@ -84,6 +84,17 @@ void app.whenReady().then(() => {
     },
   );
 
+  ipcMain.handle(
+    "todo:updateText",
+    (_event, projectId: string, todoId: string, text: string) => {
+      return projectRepository.updateTodoText(projectId, todoId, text);
+    },
+  );
+
+  ipcMain.handle("todo:delete", (_event, projectId: string, todoId: string) => {
+    return projectRepository.deleteTodo(projectId, todoId);
+  });
+
   ipcMain.handle("plan:list", (_event, projectId: string) => {
     return planRepository.list(projectId);
   });
