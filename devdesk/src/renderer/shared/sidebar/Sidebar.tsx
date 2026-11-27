@@ -3,27 +3,30 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { NavLink, useLocation } from "react-router-dom";
 import type { RootState } from "../../app/store";
-import { getTodayElapsedMs } from "../../features/time-tracker/timeTracker";
+import type { TimeTrackerSnapshot } from "../types/timeTracker";
 import { Icon } from "../components/ui";
 
 function Sidebar() {
   const projects = useSelector((state: RootState) => state.projects.items);
-  const trackers = useSelector(
-    (state: RootState) => state.timeTrackers.byProject,
+  const [activeTimer, setActiveTimer] = useState<TimeTrackerSnapshot | null>(
+    null,
   );
-  const [now, setNow] = useState(() => Date.now());
   const activeProject = projects.find(
-    (project) => trackers[project.id]?.startedAt != null,
+    (project) => project.id === activeTimer?.projectId,
   );
-  const activeTimer = activeProject ? trackers[activeProject.id] : undefined;
 
   useEffect(() => {
-    if (!activeTimer) return;
-    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    const refresh = () =>
+      void window.devdesk.timeTracker
+        .active()
+        .then(setActiveTimer)
+        .catch(() => setActiveTimer(null));
+    refresh();
+    const interval = window.setInterval(refresh, 1000);
     return () => window.clearInterval(interval);
-  }, [activeTimer]);
+  }, []);
 
-  const elapsedSeconds = Math.floor(getTodayElapsedMs(activeTimer, now) / 1000);
+  const elapsedSeconds = activeTimer?.totalSeconds ?? 0;
   const elapsedLabel = [
     Math.floor(elapsedSeconds / 3600),
     Math.floor((elapsedSeconds % 3600) / 60),

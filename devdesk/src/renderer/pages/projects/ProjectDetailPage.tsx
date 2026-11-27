@@ -1,6 +1,6 @@
 import styles from "./ProjectDetailPage.module.css";
-import { useDispatch, useSelector } from "react-redux";
-import type { AppDispatch, RootState } from "../../app/store";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../app/store";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Icon } from "../../shared/components/ui";
 import TodoPage from "../todo/TodoPage";
@@ -9,24 +9,18 @@ import GitPage from "../git/GitPage";
 import CodeMapPage from "../code-map/CodeMapPage";
 import OverviewPage from "../overview/OverviewPage";
 import PlanPage from "../plan/PlanPage";
-import {
-  pauseTracking,
-  startTracking,
-} from "../../features/time-tracker/timeTrackerSlice";
+import { useTimeTracker } from "../../features/time-tracker/useTimeTracker";
 
 type TabKey = "overview" | "plan" | "todo" | "time-tracker" | "git" | "codemap";
 
 function ProjectDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
   const project = useSelector((state: RootState) =>
     state.projects.items.find((item) => item.id === id),
   );
-  const timer = useSelector(
-    (state: RootState) => state.timeTrackers.byProject[id ?? ""],
-  );
-  const isTracking = timer?.startedAt != null;
+  const tracker = useTimeTracker(id);
+  const isTracking = tracker.snapshot?.isRunning ?? false;
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const tab: TabKey =
@@ -83,13 +77,9 @@ function ProjectDetailPage() {
               type="button"
               onClick={() => {
                 if (isTracking) {
-                  dispatch(
-                    pauseTracking({ projectId: project.id, now: Date.now() }),
-                  );
+                  void tracker.pause();
                 } else {
-                  dispatch(
-                    startTracking({ projectId: project.id, now: Date.now() }),
-                  );
+                  void tracker.start();
                   setSearchParams({ tab: "time-tracker" });
                 }
               }}
