@@ -97,6 +97,14 @@ export function initDatabase() {
 
         CREATE INDEX IF NOT EXISTS idx_data_map_rules_project
             ON data_map_rules(project_id);
+
+        CREATE TABLE IF NOT EXISTS daily_work_times (
+            project_id TEXT NOT NULL,
+            work_date TEXT NOT NULL,
+            total_seconds INTEGER NOT NULL DEFAULT 0 CHECK (total_seconds >= 0),
+            PRIMARY KEY (project_id, work_date),
+            FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+        );
         `);
 
   migrateTodos(db);
