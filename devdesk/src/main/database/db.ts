@@ -88,19 +88,6 @@ export function initDatabase() {
             CREATE INDEX IF NOT EXISTS idx_plan_items_project_version
             ON plan_items(project_id, version_id, sort_order);
 
-        CREATE TABLE IF NOT EXISTS data_map_rules (
-            id TEXT PRIMARY KEY,
-            project_id TEXT NOT NULL,
-            source_file_id TEXT NOT NULL,
-            source_field TEXT NOT NULL,
-            target_file_id TEXT NOT NULL,
-            target_field TEXT NOT NULL,
-            FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
-        );
-
-        CREATE INDEX IF NOT EXISTS idx_data_map_rules_project
-            ON data_map_rules(project_id);
-
         CREATE TABLE IF NOT EXISTS daily_work_times (
             project_id TEXT NOT NULL,
             work_date TEXT NOT NULL,
