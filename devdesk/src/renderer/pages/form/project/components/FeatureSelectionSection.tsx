@@ -28,12 +28,6 @@ const features = [
     description: "클래스·컴포넌트 의존성 분석",
     icon: "code-map.svg",
   },
-  {
-    value: "dataMap",
-    name: "Data Map",
-    description: "JSON 구조 및 참조 관계 분석",
-    icon: "data-map.svg",
-  },
 ] as const;
 
 function FeatureSelectionSection({
