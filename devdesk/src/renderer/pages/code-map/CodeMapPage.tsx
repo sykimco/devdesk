@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Profiler } from "react";
 import type { CodeMapSnapshot } from "../../shared/types/codeMap";
 import type { NodeType } from "../../shared/types/models";
 import FileExplorer from "./components/FileExplorer";
@@ -328,6 +328,12 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
             </p>
           )}
           <div className={styles.graphFrame}>
+            {/* <Profiler
+                id="CodeMapGraph"
+                onRender={(id, phase, actualDuration) => {
+                  console.log(`[${id}] ${phase}: ${actualDuration.toFixed(2)} ms`);
+                }}
+              > */}
             <CodeMapGraph
               nodes={graphView.nodes}
               edges={graphView.edges}
@@ -341,6 +347,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               zoom={zoom}
               onSelect={selectGraphNode}
             />
+            {/* </Profiler> */}
           </div>
         </div>
         <NodeDetails

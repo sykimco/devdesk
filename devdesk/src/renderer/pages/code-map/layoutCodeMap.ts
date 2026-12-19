@@ -1,4 +1,4 @@
-import dagre from "@dagrejs/dagre";
+import { graphlib, layout as dagreLayout } from "@dagrejs/dagre";
 import type { CodeEdge, CodeNode } from "../../shared/types/models";
 
 export const NODE_WIDTH = 180;
@@ -58,13 +58,13 @@ export function layoutCodeMap(
     const columns = nodes.length > 4 ? 3 : 2;
     const grid = layoutGrid(nodes, columns, 90, 36);
     return new Map(
-      nodes.map((node) => {
-        const position = grid.positions.get(node.id)!;
-        return [node.id, { x: position.x + 28, y: position.y + 28 }] as const;
-      }),
+      Array.from(grid.positions, ([id, { x, y }]) => [
+        id,
+        { x: x + 28, y: y + 28 },
+      ] as const),
     );
   }
-  const graph = new dagre.graphlib.Graph();
+  const graph = new graphlib.Graph();
   graph.setGraph({
     rankdir: "LR",
     nodesep: 36,
@@ -81,7 +81,18 @@ export function layoutCodeMap(
     });
   for (const edge of edges) graph.setEdge(edge.source, edge.target);
 
-  dagre.layout(graph);
+  const start = performance.now();
+
+  dagreLayout(graph);
+
+  //임시 계측 코드
+  const duration = performance.now() - start;
+
+  console.count("[CodeMap] Dagre 실행 횟수");
+  console.log(
+    `[CodeMap] Dagre 계산: ${duration.toFixed(2)}ms`
+  )
+
   return new Map(
     nodes.map((node) => {
       const position = graph.node(node.id);
