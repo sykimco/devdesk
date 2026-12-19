@@ -18,27 +18,18 @@
 
 .sessionMeta {
   @apply text-[10px] text-zinc-600;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
 }
 
-.errorCard {
+.summaryCard {
   @apply p-3;
 }
 
-.errorTitle {
+.summaryValue {
   @apply mb-1 text-xs text-zinc-200;
 }
 
-.solvedAt {
-  @apply mb-2 text-[10px] text-zinc-500;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.tagList {
-  @apply flex flex-wrap gap-1;
-}
-
-.errorTag {
-  @apply rounded border border-[#2a2a30] bg-[#18181b] px-1.5 py-0.5 text-[9px] text-zinc-500;
-  font-family: 'JetBrains Mono', monospace;
+.summaryLabel {
+  @apply text-[10px] text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
 }

@@ -1,53 +1,61 @@
 import styles from "./RecentActivitySection.module.css";
-import type { ErrorEntry, Session } from "../../../shared/types/models";
-import { Card, SectionHeader } from "../../../shared/components/ui";
+import { Card, EmptyState, SectionHeader } from "../../../shared/components/ui";
+import { formatDuration } from "../utils/formatDuration";
+
+export type RecentWorkEntry = {
+  projectId: string;
+  projectName: string;
+  workDate: string;
+  totalSeconds: number;
+};
 
 type RecentActivitySectionProps = {
-  sessions: Session[];
-  recentError?: ErrorEntry;
-  onOpenSessions: () => void;
+  entries: RecentWorkEntry[];
+  todaySeconds: number;
+  todayProjectCount: number;
+  onOpenWork: (projectId: string) => void;
 };
 
 export default function RecentActivitySection({
-  sessions,
-  recentError,
-  onOpenSessions,
+  entries,
+  todaySeconds,
+  todayProjectCount,
+  onOpenWork,
 }: RecentActivitySectionProps) {
   return (
     <div className={styles.activityGrid}>
       <section>
         <SectionHeader title="Recent Work" />
         <Card className={styles.sessionList}>
-          {sessions.map((session) => (
-            <button
-              key={session.id}
-              type="button"
-              onClick={onOpenSessions}
-              className={styles.sessionItem}
-            >
-              <p className={styles.sessionProject}>{session.projectName}</p>
-              <p className={styles.sessionMeta}>
-                {session.startedAt.split(" ")[0]} · {session.duration}
-              </p>
-            </button>
-          ))}
+          {entries.length > 0 ? (
+            entries.map((entry) => (
+              <button
+                key={`${entry.projectId}-${entry.workDate}`}
+                type="button"
+                onClick={() => onOpenWork(entry.projectId)}
+                className={styles.sessionItem}
+              >
+                <p className={styles.sessionProject}>{entry.projectName}</p>
+                <p className={styles.sessionMeta}>
+                  {entry.workDate} / {formatDuration(entry.totalSeconds)}
+                </p>
+              </button>
+            ))
+          ) : (
+            <EmptyState message="No time tracked yet" />
+          )}
         </Card>
       </section>
       <section>
-        <SectionHeader title="Latest Error" />
-        {recentError && (
-          <Card className={styles.errorCard}>
-            <p className={styles.errorTitle}>{recentError.title}</p>
-            <p className={styles.solvedAt}>Solved {recentError.solvedAt}</p>
-            <div className={styles.tagList}>
-              {recentError.tags.map((tag) => (
-                <span key={tag} className={styles.errorTag}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </Card>
-        )}
+        <SectionHeader title="Today" />
+        <Card className={styles.summaryCard}>
+          <p className={styles.summaryValue}>{formatDuration(todaySeconds)}</p>
+          <p className={styles.summaryLabel}>
+            {todayProjectCount > 0
+              ? `${todayProjectCount} projects tracked today`
+              : "No project tracked today"}
+          </p>
+        </Card>
       </section>
     </div>
   );
