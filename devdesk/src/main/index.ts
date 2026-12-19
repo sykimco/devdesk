@@ -10,9 +10,6 @@ import {
 } from "./git/gitInspector";
 import { analyzeProject } from "./project/projectAnalyzer";
 import { analyzeCodeMap, readCodePreview } from "./project/codeMapAnalyzer";
-import { analyzeDataMap } from "./project/dataMapAnalyzer";
-import { DataMapRuleRepository } from "./database/dataMapRuleRepository";
-import type { JsonReferenceRule } from "../renderer/shared/types/dataMap";
 import { PlanRepository } from "./database/planRepository";
 import { DailyWorkTimeRepository } from "./database/dailyWorkTimeRepository";
 import { TimeTrackerService } from "./timeTracker/timeTrackerService";
@@ -61,7 +58,6 @@ void app.whenReady().then(() => {
 
   const projectRepository = new ProjectRepository(db);
   const planRepository = new PlanRepository(db);
-  const dataMapRuleRepository = new DataMapRuleRepository(db);
   const timeTracker = new TimeTrackerService(new DailyWorkTimeRepository(db));
 
   const requireProject = (projectId: string) => {
@@ -239,81 +235,6 @@ void app.whenReady().then(() => {
   ipcMain.handle("project:code-map", async (_event, folderPath: string) => {
     return analyzeCodeMap(folderPath);
   });
-
-  ipcMain.handle("data-map:analyze", async (_event, projectId: string) => {
-    const project = projectRepository.findProjectById(projectId);
-    if (!project) throw new Error("등록된 프로젝트를 찾을 수 없습니다.");
-    return analyzeDataMap(
-      project.id,
-      project.projectPath,
-      dataMapRuleRepository.list(projectId),
-    );
-  });
-
-  ipcMain.handle(
-    "data-map:save-rule",
-    async (_event, projectId: string, rule: JsonReferenceRule) => {
-      const project = projectRepository.findProjectById(projectId);
-      if (!project) throw new Error("등록된 프로젝트를 찾을 수 없습니다.");
-      if (
-        !rule ||
-        [
-          rule.id,
-          rule.sourceFileId,
-          rule.sourceField,
-          rule.targetFileId,
-          rule.targetField,
-        ].some(
-          (value) =>
-            typeof value !== "string" ||
-            value.length === 0 ||
-            value.length > 500,
-        ) ||
-        rule.sourceFileId.includes("..") ||
-        rule.targetFileId.includes("..") ||
-        rule.sourceFileId.includes("\\") ||
-        rule.targetFileId.includes("\\") ||
-        !rule.sourceField.startsWith("$") ||
-        !rule.targetField.startsWith("$")
-      ) {
-        throw new Error("참조 규칙 입력값이 올바르지 않습니다.");
-      }
-      const snapshot = await analyzeDataMap(
-        project.id,
-        project.projectPath,
-        dataMapRuleRepository.list(projectId),
-      );
-      const sourceMatches = snapshot.files.some(
-        (file) =>
-          new RegExp(
-            `^${rule.sourceFileId
-              .split("*")
-              .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-              .join("[^/]*")}$`,
-          ).test(file.id) &&
-          file.fields.some((field) => field.path === rule.sourceField),
-      );
-      const target = snapshot.files.find(
-        (file) => file.id === rule.targetFileId,
-      );
-      if (
-        !sourceMatches ||
-        !target?.fields.some((field) => field.path === rule.targetField)
-      ) {
-        throw new Error("파일 또는 필드 경로를 찾을 수 없습니다.");
-      }
-      dataMapRuleRepository.save(projectId, rule);
-    },
-  );
-
-  ipcMain.handle(
-    "data-map:delete-rule",
-    (_event, projectId: string, ruleId: string) => {
-      if (!projectRepository.findProjectById(projectId))
-        throw new Error("등록된 프로젝트를 찾을 수 없습니다.");
-      dataMapRuleRepository.delete(projectId, ruleId);
-    },
-  );
 
   ipcMain.handle(
     "project:code-preview",
