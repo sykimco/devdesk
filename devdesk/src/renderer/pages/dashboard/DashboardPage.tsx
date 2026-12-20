@@ -7,40 +7,33 @@ import type {
 } from "../../../main/database/projectRepository";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
 import type { GitDashboard } from "../../shared/types/git";
-import { Icon, SectionHeader, StatTile } from "../../shared/components/ui";
-import DevelopmentSection from "./components/DevelopmentSection";
-import OpenTodosSection from "./components/OpenTodosSection";
+import { EmptyState, Icon } from "../../shared/components/ui";
 import ProjectProgressSection from "./components/ProjectProgressSection";
-import RecentActivitySection, {
-  type RecentWorkEntry,
-} from "./components/RecentActivitySection";
+import OpenTodosSection from "./components/OpenTodosSection";
+import TodayCard from "./components/TodayCard";
+import MonthSection from "./components/MonthSection";
+import {
+  activeDayCount,
+  dailyTotals,
+  projectTotals,
+  recentDateKeys,
+  toDateKey,
+  type WorkEntry,
+} from "./utils/monthStats";
+
+const MAX_PINNED = 3;
+const RECENT_DAYS = 28;
 
 type DashboardData = {
   projects: ProjectRecord[];
   todos: TodoRecord[];
-  workEntries: RecentWorkEntry[];
+  workEntries: WorkEntry[];
 };
 
-const EMPTY_DATA: DashboardData = {
-  projects: [],
-  todos: [],
-  workEntries: [],
-};
+const EMPTY_DATA: DashboardData = { projects: [], todos: [], workEntries: [] };
 
-function todayKey(): string {
-  const now = new Date();
-  const month = `${now.getMonth() + 1}`.padStart(2, "0");
-  const day = `${now.getDate()}`.padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
-/**
- * 프로젝트 목록을 받은 뒤 프로젝트마다 할 일과 작업 시간을 병렬로 조회한다.
- * 로컬 SQLite 이고 프로젝트 수가 많지 않아 호출을 묶지 않았다.
- */
 async function loadDashboardData(): Promise<DashboardData> {
   const projects = await window.devdesk.projects.list();
-
   const perProject = await Promise.all(
     projects.map(async (project) => {
       const [todos, workTimes] = await Promise.all([
@@ -51,19 +44,18 @@ async function loadDashboardData(): Promise<DashboardData> {
     }),
   );
 
-  const todos = perProject.flatMap((entry) => entry.todos);
-  const workEntries = perProject
-    .flatMap(({ project, workTimes }) =>
+  return {
+    projects,
+    todos: perProject.flatMap((item) => item.todos),
+    workEntries: perProject.flatMap(({ project, workTimes }) =>
       workTimes.map((work: DailyWorkTime) => ({
         projectId: project.id,
         projectName: project.name,
         workDate: work.workDate,
         totalSeconds: work.totalSeconds,
       })),
-    )
-    .sort((left, right) => right.workDate.localeCompare(left.workDate));
-
-  return { projects, todos, workEntries };
+    ),
+  };
 }
 
 function DashboardPage() {
@@ -72,94 +64,137 @@ function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [git, setGit] = useState<GitDashboard | null>(null);
-  const [gitLoading, setGitLoading] = useState(false);
+  const [trackingProjectId, setTrackingProjectId] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     let cancelled = false;
-
-    loadDashboardData()
-      .then((loaded) => {
-        if (!cancelled) {
-          setData(loaded);
-          setLoadError(null);
-        }
+    Promise.all([loadDashboardData(), window.devdesk.timeTracker.active()])
+      .then(([loaded, active]) => {
+        if (cancelled) return;
+        setData(loaded);
+        setTrackingProjectId(active?.isRunning ? active.projectId : null);
+        setLoadError(null);
       })
       .catch(() => {
-        if (!cancelled) {
-          setLoadError("프로젝트 정보를 불러오지 못했습니다.");
-        }
+        if (!cancelled) setLoadError("프로젝트 정보를 불러오지 못했습니다.");
       })
       .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       });
-
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const activeProjects = useMemo(
-    () => data.projects.filter((project) => project.status === "active"),
+  // 고정한 프로젝트만, 고정한 순서대로 최대 3개.
+  const pinnedProjects = useMemo(
+    () =>
+      data.projects
+        .filter((project) => project.pinnedAt)
+        .sort((left, right) =>
+          (left.pinnedAt ?? "").localeCompare(right.pinnedAt ?? ""),
+        )
+        .slice(0, MAX_PINNED),
     [data.projects],
   );
+
+  const pinnedIds = useMemo(
+    () => new Set(pinnedProjects.map((project) => project.id)),
+    [pinnedProjects],
+  );
+
+  const pinnedEntries = useMemo(
+    () => data.workEntries.filter((entry) => pinnedIds.has(entry.projectId)),
+    [data.workEntries, pinnedIds],
+  );
+
   const openTodos = useMemo(
-    () => data.todos.filter((todo) => !todo.done),
-    [data.todos],
-  );
-  const doneTodoCount = data.todos.length - openTodos.length;
-  const focusProject = activeProjects[0];
-
-  const currentTodo = focusProject
-    ? openTodos.find((todo) => todo.projectId === focusProject.id)
-    : undefined;
-
-  const lastWork = focusProject
-    ? data.workEntries.find((entry) => entry.projectId === focusProject.id)
-    : undefined;
-
-  const today = todayKey();
-  const todayEntries = data.workEntries.filter(
-    (entry) => entry.workDate === today,
-  );
-  const todaySeconds = todayEntries.reduce(
-    (total, entry) => total + entry.totalSeconds,
-    0,
+    () =>
+      data.todos.filter(
+        (todo) => !todo.done && pinnedIds.has(todo.projectId),
+      ),
+    [data.todos, pinnedIds],
   );
 
-  // Git 정보는 디스크를 읽으므로 화면에 보이는 프로젝트 하나만 조회한다.
+  // 기준 프로젝트: 추적 중 → 가장 최근 작업 → 첫 고정
+  const focusProject = useMemo(() => {
+    if (trackingProjectId) {
+      const tracked = pinnedProjects.find(
+        (project) => project.id === trackingProjectId,
+      );
+      if (tracked) return tracked;
+    }
+    const latest = [...pinnedEntries].sort((left, right) =>
+      right.workDate.localeCompare(left.workDate),
+    )[0];
+    if (latest) {
+      const recent = pinnedProjects.find(
+        (project) => project.id === latest.projectId,
+      );
+      if (recent) return recent;
+    }
+    return pinnedProjects[0];
+  }, [trackingProjectId, pinnedProjects, pinnedEntries]);
+
   useEffect(() => {
     if (!focusProject) {
       setGit(null);
       return;
     }
-
     let cancelled = false;
-    setGitLoading(true);
-
     window.devdesk.git
       .dashboard(focusProject.projectPath)
       .then((dashboard: GitDashboard) => {
-        if (!cancelled) {
-          setGit(dashboard);
-        }
+        if (!cancelled) setGit(dashboard);
       })
       .catch(() => {
-        if (!cancelled) {
-          setGit(null);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setGitLoading(false);
-        }
+        if (!cancelled) setGit(null);
       });
-
     return () => {
       cancelled = true;
     };
   }, [focusProject]);
+
+  const today = toDateKey(new Date());
+  const monthPrefix = today.slice(0, 7);
+  const dateKeys = useMemo(() => recentDateKeys(RECENT_DAYS), []);
+  const daily = useMemo(
+    () => dailyTotals(pinnedEntries, dateKeys),
+    [pinnedEntries, dateKeys],
+  );
+  const byProject = useMemo(
+    () =>
+      projectTotals(
+        pinnedEntries.filter((entry) => entry.workDate.startsWith(monthPrefix)),
+      ),
+    [pinnedEntries, monthPrefix],
+  );
+  const perDayProjects = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof projectTotals>>();
+    for (const key of dateKeys) {
+      const forDay = pinnedEntries.filter((entry) => entry.workDate === key);
+      if (forDay.length > 0) map.set(key, projectTotals(forDay));
+    }
+    return map;
+  }, [pinnedEntries, dateKeys]);
+
+  const todaySeconds = pinnedEntries
+    .filter(
+      (entry) =>
+        entry.workDate === today && entry.projectId === focusProject?.id,
+    )
+    .reduce((total, entry) => total + entry.totalSeconds, 0);
+
+  const lastWork = focusProject
+    ? [...pinnedEntries]
+      .filter(
+        (entry) =>
+          entry.projectId === focusProject.id && entry.workDate !== today,
+      )
+      .sort((left, right) => right.workDate.localeCompare(left.workDate))[0]
+    : undefined;
 
   const openProjectTab = useCallback(
     (projectId: string, tab: string) => {
@@ -181,7 +216,7 @@ function DashboardPage() {
         <div>
           <h1 className={styles.pageTitle}>Dashboard</h1>
           <p className={styles.dateSummary}>
-            {dateLabel} / {activeProjects.length} active projects
+            {dateLabel} / {pinnedProjects.length} pinned projects
           </p>
         </div>
         <button
@@ -198,62 +233,52 @@ function DashboardPage() {
         <p className={styles.dateSummary}>불러오는 중입니다.</p>
       )}
 
-      <ProjectProgressSection
-        projects={activeProjects}
-        todos={data.todos}
-        onOpenProject={(projectId) => navigate(`/projects/${projectId}`)}
-      />
+      {!loading && !loadError && pinnedProjects.length === 0 ? (
+        <EmptyState message="고정한 프로젝트가 없습니다. Projects 에서 프로젝트를 고정하면 여기에 표시됩니다." />
+      ) : (
+        <>
+          <div className={styles.workGrid}>
+            <TodayCard
+              project={focusProject}
+              isTracking={trackingProjectId === focusProject?.id}
+              todaySeconds={todaySeconds}
+              lastWorkDate={lastWork?.workDate}
+              lastWorkSeconds={lastWork?.totalSeconds}
+              currentTodo={openTodos.find(
+                (todo) => todo.projectId === focusProject?.id,
+              )}
+              changedFileCount={git ? git.files.length : null}
+            />
+            <OpenTodosSection
+              todos={openTodos.slice(0, 3)}
+              projects={pinnedProjects}
+              onOpenTodo={(projectId) => openProjectTab(projectId, "todo")}
+            />
+          </div>
 
-      <div className={styles.workGrid}>
-        <OpenTodosSection
-          todos={openTodos.slice(0, 3)}
-          projects={data.projects}
-          onOpenTodo={(projectId) => openProjectTab(projectId, "todo")}
-        />
-        <DevelopmentSection
-          project={focusProject}
-          currentTodo={currentTodo}
-          lastWork={lastWork}
-          git={git}
-          gitLoading={gitLoading}
-          onOpenCodeMap={() =>
-            focusProject && openProjectTab(focusProject.id, "codemap")
-          }
-        />
-      </div>
+          <ProjectProgressSection
+            projects={pinnedProjects}
+            todos={data.todos}
+            onOpenProject={(projectId) => navigate(`/projects/${projectId}`)}
+          />
 
-      <section>
-        <SectionHeader title="Overview" />
-        <div className={styles.overviewGrid}>
-          <StatTile
-            label="Active Projects"
-            value={activeProjects.length}
-            accent="#22d3ee"
+          <MonthSection
+            daily={daily}
+            byProject={byProject}
+            perDayProjects={perDayProjects}
+            activeDays={activeDayCount(pinnedEntries, monthPrefix)}
+            monthDays={new Date(
+              Number(monthPrefix.slice(0, 4)),
+              Number(monthPrefix.slice(5, 7)),
+              0,
+            ).getDate()}
+            monthSeconds={byProject.reduce(
+              (total, item) => total + item.totalSeconds,
+              0,
+            )}
           />
-          <StatTile
-            label="Open TODOs"
-            value={openTodos.length}
-            accent="#fbbf24"
-          />
-          <StatTile
-            label="Tracked Days"
-            value={data.workEntries.length}
-            accent="#4ade80"
-          />
-          <StatTile
-            label="Completed TODOs"
-            value={doneTodoCount}
-            accent="#a78bfa"
-          />
-        </div>
-      </section>
-
-      <RecentActivitySection
-        entries={data.workEntries.slice(0, 4)}
-        todaySeconds={todaySeconds}
-        todayProjectCount={todayEntries.length}
-        onOpenWork={(projectId) => openProjectTab(projectId, "time-tracker")}
-      />
+        </>
+      )}
     </div>
   );
 }
