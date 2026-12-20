@@ -20,6 +20,20 @@ export const createProject = createAsyncThunk(
   }
 );
 
+export const setProjectPinned = createAsyncThunk(
+  "projects/setPinned",
+  async (
+    { projectId, pinned }: { projectId: string; pinned: boolean },
+    { dispatch },
+  ) => {
+    const result = await window.devdesk.projects.setPinned(projectId, pinned);
+    if (result.ok) {
+      await dispatch(fetchProjects()).unwrap();
+    }
+    return result;
+  },
+);
+
 export const projectSlice = createSlice({
   name: 'projects',
   initialState: {
