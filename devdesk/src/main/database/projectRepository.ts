@@ -9,6 +9,12 @@ export interface CreateProjectInput {
   targetDate?: string;
 }
 
+export const MAX_PINNED_PROJECTS = 3;
+
+export type SetPinnedResult =
+  | { ok: true }
+  | { ok: false; reason: "limit"; pinnedNames: string[] };
+
 export interface ProjectRecord {
   id: string;
   name: string;
@@ -18,6 +24,7 @@ export interface ProjectRecord {
   targetDate: string | null;
   status: "active" | "paused";
   dailyGoalMinutes: number;
+  pinnedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -83,6 +90,7 @@ export class ProjectRepository {
         target_date AS targetDate,
         status,
         daily_goal_minutes AS dailyGoalMinutes,
+        pinned_at AS pinnedAt,
         created_at AS createdAt,
         updated_at AS updatedAt
       FROM projects
@@ -98,6 +106,7 @@ export class ProjectRepository {
       SELECT id, name, description, project_path AS projectPath,
              start_date AS startDate, target_date AS targetDate, status,
              daily_goal_minutes AS dailyGoalMinutes,
+             pinned_at AS pinnedAt,
              created_at AS createdAt, updated_at AS updatedAt
       FROM projects WHERE id = ?
     `);
@@ -124,6 +133,50 @@ export class ProjectRepository {
       )
       .run(minutes, projectId);
     if (result.changes === 0) throw new Error("프로젝트를 찾을 수 없습니다.");
+  }
+
+  setPinned(projectId: string, pinned: boolean): SetPinnedResult {
+    if (!projectId.trim()) {
+      throw new Error("프로젝트 ID가 필요합니다.");
+    }
+
+    const target = this.db
+      .prepare("SELECT pinned_at FROM projects WHERE id = ?")
+      .get(projectId) as unknown as { pinned_at: string | null } | undefined;
+
+    if (!target) {
+      throw new Error("등록된 프로젝트를 찾을 수 없습니다.");
+    }
+
+    if (!pinned) {
+      this.db
+        .prepare("UPDATE projects SET pinned_at = NULL WHERE id = ?")
+        .run(projectId);
+      return { ok: true };
+    }
+
+    // 이미 고정된 프로젝트를 다시 고정해도 시각을 갱신하지 않는다.
+    if (target.pinned_at) return { ok: true };
+
+    const pinnedRows = this.db
+      .prepare(
+        "SELECT name FROM projects WHERE pinned_at IS NOT NULL ORDER BY pinned_at",
+      )
+      .all() as unknown as { name: string }[];
+
+    if (pinnedRows.length >= MAX_PINNED_PROJECTS) {
+      return {
+        ok: false,
+        reason: "limit",
+        pinnedNames: pinnedRows.map((row) => row.name),
+      };
+    }
+
+    this.db
+      .prepare("UPDATE projects SET pinned_at = ? WHERE id = ?")
+      .run(new Date().toISOString(), projectId);
+
+    return { ok: true };
   }
 
   createTodo(input: CreateTodoInput): string {

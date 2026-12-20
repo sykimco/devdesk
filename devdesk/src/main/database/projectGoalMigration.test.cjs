@@ -15,6 +15,7 @@ require.extensions[".ts"] = (module, filename) => {
 };
 
 const { ensureProjectDailyGoal } = require("./projectGoalMigration.ts");
+const { ensureProjectPinnedAt } = require("./projectPinMigration.ts");
 const { ProjectRepository } = require("./projectRepository.ts");
 
 test("existing projects receive a default goal and can update it", () => {
@@ -28,6 +29,8 @@ test("existing projects receive a default goal and can update it", () => {
   ); INSERT INTO projects (id, name, project_path) VALUES ('p1', 'Test', '/test');`);
   ensureProjectDailyGoal(db);
   ensureProjectDailyGoal(db);
+  ensureProjectPinnedAt(db);
+  ensureProjectPinnedAt(db);
   const repository = new ProjectRepository(db);
   assert.equal(repository.findProjectById("p1").dailyGoalMinutes, 240);
   repository.setDailyGoal("p1", 135);
