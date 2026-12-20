@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { migrateTodos } from "./todoMigration";
 import { ensureProjectDailyGoal } from "./projectGoalMigration";
+import { ensureProjectPinnedAt } from "./projectPinMigration";
 
 export function initDatabase() {
   const dbPath = path.join(app.getPath("userData"), "devdesk.sqlite");
@@ -100,6 +101,8 @@ export function initDatabase() {
   migrateTodos(db);
 
   ensureProjectDailyGoal(db);
+
+  ensureProjectPinnedAt(db);
 
   const versionColumns = db
     .prepare("PRAGMA table_info(plan_versions)")
