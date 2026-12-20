@@ -1,0 +1,67 @@
+@reference '../../../styles/index.css';
+
+.card {
+    @apply p-4;
+}
+
+.headline {
+    @apply flex items-baseline gap-2;
+}
+
+.value {
+    @apply text-2xl font-semibold text-[#22d3ee];
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.valueIdle {
+    @apply text-2xl font-semibold text-zinc-500;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.goal {
+    @apply text-[10px] text-zinc-500;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.percent {
+    @apply ml-auto text-[10px] text-zinc-500;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.track {
+    @apply h-1 my-3 rounded-sm bg-[#18181b] overflow-hidden;
+}
+
+.fill {
+    @apply h-full bg-[#22d3ee];
+}
+
+.projectRow {
+    @apply flex items-center gap-2 border-t border-[#1f1f24] pt-3 mb-2.5;
+}
+
+.dot {
+    @apply text-[10px] text-[#4ade80];
+}
+
+.projectName {
+    @apply text-[13px] text-zinc-200;
+}
+
+.projectMeta {
+    @apply text-[10px] text-zinc-500;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.detailRow {
+    @apply flex items-center justify-between gap-4;
+}
+
+.todo {
+    @apply text-[13px] text-zinc-400;
+}
+
+.changed {
+    @apply text-xs text-[#fbbf24] shrink-0;
+    font-family: 'JetBrains Mono', monospace;
+}
