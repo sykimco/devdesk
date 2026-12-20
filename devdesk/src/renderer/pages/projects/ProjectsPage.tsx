@@ -1,8 +1,9 @@
-
+import { useState } from 'react';
 import styles from './ProjectsPage.module.css';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../app/store';
+import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch, RootState } from '../../app/store';
+import { setProjectPinned } from '../../features/projects/projectSlice';
 import { Card, Icon } from '../../shared/components/ui';
 
 function ProjectsPage() {
@@ -11,6 +12,25 @@ function ProjectsPage() {
   const projects = useSelector(
     (state: RootState) => state.projects.items
   );
+
+  const dispatch = useDispatch<AppDispatch>();
+  const [pinMessage, setPinMessage] = useState<{
+    projectId: string;
+    text: string;
+  } | null>(null);
+
+  const togglePin = async (projectId: string, pinned: boolean) => {
+    setPinMessage(null);
+    const result = await dispatch(
+      setProjectPinned({ projectId, pinned }),
+    ).unwrap();
+    if (!result.ok) {
+      setPinMessage({
+        projectId,
+        text: `고정은 ${result.pinnedNames.length}개까지입니다. ${result.pinnedNames.join(', ')} 중 하나를 해제하세요.`,
+      });
+    }
+  };
 
   return (
     <div className={styles.page}>
@@ -41,6 +61,20 @@ function ProjectsPage() {
               <div className={styles.projectSummary}>
                 <div className={styles.projectDetails}>
                   <div className={styles.projectTitleRow}>
+                    <button
+                      type="button"
+                      aria-label={project.pinnedAt ? '고정 해제' : '고정'}
+                      aria-pressed={Boolean(project.pinnedAt)}
+                      className={
+                        project.pinnedAt ? styles.pinnedButton : styles.pinButton
+                      }
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void togglePin(project.id, !project.pinnedAt);
+                      }}
+                    >
+                      <Icon name="pin" size={13} />
+                    </button>
                     <span className={styles.projectName}>
                       {project.name}
                     </span>
@@ -64,6 +98,9 @@ function ProjectsPage() {
                   )}
 
                   <div className={styles.projectMeta}>
+                    {pinMessage?.projectId === project.id && (
+                      <p className={styles.pinMessage}>{pinMessage.text}</p>
+                    )}
                     <span className={styles.lastSession}>
                       <span className={styles.lastSessionLabel}>
                         path

@@ -94,3 +94,16 @@
 .inactiveStatus {
   @apply text-zinc-600 border-[#2a2a30] bg-[#141417];
 }
+
+.pinButton {
+  @apply mr-1.5 text-zinc-600 hover:text-zinc-300 transition-colors;
+}
+
+.pinnedButton {
+  @apply mr-1.5 text-[#22d3ee];
+}
+
+.pinMessage {
+  @apply mt-2 text-[11px] text-[#fbbf24];
+  font-family: 'JetBrains Mono', monospace;
+}
