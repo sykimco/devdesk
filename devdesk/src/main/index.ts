@@ -13,6 +13,7 @@ import { analyzeCodeMap, readCodePreview } from "./project/codeMapAnalyzer";
 import { PlanRepository } from "./database/planRepository";
 import { DailyWorkTimeRepository } from "./database/dailyWorkTimeRepository";
 import { TimeTrackerService } from "./timeTracker/timeTrackerService";
+import type { SetPinnedResult } from "./database/projectRepository";
 import type {
   CreatePlanInput,
   CreatePlanVersionInput,
@@ -116,6 +117,17 @@ void app.whenReady().then(() => {
     "project:set-daily-goal",
     (_event, projectId: string, minutes: number) => {
       projectRepository.setDailyGoal(projectId, minutes);
+    },
+  );
+
+  ipcMain.handle(
+    "project:set-pinned",
+    (_event, projectId: string, pinned: boolean): SetPinnedResult => {
+      requireProject(projectId);
+      if (typeof pinned !== "boolean") {
+        throw new Error("고정 값이 올바르지 않습니다.");
+      }
+      return projectRepository.setPinned(projectId, pinned);
     },
   );
 

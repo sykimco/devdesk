@@ -19,6 +19,7 @@ import type {
   TimeTrackerSnapshot,
 } from "../renderer/shared/types/timeTracker";
 
+
 contextBridge.exposeInMainWorld("devdesk", {
   timeTracker: {
     start: (projectId: string): Promise<TimeTrackerSnapshot> =>
@@ -41,10 +42,15 @@ contextBridge.exposeInMainWorld("devdesk", {
     setDailyGoal: (projectId: string, minutes: number): Promise<void> =>
       ipcRenderer.invoke("project:set-daily-goal", projectId, minutes),
 
+    setPinned: (projectId: string, pinned: boolean) =>
+      ipcRenderer.invoke("project:set-pinned", projectId, pinned),
+
     analyze: (folderPath: string) =>
       ipcRenderer.invoke("project:analyze", folderPath),
+
     codeMap: (folderPath: string) =>
       ipcRenderer.invoke("project:code-map", folderPath),
+    
     codePreview: (folderPath: string, relativePath: string) =>
       ipcRenderer.invoke("project:code-preview", folderPath, relativePath),
   },

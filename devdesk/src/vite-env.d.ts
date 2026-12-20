@@ -7,12 +7,12 @@ import type {
   UpdatePlanItemInput,
   UpdatePlanVersionInput,
 } from "./renderer/shared/types/plan";
-
 import type {
   CreateProjectInput,
   ProjectRecord,
   CreateTodoInput,
   TodoRecord,
+  SetPinnedResult,
 } from "./main/database/projectRepository";
 import type { GitDashboard, GitInfo } from "./renderer/shared/types/git";
 import type { CodeMapSnapshot } from "./renderer/shared/types/codeMap";
@@ -41,6 +41,10 @@ declare global {
           folderPath: string,
           relativePath: string,
         ) => Promise<string>;
+        setPinned: (
+          projectId: string,
+          pinned: boolean,
+        ) => Promise<SetPinnedResult>;
       };
 
       dialogs: {
