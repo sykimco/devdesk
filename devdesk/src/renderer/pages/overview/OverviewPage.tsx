@@ -39,11 +39,11 @@ function changeMark(status: string): { mark: string; tone: string } {
 
 /** 오늘 기준으로 며칠 전인지 센다. */
 function daysAgo(dateKey: string, today: string): string {
-  if (dateKey === today) return "오늘";
+  if (dateKey === today) return "Today";
   const diff = Math.round(
     (new Date(today).getTime() - new Date(dateKey).getTime()) / 86400000,
   );
-  return diff === 1 ? "어제" : `${diff}일 전`;
+  return diff === 1 ? "Yesterday" : `${diff} days nago`;
 }
 
 function OverviewPage({ project }: OverviewProps) {
