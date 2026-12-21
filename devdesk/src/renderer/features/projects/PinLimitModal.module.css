@@ -1,0 +1,44 @@
+@reference '../../styles/index.css';
+
+.name {
+  @apply font-medium text-zinc-100;
+}
+
+.groupTitle {
+  @apply mb-1.5 mt-4 text-[10px] uppercase tracking-widest text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.list {
+  @apply flex flex-col gap-0.5;
+}
+
+.row,
+.rowPicked {
+  @apply flex w-full items-center gap-2.5 rounded-[5px] border border-transparent px-2.5 py-2 text-left text-[13px] text-zinc-200 transition-colors hover:bg-[#18181b];
+}
+
+.rowPicked {
+  @apply border-[#22d3ee] bg-[#22d3ee0d] hover:bg-[#22d3ee0d];
+}
+
+.radio {
+  @apply h-3 w-3 shrink-0 rounded-full border-[1.5px] border-[#3f3f46];
+}
+
+.rowPicked .radio {
+  @apply border-4 border-[#22d3ee];
+}
+
+.rowName {
+  @apply min-w-0 flex-1 truncate;
+}
+
+.rowMeta {
+  @apply shrink-0 text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.error {
+  @apply mt-3 text-[11px] text-[#f87171];
+}
