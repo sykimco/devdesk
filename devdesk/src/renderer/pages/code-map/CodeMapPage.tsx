@@ -211,8 +211,57 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
               >
                 상세
               </button>
+              <div
+                className={styles.viewTabs}
+                role="group"
+                aria-label="보기 전환"
+              >
+                <button
+                  type="button"
+                  aria-pressed={mode === "modules"}
+                  className={mode === "modules" ? styles.activeView : undefined}
+                  onClick={() => setMode("modules")}
+                >
+                  모듈
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "focus"}
+                  className={mode === "focus" ? styles.activeView : undefined}
+                  onClick={() => {
+                    if (!selectedId && snapshot.nodes.length > 0) {
+                      setSelectedId(snapshot.nodes[0].id);
+                    }
+                    setMode("focus");
+                  }}
+                >
+                  선택 파일
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "all"}
+                  className={mode === "all" ? styles.activeView : undefined}
+                  onClick={() => setMode("all")}
+                >
+                  전체
+                </button>
+              </div>
+              <button
+                type="button"
+                aria-pressed={showImpact}
+                className={showImpact ? styles.activeImpact : undefined}
+                onClick={() => setShowImpact(!showImpact)}
+                disabled={mode !== "focus"}
+                title={
+                  mode === "focus"
+                    ? "간접적으로 영향받는 파일까지 표시합니다"
+                    : "선택 파일 보기에서 사용할 수 있습니다"
+                }
+              >
+                영향
+              </button>
               <details className={styles.advancedControls}>
-                <summary>보기 설정</summary>
+                <summary>필터</summary>
                 <div className={styles.advancedMenu}>
                   {mode === "modules" && (
                     <select
@@ -232,30 +281,6 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
                       )}
                     </select>
                   )}
-                  <div className={styles.viewTabs}>
-                    <button
-                      className={
-                        mode === "focus" ? styles.activeView : undefined
-                      }
-                      onClick={() => {
-                        if (mode === "focus") setMode("modules");
-                        else {
-                          if (!selectedId) setSelectedId(snapshot.nodes[0].id);
-                          setMode("focus");
-                        }
-                      }}
-                    >
-                      선택 파일
-                    </button>
-                    <button
-                      className={mode === "all" ? styles.activeView : undefined}
-                      onClick={() =>
-                        setMode(mode === "all" ? "modules" : "all")
-                      }
-                    >
-                      전체 보기
-                    </button>
-                  </div>
                   <select
                     aria-label="파일 유형"
                     value={typeFilter}
@@ -263,7 +288,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
                       setTypeFilter(event.target.value as NodeType | "all")
                     }
                   >
-                    <option value="all">전체</option>
+                    <option value="all">전체 유형</option>
                     <option value="controller">Controller</option>
                     <option value="service">Service</option>
                     <option value="repository">Repository</option>
@@ -271,14 +296,6 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
                     <option value="component">Component</option>
                     <option value="class">Class</option>
                   </select>
-                  <button
-                    className={showImpact ? styles.activeImpact : undefined}
-                    onClick={() => setShowImpact(!showImpact)}
-                    disabled={mode !== "focus"}
-                    title="간접적으로 영향받는 파일까지 표시"
-                  >
-                    영향
-                  </button>
                 </div>
               </details>
               <button
