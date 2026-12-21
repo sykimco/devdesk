@@ -163,9 +163,6 @@ function NewPlanPage() {
               각 핵심 기능이 어떤 마일스톤에 포함되는지 선택하세요. 세부 작업
               (TODO)은 이후 TODO 탭에서 추가합니다.
             </p>
-            <p className={styles.helperNote}>
-              TODO 연결은 미리보기이며, 완료 상태는 Plan에서 별도로 관리합니다.
-            </p>
           </header>
 
           {planItem.map((id, index) => (

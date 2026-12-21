@@ -1,5 +1,4 @@
 import { useState } from "react";
-import LinkedTodosModal from "./LinkedTodosModal";
 import styles from "./PlanItem.module.css";
 
 type PlanItemProps = {
@@ -11,7 +10,6 @@ type PlanItemProps = {
 
 function PlanItem({ id, number, onDelete, milestones }: PlanItemProps) {
   const [featureName, setFeatureName] = useState("");
-  const [isTodoModalOpen, setTodoModalOpen] = useState(false);
   const [selectedMilestoneId, setSelectedMilestoneId] = useState("");
 
   return (
@@ -64,16 +62,6 @@ function PlanItem({ id, number, onDelete, milestones }: PlanItemProps) {
           </select>
         </div>
 
-        <div className={styles.field}>
-          <span>연결 TODO ⓘ</span>
-          <button
-            type="button"
-            className={styles.linkedTodosButton}
-            onClick={() => setTodoModalOpen(true)}
-          >
-            ☷ 예시 {number === 1 ? 0 : number === 2 ? 3 : 5}개
-          </button>
-        </div>
         <button
           type="button"
           className={styles.deleteButton}
@@ -83,17 +71,6 @@ function PlanItem({ id, number, onDelete, milestones }: PlanItemProps) {
           삭제
         </button>
       </fieldset>
-
-      {isTodoModalOpen && (
-        <LinkedTodosModal
-          featureName={featureName.trim() || `핵심 기능 ${number}`}
-          milestoneName={
-            milestones.find((milestone) => milestone.id === selectedMilestoneId)
-              ?.version ?? "미선택"
-          }
-          onClose={() => setTodoModalOpen(false)}
-        />
-      )}
     </>
   );
 }
