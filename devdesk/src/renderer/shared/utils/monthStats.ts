@@ -18,6 +18,17 @@ export function toDateKey(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** 오늘로부터 거슬러 days 일치의 날짜 키를 오래된 순으로 만든다. */
+export function recentDateKeys(days: number, today = new Date()): string[] {
+  const keys: string[] = [];
+  for (let offset = days - 1; offset >= 0; offset--) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - offset);
+    keys.push(toDateKey(date));
+  }
+  return keys;
+}
+
 /** 이번 달 1일부터 말일까지의 날짜 키를 만든다. */
 export function monthDateKeys(today = new Date()): string[] {
   const year = today.getFullYear();
@@ -87,4 +98,11 @@ export function activeDayCount(
       .map((entry) => entry.workDate),
   );
   return days.size;
+}
+
+/** 일자 막대 아래 눈금. 1일, 말일, 그리고 5일 간격만 표시한다. 전부 적으면 읽히지 않는다. */
+export function tickLabel(day: number, lastDay: number): string | null {
+  if (day === 1 || day === lastDay) return `${day}`;
+  if (day % 5 === 0 && lastDay - day >= 2) return `${day}`;
+  return null;
 }

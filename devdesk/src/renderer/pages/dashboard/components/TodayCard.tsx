@@ -10,7 +10,7 @@ import {
   Icon,
   SectionHeader,
 } from "../../../shared/components/ui";
-import { formatDuration } from "../utils/formatDuration";
+import { formatDuration } from "../../../shared/utils/formatDuration";
 
 const MAX_GOAL_MINUTES = 1440;
 

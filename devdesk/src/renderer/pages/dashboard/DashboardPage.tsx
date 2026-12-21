@@ -19,7 +19,7 @@ import {
   monthDateKeys,
   toDateKey,
   type WorkEntry,
-} from "./utils/monthStats";
+} from "../../shared/utils/monthStats";
 
 const MAX_PINNED = 3;
 

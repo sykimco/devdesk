@@ -1,7 +1,7 @@
 import styles from "./MonthSection.module.css";
 import { Card, EmptyState, SectionHeader } from "../../../shared/components/ui";
-import { formatDuration } from "../utils/formatDuration";
-import type { ProjectTotal } from "../utils/monthStats";
+import { formatDuration } from "../../../shared/utils/formatDuration";
+import { tickLabel, type ProjectTotal } from "../../../shared/utils/monthStats";
 
 type DailyTotal = { workDate: string; totalSeconds: number };
 
@@ -13,13 +13,6 @@ type MonthSectionProps = {
   monthSeconds: number;
   todayKey: string;
 };
-
-/** 5일 간격과 말일에만 눈금을 둔다. 전부 적으면 읽히지 않는다. */
-function tickLabel(day: number, lastDay: number): string | null {
-  if (day === 1 || day === lastDay) return `${day}`;
-  if (day % 5 === 0 && lastDay - day >= 2) return `${day}`;
-  return null;
-}
 
 export default function MonthSection({
   daily,

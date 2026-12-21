@@ -6,6 +6,8 @@ import {
     projectTotals,
     elapsedDayCount,
   monthDateKeys,
+  recentDateKeys,
+  tickLabel,
     toDateKey,
 } from "./monthStats.ts";
 
@@ -67,4 +69,25 @@ test("activeDayCount 는 기록이 있는 날만 세고 중복을 제거한다",
         entry("a", "2026-11-30", 600),
     ];
     assert.equal(activeDayCount(entries, "2026-12"), 1);
+});
+test("recentDateKeys 는 오늘까지 거슬러 days 개를 오래된 순으로 만든다", () => {
+  const keys = recentDateKeys(3, new Date(2026, 11, 20));
+  assert.deepEqual(keys, ["2026-12-18", "2026-12-19", "2026-12-20"]);
+});
+
+test("recentDateKeys 는 달을 넘어가도 이어진다", () => {
+  const keys = recentDateKeys(2, new Date(2027, 0, 1));
+  assert.deepEqual(keys, ["2026-12-31", "2027-01-01"]);
+});
+
+test("tickLabel 은 1일과 말일, 5일 간격만 표시한다", () => {
+  assert.equal(tickLabel(1, 31), "1");
+  assert.equal(tickLabel(5, 31), "5");
+  assert.equal(tickLabel(31, 31), "31");
+  assert.equal(tickLabel(7, 31), null);
+});
+
+test("tickLabel 은 말일에 너무 붙은 눈금을 숨긴다", () => {
+  assert.equal(tickLabel(30, 31), null);
+  assert.equal(tickLabel(30, 32), "30");
 });
