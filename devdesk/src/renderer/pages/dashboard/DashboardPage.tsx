@@ -255,6 +255,7 @@ function DashboardPage() {
           0,
         )}
         todayKey={today}
+        projectCount={pinnedProjects.length}
       />
     </div>
   );

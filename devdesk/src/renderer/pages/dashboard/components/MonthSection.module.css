@@ -22,46 +22,6 @@
   @apply text-xs text-zinc-500;
 }
 
-.bars {
-  @apply flex items-end gap-[2px] h-11;
-}
-
-.bar {
-  @apply flex-1 rounded-[1px] bg-[#3b82f6];
-}
-
-.barToday {
-  @apply flex-1 rounded-[1px] bg-[#22d3ee];
-}
-
-.barEmpty {
-  @apply flex-1 rounded-[1px] bg-[#1f1f24];
-}
-
-/* 아직 오지 않은 날. 작업하지 않은 날보다 한 단계 어둡다. */
-.barFuture {
-  @apply flex-1 rounded-[1px] bg-[#141418];
-}
-
-.ticks {
-  @apply flex gap-[2px] mt-1.5;
-}
-
-.tick {
-  @apply flex-1 text-center text-[10px] text-zinc-600;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.tickToday {
-  @apply flex-1 text-center text-[10px] text-[#22d3ee];
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.caption {
-  @apply mt-2.5 pb-3.5 text-[10px] text-zinc-600 border-b border-[#1f1f24];
-  font-family: 'JetBrains Mono', monospace;
-}
-
 .projectList {
   @apply mt-3.5;
 }

@@ -1,7 +1,8 @@
 import styles from "./MonthSection.module.css";
 import { Card, EmptyState, SectionHeader } from "../../../shared/components/ui";
 import { formatDuration } from "../../../shared/utils/formatDuration";
-import { tickLabel, type ProjectTotal } from "../../../shared/utils/monthStats";
+import type { ProjectTotal } from "../../../shared/utils/monthStats";
+import { ActivityCalendar } from "../../../shared/components/ActivityCalendar/ActivityCalendar";
 
 type DailyTotal = { workDate: string; totalSeconds: number };
 
@@ -12,6 +13,7 @@ type MonthSectionProps = {
   elapsedDays: number;
   monthSeconds: number;
   todayKey: string;
+  projectCount: number;
 };
 
 export default function MonthSection({
@@ -21,21 +23,11 @@ export default function MonthSection({
   elapsedDays,
   monthSeconds,
   todayKey,
+  projectCount,
 }: MonthSectionProps) {
-  const maxDaily = Math.max(1, ...daily.map((day) => day.totalSeconds));
   const maxProject = Math.max(1, ...byProject.map((item) => item.totalSeconds));
-  const lastDay = daily.length;
   const averageSeconds =
     activeDays > 0 ? Math.round(monthSeconds / activeDays) : 0;
-
-  const busiest = daily.reduce<DailyTotal | null>(
-    (best, day) => (day.totalSeconds > (best?.totalSeconds ?? 0) ? day : best),
-    null,
-  );
-
-  const chartLabel = busiest
-    ? `일자별 작업 시간. ${activeDays}일 작업, 가장 많은 날은 ${busiest.workDate} ${formatDuration(busiest.totalSeconds)}.`
-    : "일자별 작업 시간. 기록 없음.";
 
   if (monthSeconds === 0) {
     return (
@@ -71,45 +63,12 @@ export default function MonthSection({
           </div>
         </div>
 
-        <div className={styles.bars} role="img" aria-label={chartLabel}>
-          {daily.map((day) => {
-            const isFuture = day.workDate > todayKey;
-            const barClass = isFuture
-              ? styles.barFuture
-              : day.workDate === todayKey && day.totalSeconds > 0
-                ? styles.barToday
-                : day.totalSeconds > 0
-                  ? styles.bar
-                  : styles.barEmpty;
-            return (
-              <div
-                key={day.workDate}
-                className={barClass}
-                style={{
-                  height: `${Math.max(6, (day.totalSeconds / maxDaily) * 100)}%`,
-                }}
-              />
-            );
-          })}
-        </div>
-
-        <div className={styles.ticks} aria-hidden="true">
-          {daily.map((day, index) => {
-            const label = tickLabel(index + 1, lastDay);
-            return (
-              <span
-                key={day.workDate}
-                className={
-                  day.workDate === todayKey ? styles.tickToday : styles.tick
-                }
-              >
-                {label}
-              </span>
-            );
-          })}
-        </div>
-
-        <p className={styles.caption}>이번 달 일자별 작업 시간 합계</p>
+        <ActivityCalendar
+          month={todayKey.slice(0, 7)}
+          days={daily}
+          todayKey={todayKey}
+          caption={`고정한 ${projectCount}개 프로젝트 합계`}
+        />
 
         <div className={styles.projectList}>
           {byProject.length === 0 ? (
