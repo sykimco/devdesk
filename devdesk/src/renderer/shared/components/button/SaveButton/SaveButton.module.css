@@ -1,10 +1,10 @@
 @reference '../../../../styles/index.css';
 
 .button {
-  @apply shrink-0 rounded border border-[#22d3ee] px-3 py-1 text-xs text-[#22d3ee];
+  @apply inline-flex shrink-0 items-center gap-1.5 rounded border border-[#22d3ee] px-3 py-1 text-xs text-[#22d3ee];
 }
 
 /* 비활성은 투명도 대신 색을 낮춘다. 투명도는 배경이 비쳐 색이 탁해진다. */
 .buttonOff {
-  @apply shrink-0 cursor-wait rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-600;
+  @apply inline-flex shrink-0 cursor-wait items-center gap-1.5 rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-600;
 }
