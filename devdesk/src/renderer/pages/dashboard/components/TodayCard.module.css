@@ -65,3 +65,67 @@
     @apply text-xs text-[#fbbf24] shrink-0;
     font-family: 'JetBrains Mono', monospace;
 }
+.cardEditing {
+  @apply p-4 border-[#2a2a30];
+}
+
+.editButton {
+  @apply text-zinc-600 hover:text-zinc-300 transition-colors;
+}
+
+.editButtonOn {
+  @apply text-[#22d3ee];
+}
+
+.editRow {
+  @apply flex items-center gap-2 flex-wrap;
+}
+
+.editLabel {
+  @apply w-full mb-0.5 text-[10px] uppercase tracking-widest text-zinc-500;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.field {
+  @apply inline-flex items-center gap-1.5;
+}
+
+.input {
+  @apply w-14 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-center text-[13px] text-zinc-200;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.inputInvalid {
+  @apply w-14 rounded border border-[#f87171] bg-[#18181b] px-2 py-1 text-center text-[13px] text-zinc-200;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.unit {
+  @apply text-[10px] text-zinc-500;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.actions {
+  @apply ml-auto inline-flex gap-1.5;
+}
+
+.cancelButton {
+  @apply rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-400 hover:text-zinc-200 transition-colors;
+}
+
+.saveButton {
+  @apply rounded border border-[#22d3ee] px-3 py-1 text-xs text-[#22d3ee];
+}
+
+.saveButtonOff {
+  @apply rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-600;
+}
+
+.editError {
+  @apply w-full mt-1 text-[10px] text-[#f87171];
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.projectEmpty {
+  @apply border-t border-[#1f1f24] mt-3;
+}

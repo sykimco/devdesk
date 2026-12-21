@@ -4,7 +4,8 @@ import {
     activeDayCount,
     dailyTotals,
     projectTotals,
-    recentDateKeys,
+    elapsedDayCount,
+  monthDateKeys,
     toDateKey,
 } from "./monthStats.ts";
 
@@ -19,9 +20,21 @@ test("toDateKey 는 로컬 기준 YYYY-MM-DD 를 만든다", () => {
     assert.equal(toDateKey(new Date(2026, 11, 5)), "2026-12-05");
 });
 
-test("recentDateKeys 는 오래된 순으로 days 개를 만든다", () => {
-    const keys = recentDateKeys(3, new Date(2026, 11, 20));
-    assert.deepEqual(keys, ["2026-12-18", "2026-12-19", "2026-12-20"]);
+test("monthDateKeys 는 그 달 1일부터 말일까지 만든다", () => {
+  const keys = monthDateKeys(new Date(2026, 11, 20));
+  assert.equal(keys.length, 31);
+  assert.equal(keys[0], "2026-12-01");
+  assert.equal(keys.at(-1), "2026-12-31");
+});
+
+test("monthDateKeys 는 2월 윤년 여부를 반영한다", () => {
+  assert.equal(monthDateKeys(new Date(2026, 1, 10)).length, 28);
+  assert.equal(monthDateKeys(new Date(2028, 1, 10)).length, 29);
+});
+
+test("elapsedDayCount 는 오늘까지 지난 일수를 센다", () => {
+  assert.equal(elapsedDayCount(new Date(2026, 11, 20)), 20);
+  assert.equal(elapsedDayCount(new Date(2026, 11, 1)), 1);
 });
 
 test("dailyTotals 는 같은 날을 합치고 빈 날을 0 으로 채운다", () => {

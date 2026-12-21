@@ -7,22 +7,21 @@ import type {
 } from "../../../main/database/projectRepository";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
 import type { GitDashboard } from "../../shared/types/git";
-import { EmptyState, Icon } from "../../shared/components/ui";
+import { Icon } from "../../shared/components/ui";
 import ProjectProgressSection from "./components/ProjectProgressSection";
-import OpenTodosSection from "./components/OpenTodosSection";
 import TodayCard from "./components/TodayCard";
 import MonthSection from "./components/MonthSection";
 import {
   activeDayCount,
   dailyTotals,
   projectTotals,
-  recentDateKeys,
+  elapsedDayCount,
+  monthDateKeys,
   toDateKey,
   type WorkEntry,
 } from "./utils/monthStats";
 
 const MAX_PINNED = 3;
-const RECENT_DAYS = 28;
 
 type DashboardData = {
   projects: ProjectRecord[];
@@ -64,17 +63,23 @@ function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [git, setGit] = useState<GitDashboard | null>(null);
+  const [goalMinutes, setGoalMinutes] = useState(240);
   const [trackingProjectId, setTrackingProjectId] = useState<string | null>(
     null,
   );
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([loadDashboardData(), window.devdesk.timeTracker.active()])
-      .then(([loaded, active]) => {
+    Promise.all([
+      loadDashboardData(),
+      window.devdesk.timeTracker.active(),
+      window.devdesk.settings.getDailyGoal(),
+    ])
+      .then(([loaded, active, goal]) => {
         if (cancelled) return;
         setData(loaded);
         setTrackingProjectId(active?.isRunning ? active.projectId : null);
+        setGoalMinutes(goal);
         setLoadError(null);
       })
       .catch(() => {
@@ -112,9 +117,7 @@ function DashboardPage() {
 
   const openTodos = useMemo(
     () =>
-      data.todos.filter(
-        (todo) => !todo.done && pinnedIds.has(todo.projectId),
-      ),
+      data.todos.filter((todo) => !todo.done && pinnedIds.has(todo.projectId)),
     [data.todos, pinnedIds],
   );
 
@@ -159,26 +162,17 @@ function DashboardPage() {
 
   const today = toDateKey(new Date());
   const monthPrefix = today.slice(0, 7);
-  const dateKeys = useMemo(() => recentDateKeys(RECENT_DAYS), []);
+  const dateKeys = useMemo(() => monthDateKeys(), []);
   const daily = useMemo(
     () => dailyTotals(pinnedEntries, dateKeys),
     [pinnedEntries, dateKeys],
   );
-  const byProject = useMemo(
+  const monthEntries = useMemo(
     () =>
-      projectTotals(
-        pinnedEntries.filter((entry) => entry.workDate.startsWith(monthPrefix)),
-      ),
+      pinnedEntries.filter((entry) => entry.workDate.startsWith(monthPrefix)),
     [pinnedEntries, monthPrefix],
   );
-  const perDayProjects = useMemo(() => {
-    const map = new Map<string, ReturnType<typeof projectTotals>>();
-    for (const key of dateKeys) {
-      const forDay = pinnedEntries.filter((entry) => entry.workDate === key);
-      if (forDay.length > 0) map.set(key, projectTotals(forDay));
-    }
-    return map;
-  }, [pinnedEntries, dateKeys]);
+  const byProject = useMemo(() => projectTotals(monthEntries), [monthEntries]);
 
   const todaySeconds = pinnedEntries
     .filter(
@@ -189,19 +183,17 @@ function DashboardPage() {
 
   const lastWork = focusProject
     ? [...pinnedEntries]
-      .filter(
-        (entry) =>
-          entry.projectId === focusProject.id && entry.workDate !== today,
-      )
-      .sort((left, right) => right.workDate.localeCompare(left.workDate))[0]
+        .filter(
+          (entry) =>
+            entry.projectId === focusProject.id && entry.workDate !== today,
+        )
+        .sort((left, right) => right.workDate.localeCompare(left.workDate))[0]
     : undefined;
 
-  const openProjectTab = useCallback(
-    (projectId: string, tab: string) => {
-      navigate(`/projects/${projectId}?tab=${tab}`);
-    },
-    [navigate],
-  );
+  const saveGoal = useCallback(async (minutes: number) => {
+    await window.devdesk.settings.setDailyGoal(minutes);
+    setGoalMinutes(minutes);
+  }, []);
 
   const dateLabel = new Intl.DateTimeFormat("ko-KR", {
     year: "numeric",
@@ -233,52 +225,37 @@ function DashboardPage() {
         <p className={styles.dateSummary}>불러오는 중입니다.</p>
       )}
 
-      {!loading && !loadError && pinnedProjects.length === 0 ? (
-        <EmptyState message="고정한 프로젝트가 없습니다. Projects 에서 프로젝트를 고정하면 여기에 표시됩니다." />
-      ) : (
-        <>
-          <div className={styles.workGrid}>
-            <TodayCard
-              project={focusProject}
-              isTracking={trackingProjectId === focusProject?.id}
-              todaySeconds={todaySeconds}
-              lastWorkDate={lastWork?.workDate}
-              lastWorkSeconds={lastWork?.totalSeconds}
-              currentTodo={openTodos.find(
-                (todo) => todo.projectId === focusProject?.id,
-              )}
-              changedFileCount={git ? git.files.length : null}
-            />
-            <OpenTodosSection
-              todos={openTodos.slice(0, 3)}
-              projects={pinnedProjects}
-              onOpenTodo={(projectId) => openProjectTab(projectId, "todo")}
-            />
-          </div>
+      <TodayCard
+        project={focusProject}
+        isTracking={trackingProjectId === focusProject?.id}
+        todaySeconds={todaySeconds}
+        goalMinutes={goalMinutes}
+        lastWorkDate={lastWork?.workDate}
+        lastWorkSeconds={lastWork?.totalSeconds}
+        currentTodo={openTodos.find(
+          (todo) => todo.projectId === focusProject?.id,
+        )}
+        changedFileCount={git ? git.files.length : null}
+        onSaveGoal={saveGoal}
+      />
 
-          <ProjectProgressSection
-            projects={pinnedProjects}
-            todos={data.todos}
-            onOpenProject={(projectId) => navigate(`/projects/${projectId}`)}
-          />
+      <ProjectProgressSection
+        projects={pinnedProjects}
+        todos={data.todos}
+        onOpenProject={(projectId) => navigate(`/projects/${projectId}`)}
+      />
 
-          <MonthSection
-            daily={daily}
-            byProject={byProject}
-            perDayProjects={perDayProjects}
-            activeDays={activeDayCount(pinnedEntries, monthPrefix)}
-            monthDays={new Date(
-              Number(monthPrefix.slice(0, 4)),
-              Number(monthPrefix.slice(5, 7)),
-              0,
-            ).getDate()}
-            monthSeconds={byProject.reduce(
-              (total, item) => total + item.totalSeconds,
-              0,
-            )}
-          />
-        </>
-      )}
+      <MonthSection
+        daily={daily}
+        byProject={byProject}
+        activeDays={activeDayCount(pinnedEntries, monthPrefix)}
+        elapsedDays={elapsedDayCount()}
+        monthSeconds={byProject.reduce(
+          (total, item) => total + item.totalSeconds,
+          0,
+        )}
+        todayKey={today}
+      />
     </div>
   );
 }
