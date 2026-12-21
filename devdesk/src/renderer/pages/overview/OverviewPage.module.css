@@ -1,560 +1,148 @@
+@reference '../../styles/index.css';
+
 .overview {
-  display: grid;
-  gap: 14px;
-  color: #eef2ff;
-  min-width: 0;
-  padding-bottom: 18px;
+  @apply pb-4;
 }
 
-.panelGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
-  min-width: 0;
+/* ── 상단 숫자 줄 ─────────────────────────────── */
+
+.statRow {
+  @apply flex flex-wrap gap-9 border-b border-[#1f1f24] px-0.5 pb-5 pt-5;
 }
 
-.panel {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid #252d3a;
-  border-radius: 8px;
-  padding: 15px;
-  background: linear-gradient(145deg, #171b24 0%, #141820 100%);
-  box-shadow: 0 8px 26px #00000018;
+.statLabel {
+  @apply mb-1.5 text-[10px] uppercase tracking-widest text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
 }
 
-.continuePanel {
-  padding: 15px 12px 12px;
-}
-.sectionHeader,
-.panelHeading,
-.panelTitle,
-.workCardTitle,
-.workActions {
-  display: flex;
-  align-items: center;
-}
-.sectionHeader {
-  gap: 14px;
-  margin: 0 6px 12px;
-}
-.sectionHeader h2 {
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.sectionHeader p,
-.panelHeading p {
-  color: #97a4bd;
-  font-size: 12px;
-  margin-top: 2px;
-}
-.headIcon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  border: 3px solid #4f75ff;
-  border-radius: 50%;
-  color: #79a0ff;
-}
-.continueGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.workCard {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 240px;
-  padding: 15px;
-  border: 1px solid #2c3c59;
-  border-radius: 7px;
-  background: linear-gradient(145deg, #1a2130, #161b27);
-}
-.workCardTitle {
-  gap: 10px;
-  min-width: 0;
-  margin-bottom: 14px;
-}
-.workCardTitle h3 {
-  font-size: 13px;
-  font-weight: 600;
-}
-.workCardTitle > span:last-child {
-  margin-left: auto;
-}
-.workCard h4 {
-  font-size: 17px;
-  font-weight: 650;
-  margin-bottom: 5px;
-}
-.workDescription {
-  color: #a5b2cb;
-  font-size: 12px;
-  line-height: 1.45;
-  min-height: 35px;
-}
-.detailList {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-}
-.detailList > div {
-  display: grid;
-  grid-template-columns: minmax(90px, 26%) minmax(0, 1fr);
-  gap: 10px;
-  font-size: 11px;
-}
-.detailList dt {
-  color: #96a4bf;
-}
-.detailList dd {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #ced7e9;
-}
-.detailList .linkText,
-.textLink,
-.ghostLink {
-  color: #6d96ff;
-}
-.detailList .redText {
-  color: #ff6970;
-}
-.workActions {
-  gap: 9px;
-  margin-top: auto;
-  padding-top: 13px;
-}
-.workActions button {
-  min-height: 32px;
-  border-radius: 5px;
-  font-size: 12px;
-  cursor: pointer;
-}
-.primaryButton {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  color: white;
-  background: #4668f5;
-}
-.secondaryButton {
-  min-width: 125px;
-  border: 1px solid #4b566a;
-  color: #e1e7f6;
-  background: #1b202c;
-}
-.activePill,
-.highPill,
-.priorityPill {
-  border-radius: 5px;
-  padding: 3px 9px;
-  font-size: 10px;
-  white-space: nowrap;
-}
-.activePill {
-  color: #69e69c;
-  background: #11342988;
-  border: 1px solid #255843;
-}
-.highPill,
-.priorityPill.high {
-  color: #ff777a;
-  border: 1px solid #7f343d;
-  background: #391d2980;
-}
-.blueIcon {
-  display: inline-flex;
-  align-items: center;
-  color: #4e84ff;
-  font-size: 18px;
-}
-.panelTitle {
-  gap: 12px;
-  font-size: 13px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-.panelHeading {
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.textLink,
-.ghostLink {
-  background: transparent;
-  border: 0;
-  font-size: 11px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.mutedNote {
-  color: #8f9cb6;
-  font-size: 10px;
-  margin-top: 5px;
-}
-.progressContent {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-  padding: 15px 8px 6px;
-}
-.progressRing {
-  display: grid;
-  place-items: center;
-  flex: 0 0 102px;
-  height: 102px;
-  border-radius: 50%;
-  background: conic-gradient(#66e390 0 58%, #3c465a 58% 100%);
-}
-.progressRing > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: #171b24;
-}
-.progressRing strong {
-  font-size: 20px;
-}
-.progressRing small {
-  color: #96a4bd;
-  font-size: 9px;
-}
-.progressRight {
-  min-width: 0;
-  flex: 1;
-}
-.statGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-}
-.statTile {
-  min-width: 0;
-  border: 1px solid #27303e;
-  border-radius: 5px;
-  padding: 9px 8px;
-  background: #1d222c;
-}
-.statTile dt {
-  color: #aebbd0;
-  font-size: 10px;
-  white-space: nowrap;
-}
-.statTile dd {
-  margin-top: 4px;
-  font-size: 19px;
-  font-weight: 650;
-}
-.green {
-  color: #68e59c !important;
-}
-.blue {
-  color: #719cff !important;
-}
-.amber {
-  color: #f5bd50 !important;
-}
-.red {
-  color: #f7747e !important;
-}
-.neutral {
-  color: #e8edfa !important;
-}
-.gitSummary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid #252c37;
-  border-radius: 6px;
-  padding: 10px;
-  background: #171c25;
-}
-.lastCommit {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  flex: 1;
-}
-.lastCommit small,
-.remoteSummary small {
-  color: #95a5bd;
-  font-size: 10px;
-}
-.lastCommit strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-}
-.lastCommit span,
-.remoteSummary span {
-  color: #95a5bd;
-  font-size: 10px;
-}
-.ghostLink {
-  border: 1px solid #293348;
-  border-radius: 5px;
-  background: #1c2432;
-  padding: 7px;
-}
-.remoteSummary {
-  display: grid;
-  gap: 4px;
-  min-width: 115px;
-  border-left: 1px solid #2a3343;
-  padding-left: 9px;
-}
-.changeGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
-  margin-top: 9px;
-}
-.changeTile {
-  display: grid;
-  grid-template-columns: 23px 1fr;
-  column-gap: 5px;
-  align-items: center;
-  min-width: 0;
-  border: 1px solid #29303d;
-  border-radius: 5px;
-  padding: 7px;
-  background: #1b202a;
-}
-.changeTile > span {
-  grid-row: span 2;
-  font-size: 20px;
-}
-.changeTile dt {
-  color: #97a4bb;
-  font-size: 9px;
-}
-.changeTile dd {
-  font-size: 15px;
-}
-.taskList {
-  list-style: none;
-}
-.taskList li {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) 64px 72px 13px;
-  gap: 9px;
-  align-items: center;
-  border-top: 1px solid #252b36;
-  min-height: 49px;
-}
-.taskList input {
-  accent-color: #5e83ff;
-}
-.taskList strong {
-  font-size: 11px;
-  font-weight: 550;
-}
-.taskList p {
-  color: #93a0b7;
-  font-size: 10px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.priorityPill {
-  justify-self: center;
-  min-width: 55px;
-  text-align: center;
-}
-.priorityPill.medium {
-  color: #f4c45c;
-  border: 1px solid #68532e;
-  background: #44371e66;
-}
-.priorityPill.low {
-  color: #76a1ff;
-  border: 1px solid #354b83;
-  background: #20315c66;
-}
-.taskDuration,
-.taskChevron {
-  color: #8fb2ff;
-  font-size: 10px;
-  white-space: nowrap;
-}
-.taskChevron {
-  font-size: 18px;
-  color: #b6c2d5;
-}
-.timeStats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-.timeStats > div {
-  min-width: 0;
-  min-height: 74px;
-  display: grid;
-  align-content: center;
-  gap: 3px;
-  padding: 8px;
-  border: 1px solid #28303d;
-  border-radius: 5px;
-  background: #1a202a;
-}
-.timeStats dt {
-  color: #9aa8c0;
-  font-size: 9px;
-  white-space: nowrap;
-}
-.timeStats dd {
-  font-size: 16px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-.timeStats small {
-  color: #92a0b8;
-  font-size: 8px;
-  white-space: nowrap;
-}
-.analyticsGrid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 15px;
-  margin-top: 12px;
-}
-.analyticsGrid h3 {
-  font-size: 10px;
-  font-weight: 550;
-  margin-bottom: 8px;
-}
-.barChart {
-  min-width: 0;
-}
+.statValue {
+  @apply text-[22px] font-semibold text-zinc-200;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.statUnit {
+  @apply text-[13px] text-zinc-500;
+}
+
+.statSub {
+  @apply mt-1 text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ── 구분선으로 나눈 블록 ──────────────────────── */
+
+.block {
+  @apply border-b border-[#1f1f24] px-0.5 py-5;
+}
+
+.blockLast {
+  @apply px-0.5 py-5;
+}
+
+.blockHead {
+  @apply mb-3 flex items-baseline justify-between;
+}
+
+.blockTitle {
+  @apply text-[11px] uppercase tracking-widest text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.blockMeta {
+  @apply text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ── 할 일 ────────────────────────────────────── */
+
+.todoList {
+  @apply flex flex-col gap-2.5;
+}
+
+.todoItem {
+  @apply flex items-center gap-2.5;
+}
+
+.todoBox {
+  @apply h-3 w-3 shrink-0 rounded-[3px] border border-[#3f3f46];
+}
+
+.todoText {
+  @apply text-[13px] text-zinc-200;
+}
+
+/* ── 활동 막대 ────────────────────────────────── */
+
 .bars {
-  display: flex;
-  justify-content: space-around;
-  align-items: end;
-  height: 75px;
-  border-bottom: 1px solid #30394a;
+  @apply flex h-10 items-end gap-[2px];
 }
-.barColumn {
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  align-items: center;
-  height: 100%;
-  gap: 4px;
-  color: #9aa8c0;
-  font-size: 8px;
-}
+
 .bar {
-  width: 19px;
-  max-height: 55px;
-  min-height: 5px;
-  background: linear-gradient(#5d86ff, #385ddd);
-  border-radius: 3px 3px 0 0;
-}
-.donutRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.timeDonut {
-  display: grid;
-  place-items: center;
-  flex: 0 0 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: conic-gradient(#5e83ff 0 66%, #aa6fff 66% 86%, #f37882 86% 100%);
-}
-.timeDonut > span {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: #171b24;
-  font-size: 9px;
-  font-weight: 650;
-}
-.timeDonut small {
-  color: #96a4bd;
-  font-size: 8px;
-  font-weight: 400;
-}
-.workTypes ul {
-  list-style: none;
-  display: grid;
-  gap: 7px;
-  flex: 1;
-  min-width: 0;
-}
-.workTypes li {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  color: #a6b2ca;
-  font-size: 9px;
-  white-space: nowrap;
-}
-.workTypes b {
-  margin-left: auto;
-  color: #eef2ff;
-}
-.workTypes i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.blueDot {
-  background: #5e83ff;
-}
-.purpleDot {
-  background: #aa6fff;
-}
-.redDot {
-  background: #f37882;
-}
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
+  @apply flex-1 rounded-[1px] bg-[#3b82f6];
 }
 
-@media (max-width: 1120px) {
-  .panelGrid {
-    grid-template-columns: 1fr;
-  }
-  .progressContent {
-    max-width: 650px;
-  }
+.barEmpty {
+  @apply flex-1 rounded-[1px] bg-[#1f1f24];
 }
 
-@media (max-width: 760px) {
-  .continueGrid {
-    grid-template-columns: 1fr;
-  }
-  .workCard {
-    min-height: 220px;
-  }
-  .statGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .remoteSummary {
-    display: none;
-  }
+.barToday {
+  @apply flex-1 rounded-[1px] bg-[#22d3ee];
+}
+
+/* 아직 오지 않은 날. 작업하지 않은 날보다 한 단계 어둡다. */
+.barFuture {
+  @apply flex-1 rounded-[1px] bg-[#141418];
+}
+
+.ticks {
+  @apply mt-1.5 flex gap-[2px];
+}
+
+.tick {
+  @apply flex-1 text-center text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.tickToday {
+  @apply flex-1 text-center text-[10px] text-[#22d3ee];
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ── 변경 파일 ────────────────────────────────── */
+
+.fileList {
+  @apply flex flex-col gap-2;
+}
+
+.fileItem {
+  @apply flex items-center gap-2.5;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.fileMark {
+  @apply w-3 shrink-0 text-xs;
+}
+
+.filePath {
+  @apply truncate text-xs text-zinc-300;
+}
+
+.toneModified {
+  @apply text-[#fbbf24];
+}
+
+.toneAdded {
+  @apply text-[#4ade80];
+}
+
+.toneDeleted {
+  @apply text-[#f87171];
+}
+
+.toneRenamed {
+  @apply text-[#a78bfa];
+}
+
+.toneMuted {
+  @apply text-zinc-500;
 }
