@@ -4,7 +4,7 @@ import type {
   CodeMapSnapshot,
   AnalyzedCodeNode,
 } from "../../renderer/shared/types/codeMap";
-import type { CodeEdge, NodeType } from "../../renderer/shared/types/models";
+import type { CodeEdge, EdgeRelation, NodeType } from "../../renderer/shared/types/models";
 
 const extensions = new Set([
   ".ts",
@@ -225,6 +225,299 @@ function resolveFile(base: string, filePaths: Set<string>): string | undefined {
   ].find((candidate) => filePaths.has(candidate));
 }
 
+const springBean = /@(Component|Service|Repository)\b/;
+
+const springEntryAnnotation =
+  /@(SpringBootApplication|Configuration|AutoConfiguration|RestController|Controller|ControllerAdvice|RestControllerAdvice|ConfigurationProperties|EventListener|TransactionalEventListener|Scheduled|KafkaListener|RabbitListener|MessageMapping|SqsListener)\b/;
+
+/**
+ * import 로 이어지지 않아도 실행되는 파일을 가린다.
+ * "아무도 안 쓰는 파일" 검사가 이 파일들을 죽은 코드로 잘못 잡지 않게 한다.
+ */
+export function detectEntryReason(relativePath: string, source: string): string | undefined {
+  const lower = relativePath.toLowerCase();
+  const name = path.posix.basename(lower);
+  const segments = lower.split("/");
+  if (
+    /\.(test|spec)\.[cm]?[jt]sx?$/.test(name) ||
+    segments.includes("__tests__") ||
+    /(^|\/)src\/test\//.test(lower) ||
+    (name.endsWith(".java") && /@Test\b/.test(source))
+  )
+    return "테스트";
+  if (name.endsWith(".d.ts")) return "타입 선언";
+  if (/(^|[.-])config\.[cm]?[jt]s$/.test(name)) return "설정 파일";
+  if (name.endsWith(".java")) {
+    const code = stripComments(source);
+    if (springEntryAnnotation.test(code)) return "Spring 이 직접 부르는 클래스";
+    if (/public\s+static\s+void\s+main\s*\(/.test(code)) return "앱 진입점";
+    return undefined;
+  }
+  // src/main.tsx, src/index.ts, src/main/index.ts 처럼 얕은 위치의 main, index 는 앱이 시작하는 파일이다.
+  if (/^(main|index)\.[cm]?[jt]sx?$/.test(name) && segments.length <= 3) return "앱 진입점";
+  return undefined;
+}
+
+/**
+ * forge.config.ts 의 entry: 'src/main.ts' 나 index.html 의 <script src="/src/main.tsx"> 처럼
+ * 설정과 HTML 이 문자열로 지정한 시작 파일을 찾는다.
+ */
+async function markConfiguredEntries(
+  folderPath: string,
+  nodes: AnalyzedCodeNode[],
+  contents: Map<string, string>,
+  filePaths: Set<string>,
+): Promise<void> {
+  const sources: { dir: string; text: string }[] = [];
+  for (const node of nodes)
+    if (node.entryReason === "설정 파일")
+      sources.push({ dir: path.posix.dirname(node.path), text: contents.get(node.path) ?? "" });
+  const htmlDirs = [""];
+  try {
+    for (const entry of await readdir(folderPath, { withFileTypes: true }))
+      if (entry.isDirectory() && !ignored.has(entry.name.toLowerCase())) htmlDirs.push(entry.name);
+  } catch {
+    // 루트를 못 읽으면 HTML 은 건너뛴다.
+  }
+  for (const dir of htmlDirs) {
+    try {
+      const text = await readFile(path.join(folderPath, dir, "index.html"), "utf8");
+      sources.push({ dir, text });
+    } catch {
+      // index.html 이 없는 폴더가 대부분이다.
+    }
+  }
+
+  const byPath = new Map(nodes.map((node) => [node.path, node]));
+  for (const { dir, text } of sources)
+    for (const match of text.matchAll(/["'`]([^"'`\s]+\.[cm]?[jt]sx?)["'`]/g)) {
+      const raw = match[1].replace(/^\.\//, "");
+      const candidates = raw.startsWith("/")
+        ? [raw.slice(1), path.posix.join(dir, raw.slice(1))]
+        : [path.posix.normalize(path.posix.join(dir, raw)), path.posix.normalize(raw)];
+      const found = candidates.find((candidate) => filePaths.has(candidate));
+      const node = found ? byPath.get(found) : undefined;
+      if (node && !node.entryReason) node.entryReason = "설정에서 시작 파일로 지정";
+    }
+}
+
+/** 같은 두 파일 사이에 선이 여러 종류면 더 강한 관계 하나만 남긴다. */
+const relationRank: Record<EdgeRelation, number> = {
+  extends: 6,
+  implements: 5,
+  field: 4,
+  constructor: 3,
+  import: 2,
+  type: 1,
+};
+
+class EdgeCollector {
+  private readonly edges = new Map<string, CodeEdge>();
+
+  add(source: string, target: string, relation: EdgeRelation): void {
+    if (source === target) return;
+    const key = `${source}\0${target}`;
+    const existing = this.edges.get(key);
+    if (!existing || relationRank[relation] > relationRank[existing.relation])
+      this.edges.set(key, { source, target, relation });
+  }
+
+  list(): CodeEdge[] {
+    return [...this.edges.values()];
+  }
+}
+
+/** 문자열 안의 // 는 남기고 주석만 걷어낸다. */
+function stripComments(source: string): string {
+  return source.replace(
+    /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|(\/\/[^\n\r]*|\/\*[\s\S]*?\*\/)/g,
+    (matched, comment) => (comment ? "" : matched),
+  );
+}
+
+/** import type, export type, 또는 중괄호 안 이름이 전부 type 이면 타입 전용이다. */
+function isTypeOnlyClause(typeKeyword: string | undefined, clause: string | undefined): boolean {
+  if (typeKeyword) return true;
+  const braced = clause?.trim().match(/^\{([\s\S]*)\}$/);
+  if (!braced) return false;
+  const names = braced[1].split(",").map((name) => name.trim()).filter(Boolean);
+  return names.length > 0 && names.every((name) => name.startsWith("type "));
+}
+
+function collectScriptEdges(
+  nodes: AnalyzedCodeNode[],
+  contents: Map<string, string>,
+  filePaths: Set<string>,
+  aliasConfigs: AliasConfig[],
+  edges: EdgeCollector,
+): void {
+  for (const node of nodes) {
+    if (!/\.[jt]sx?$/.test(node.path)) continue;
+    const source = stripComments(contents.get(node.path) ?? "");
+    const imports = source.matchAll(
+      /(?:import|export)\s+(type\s+)?(?:([^'";]*?)\s+from\s+)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\)|import\(\s*['"]([^'"]+)['"]\s*\)/g,
+    );
+    const fromDir = path.posix.dirname(node.path);
+    for (const match of imports) {
+      const specifier = match[3] ?? match[4] ?? match[5];
+      const bases = specifier.startsWith(".")
+        ? [path.posix.normalize(path.posix.join(fromDir, specifier))]
+        : aliasCandidates(specifier, fromDir, aliasConfigs);
+      let target: string | undefined;
+      for (const base of bases) {
+        target = resolveFile(base, filePaths);
+        if (target) break;
+      }
+      if (!target) continue;
+      const typeOnly = match[3] !== undefined && isTypeOnlyClause(match[1], match[2]);
+      edges.add(node.id, target, typeOnly ? "type" : "import");
+    }
+  }
+}
+
+/** List<Foo>, Foo[], a.b.Foo 같은 표기에서 클래스 이름들만 뽑는다. */
+function typeNames(text: string): string[] {
+  return [...text.matchAll(/[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/g)]
+    .map((match) => match[0])
+    .filter((name) => /^[A-Z]/.test(name.split(".").pop() ?? ""));
+}
+
+/** 꺾쇠 바깥 이름과 꺾쇠 안 이름을 나눈다. JpaRepository<Company, Long> → 바깥 JpaRepository, 안 Company, Long */
+function splitGenerics(text: string): { outer: string; inner: string } {
+  let outer = "";
+  let inner = "";
+  let depth = 0;
+  for (const char of text) {
+    if (char === "<" || char === ">") {
+      depth = char === "<" ? depth + 1 : Math.max(0, depth - 1);
+      inner += " ";
+    } else if (depth === 0) outer += char;
+    else inner += char;
+  }
+  return { outer, inner };
+}
+
+/** extends 와 implements 뒤의 목록을 꺾쇠 안까지 포함해 끝까지 읽는다. */
+function splitHeritage(header: string): { extendsPart: string; implementsPart: string } {
+  const implementsAt = header.search(/\bimplements\b/);
+  const extendsAt = header.search(/\bextends\b/);
+  const cut = (from: number, to: number) => (from < 0 ? "" : header.slice(from, to < 0 || to < from ? undefined : to));
+  return {
+    extendsPart: cut(extendsAt, implementsAt).replace(/^extends/, ""),
+    implementsPart: cut(implementsAt, -1).replace(/^implements/, ""),
+  };
+}
+
+/**
+ * Java 는 import 에 더해 필드와 상속으로 협력이 드러난다.
+ * Spring 처럼 private final 필드에 인터페이스 타입을 꽂는 구조를 생성자 없이도 읽도록 필드를 본다.
+ * (Lombok @RequiredArgsConstructor 를 쓰면 생성자가 소스에 없다.)
+ */
+function collectJavaEdges(
+  nodes: AnalyzedCodeNode[],
+  contents: Map<string, string>,
+  edges: EdgeCollector,
+): void {
+  const javaNodes = nodes.filter((node) => node.path.endsWith(".java"));
+  const packages = new Map<string, string>();
+  const byQualifiedName = new Map<string, string>();
+  for (const node of javaNodes) {
+    const source = stripComments(contents.get(node.path) ?? "");
+    const packageName = source.match(/^\s*package\s+([\w.]+)\s*;/m)?.[1] ?? "";
+    const className = node.name.replace(/\.java$/, "");
+    packages.set(node.id, packageName);
+    byQualifiedName.set(packageName ? `${packageName}.${className}` : className, node.id);
+  }
+
+  for (const node of javaNodes) {
+    const source = stripComments(contents.get(node.path) ?? "");
+    const packageName = packages.get(node.id) ?? "";
+    const explicit = new Map<string, string>();
+    const wildcards: string[] = [];
+    for (const match of source.matchAll(/^\s*import\s+(static\s+)?([\w.]+?)(\.\*)?\s*;/gm)) {
+      if (match[1]) continue;
+      if (match[3]) {
+        wildcards.push(match[2]);
+        continue;
+      }
+      const target = byQualifiedName.get(match[2]);
+      if (!target) continue;
+      explicit.set(match[2].slice(match[2].lastIndexOf(".") + 1), target);
+      edges.add(node.id, target, "import");
+    }
+
+    const resolveSimple = (name: string): string | undefined =>
+      explicit.get(name) ??
+      byQualifiedName.get(packageName ? `${packageName}.${name}` : name) ??
+      wildcards.map((prefix) => byQualifiedName.get(`${prefix}.${name}`)).find(Boolean);
+    const resolve = (name: string): string | undefined => {
+      // NoticeService.NoticeChanged 같은 중첩 타입은 바깥 클래스 파일로 잇는다.
+      if (name.includes("."))
+        return byQualifiedName.get(name) ?? resolveSimple(name.slice(0, name.indexOf(".")));
+      return (
+        resolveSimple(name)
+      );
+    };
+
+    for (const header of source.matchAll(
+      /\b(?:class|interface|enum|record)\s+[A-Z][\w$]*\s*(?:<[^{]*?>)?\s*(?:\([^)]*\))?([^{;]*)\{/g,
+    )) {
+      const { extendsPart, implementsPart } = splitHeritage(header[1]);
+      for (const [part, relation] of [
+        [extendsPart, "extends"],
+        [implementsPart, "implements"],
+      ] as const) {
+        const { outer, inner } = splitGenerics(part);
+        for (const name of typeNames(outer)) {
+          const target = resolve(name);
+          if (target) edges.add(node.id, target, relation);
+          // UserDetailsService 처럼 프로젝트 밖 인터페이스를 구현한 빈은 프레임워크가 타입으로 찾아 쓴다.
+          else if (relation === "implements" && !node.entryReason && springBean.test(source))
+            node.entryReason = "프레임워크 인터페이스 구현";
+        }
+        // 제네릭 인자는 상속이 아니라 다루는 대상이다. Repository → Entity 같은 관계.
+        for (const name of typeNames(inner)) {
+          const target = resolve(name);
+          if (target) edges.add(node.id, target, "import");
+        }
+      }
+    }
+
+    for (const field of source.matchAll(
+      /^\s*(?:@[\w.]+(?:\([^)]*\))?\s+)*(?:private|protected|public)\s+(?!static\b)(?:final\s+)?([\w.]+(?:\s*<[^;=(){}]*>)?(?:\[\])*)\s+[a-z_$][\w$]*\s*(?:=[^;]*)?;/gm,
+    )) {
+      for (const name of typeNames(field[1])) {
+        const target = resolve(name);
+        if (target) edges.add(node.id, target, "field");
+      }
+    }
+
+    // 받은 값을 필드로 두지 않고 바로 쓰는 생성자 주입. (RaceWindow(TradeConcurrencyProperties properties) 처럼)
+    const className = node.name.replace(/\.java$/, "");
+    for (const constructor of source.matchAll(
+      new RegExp(`(?:public|protected|private)?\\s*\\b${className.replace(/\$/g, "\\$")}\\s*\\(((?:[^()]|\\([^()]*\\))*)\\)\\s*(?:throws[^{]*)?\\{`, "g"),
+    )) {
+      const parameters = constructor[1].replace(/@[\w.]+(?:\([^)]*\))?/g, "");
+      for (const parameter of parameters.split(",")) {
+        const type = parameter.trim().replace(/^final\s+/, "").split(/\s+/)[0] ?? "";
+        for (const name of typeNames(type)) {
+          const target = resolve(name);
+          if (target) edges.add(node.id, target, "constructor");
+        }
+      }
+    }
+
+    // 같은 패키지 타입은 import 없이 쓴다. 메서드 파라미터, 지역 변수, Foo.class 같은 나머지 사용을 잡는다.
+    const body = source
+      .replace(/^\s*(?:package|import)\s[^;]*;/gm, "")
+      .replace(/"(?:\\.|[^"\\\n])*"/g, '""');
+    for (const name of new Set(typeNames(body))) {
+      const target = resolve(name);
+      if (target) edges.add(node.id, target, "import");
+    }
+  }
+}
+
 export async function analyzeCodeMap(
   folderPath: string,
 ): Promise<CodeMapSnapshot> {
@@ -279,6 +572,7 @@ export async function analyzeCodeMap(
           y: 0,
           lineCount: source.split(/\r?\n/).length,
           modifiedAt: fileStat.mtime.toISOString(),
+          entryReason: detectEntryReason(relative, source),
         });
         contents.set(relative, source);
       } catch {
@@ -294,34 +588,11 @@ export async function analyzeCodeMap(
   nodes.sort((a, b) => a.path.localeCompare(b.path));
   const filePaths = new Set(nodes.map((node) => node.path));
   const aliasConfigs = await loadAliasConfigs(folderPath);
-  const edges: CodeEdge[] = [];
-  const seen = new Set<string>();
-  for (const node of nodes) {
-    if (!/\.[jt]sx?$/.test(node.path)) continue;
-    const source = contents.get(node.path) ?? "";
-    const imports = source.matchAll(
-      /(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\)|import\(\s*['"]([^'"]+)['"]\s*\)/g,
-    );
-    const fromDir = path.posix.dirname(node.path);
-    for (const match of imports) {
-      const specifier = match[1] ?? match[2] ?? match[3];
-      const bases = specifier.startsWith(".")
-        ? [path.posix.normalize(path.posix.join(fromDir, specifier))]
-        : aliasCandidates(specifier, fromDir, aliasConfigs);
-      let target: string | undefined;
-      for (const base of bases) {
-        target = resolveFile(base, filePaths);
-        if (target) break;
-      }
-      if (!target || target === node.id) continue;
-      const key = `${node.id}\0${target}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        edges.push({ source: node.id, target, relation: "import" });
-      }
-    }
-  }
-  return { nodes, edges, partial };
+  await markConfiguredEntries(folderPath, nodes, contents, filePaths);
+  const edges = new EdgeCollector();
+  collectScriptEdges(nodes, contents, filePaths, aliasConfigs, edges);
+  collectJavaEdges(nodes, contents, edges);
+  return { nodes, edges: edges.list(), partial };
 }
 
 export async function readCodePreview(
