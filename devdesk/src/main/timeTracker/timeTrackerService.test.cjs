@@ -96,3 +96,18 @@ test("paused time stays on the previous date after midnight", () => {
   assert.equal(tracker.snapshot("p1").totalSeconds, 0);
   assert.equal(store.getSeconds("p1", "2026-11-27"), 5);
 });
+
+test("다른 프로젝트를 측정 중이면 시작을 거절하고, 측정 중인 프로젝트는 그대로 둔다", () => {
+  const store = createStore();
+  let now = new Date(2026, 10, 27, 10, 0, 0).getTime();
+  const tracker = new TimeTrackerService(store, () => now);
+  tracker.start("p1");
+  now += 30_000;
+  assert.throws(() => tracker.start("p2"), /다른 프로젝트를 측정/);
+  assert.equal(tracker.activeProjectId(), "p1");
+  assert.equal(tracker.snapshot("p1").isRunning, true);
+  assert.equal(tracker.snapshot("p2").isRunning, false);
+  assert.equal(tracker.start("p1").isRunning, true, "같은 프로젝트는 다시 눌러도 그대로");
+  tracker.pause("p1");
+  assert.equal(tracker.start("p2").isRunning, true, "멈춘 뒤에는 다른 프로젝트를 시작할 수 있다");
+});

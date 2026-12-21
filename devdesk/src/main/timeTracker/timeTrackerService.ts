@@ -40,7 +40,9 @@ export class TimeTrackerService {
 
   start(projectId: string): TimeTrackerSnapshot {
     if (this.active?.projectId === projectId) return this.snapshot(projectId);
-    if (this.active) this.pause(this.active.projectId);
+    // 한 번에 한 프로젝트만 잰다. 다른 프로젝트를 말없이 멈추지 않고 거절한다.
+    if (this.active)
+      throw new Error("다른 프로젝트를 측정하고 있습니다. 그 프로젝트를 먼저 멈춰 주세요.");
     const startedAt = this.now();
     this.active = { projectId, startedAt, lastSavedAt: startedAt };
     return this.snapshot(projectId);

@@ -3,6 +3,7 @@ import type { TimeTrackerSnapshot } from "../../shared/types/timeTracker";
 
 export function useTimeTracker(projectId: string | undefined) {
   const [snapshot, setSnapshot] = useState<TimeTrackerSnapshot | null>(null);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const refresh = useCallback(async () => {
@@ -11,8 +12,12 @@ export function useTimeTracker(projectId: string | undefined) {
       return;
     }
     try {
-      const next = await window.devdesk.timeTracker.snapshot(projectId);
+      const [next, active] = await Promise.all([
+        window.devdesk.timeTracker.snapshot(projectId),
+        window.devdesk.timeTracker.active(),
+      ]);
       setSnapshot(next);
+      setActiveProjectId(active?.isRunning ? active.projectId : null);
       setError("");
     } catch (cause) {
       setError(
@@ -30,16 +35,18 @@ export function useTimeTracker(projectId: string | undefined) {
   }, [refresh]);
 
   const start = async () => {
-    if (!projectId) return;
+    if (!projectId || (activeProjectId && activeProjectId !== projectId)) return;
     try {
       setSnapshot(await window.devdesk.timeTracker.start(projectId));
       setError("");
     } catch (cause) {
       setError(
         cause instanceof Error
-          ? cause.message
+          ? // IPC 를 건너온 오류는 "Error invoking remote method ..." 가 앞에 붙는다.
+            cause.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "")
           : "시간 측정을 시작하지 못했습니다.",
       );
+      void refresh();
     }
   };
 
@@ -59,6 +66,9 @@ export function useTimeTracker(projectId: string | undefined) {
 
   return {
     snapshot: snapshot?.projectId === projectId ? snapshot : null,
+    /** 다른 프로젝트가 측정 중이면 그 프로젝트 id. 이 프로젝트의 시작 버튼을 막는 데 쓴다 */
+    blockedByProjectId:
+      activeProjectId && activeProjectId !== projectId ? activeProjectId : null,
     error,
     refresh,
     start,
