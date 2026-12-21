@@ -1,7 +1,7 @@
 import styles from "./Sidebar.module.css";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import type { RootState } from "../../app/store";
 import type { TimeTrackerSnapshot } from "../types/timeTracker";
 import { Icon } from "../components/ui";
@@ -43,7 +43,9 @@ function Sidebar() {
   return (
     <nav className={styles.sidebar}>
       <div className={styles.brand}>
-        <span className={styles.brandName}>DevDesk</span>
+        <Link to="/" className={styles.brandName}>
+          DevDesk
+        </Link>
         <span className={styles.version}>v0.1</span>
       </div>
       <div className={styles.navigation}>
