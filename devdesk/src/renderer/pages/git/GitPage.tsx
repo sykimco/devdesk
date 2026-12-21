@@ -72,25 +72,6 @@ function GitPage({ projectPath }: Props) {
         <CommitHistory branch={data.info.branch} commits={data.commits} />
         <ChangedFiles projectPath={projectPath} files={data.files} />
       </div>
-      <section className={styles.panel}>
-        <h2 className={styles.panelTitle}>
-          <img src="/icons/git/activity.svg" alt="" />
-          최근 커밋 활동
-        </h2>
-        {data.commits.length ? (
-          data.commits.slice(0, 5).map((commit) => (
-            <div className={styles.activityRow} key={commit.hash}>
-              <span>⑂</span>
-              <p title={commit.message}>
-                {commit.author}: {commit.message}
-              </p>
-              <small>{new Date(commit.date).toLocaleDateString("ko-KR")}</small>
-            </div>
-          ))
-        ) : (
-          <p className={styles.empty}>커밋 기록이 없습니다.</p>
-        )}
-      </section>
     </main>
   );
 }
