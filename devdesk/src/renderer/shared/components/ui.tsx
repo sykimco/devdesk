@@ -32,6 +32,8 @@ export function Icon({ name, size = 16 }: { name: string; size?: number }) {
     x: "M6 18L18 6M6 6l12 12",
     check: "M5 13l4 4L19 7",
     graph: "M4 20h16M4 20V8l8-4 8 4v12M8 20v-6h8v6",
+    pencil: "M4 20h4L19 9a2 2 0 00-3-3L5 17v3z",
+    pin: "M9 3h6m-3 0v7l4 4v2H8v-2l4-4V3zm0 13v5",
   };
   return (
     <svg
@@ -166,6 +168,17 @@ export function StatTile({
   );
 }
 
-export function EmptyState({ message }: { message: string }) {
-  return <div className={styles.emptyState}>{message}</div>;
+export function EmptyState({
+  message,
+  hint,
+}: {
+  message: string;
+  hint?: string;
+}) {
+  return (
+    <div className={styles.emptyState}>
+      <p className={styles.emptyStateMessage}>{message}</p>
+      {hint && <p className={styles.emptyStateHint}>{hint}</p>}
+    </div>
+  );
 }
