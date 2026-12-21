@@ -16,9 +16,7 @@ function TodoPage({ projectId }: Props) {
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("전체 상태");
-  const [sort, setSort] = useState("최신순");
+  const [showCompleted, setShowCompleted] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -62,13 +60,10 @@ function TodoPage({ projectId }: Props) {
   if (!currentProjectId)
     return <p className={styles.error}>프로젝트를 찾을 수 없습니다.</p>;
 
-  const visibleTodos = todos.filter(
-    (todo) =>
-      todo.text.toLowerCase().includes(search.toLowerCase()) &&
-      (statusFilter === "전체 상태" ||
-        (statusFilter === "완료" ? todo.done : !todo.done)),
-  );
-  if (sort === "오래된 순") visibleTodos.reverse();
+  // DB 는 최신순으로 주므로 등록순으로 뒤집는다. 추가해도 기존 항목이 밀리지 않는다.
+  const ordered = todos.slice().reverse();
+  const openTodos = ordered.filter((todo) => !todo.done);
+  const doneTodos = ordered.filter((todo) => todo.done);
   const completed = todos.filter((todo) => todo.done).length;
 
   const add = async () => {
@@ -157,205 +152,164 @@ function TodoPage({ projectId }: Props) {
     }
   };
 
+  const renderRow = (todo: TodoRecord) =>
+    editingId === todo.id ? (
+      <li className={styles.editingRow} key={todo.id}>
+        <form
+          className={styles.editForm}
+          onSubmit={(event) => void saveEdit(event)}
+        >
+          <input
+            autoFocus
+            aria-label="TODO 내용 수정"
+            required
+            value={editingText}
+            onChange={(event) => setEditingText(event.target.value)}
+            disabled={saving}
+          />
+          <SaveButton saving={saving} />
+          <button
+            className={styles.cancelButton}
+            type="button"
+            disabled={saving}
+            onClick={() => {
+              setEditingId(null);
+              setEditingText("");
+              setError("");
+            }}
+          >
+            취소
+          </button>
+        </form>
+      </li>
+    ) : (
+      <li className={styles.row} key={todo.id}>
+        <input
+          type="checkbox"
+          className={styles.checkbox}
+          aria-label={`${todo.text} 완료`}
+          checked={todo.done}
+          onChange={() => void toggle(todo)}
+        />
+        <span className={todo.done ? styles.textDone : styles.text}>
+          {todo.text}
+        </span>
+        <button
+          type="button"
+          className={styles.rowAction}
+          aria-label={`${todo.text} 수정`}
+          onClick={() => startEdit(todo)}
+        >
+          <Icon name="pencil" size={13} />
+        </button>
+        <button
+          type="button"
+          className={styles.rowAction}
+          aria-label={`${todo.text} 삭제`}
+          disabled={deletingId === todo.id}
+          onClick={() => void remove(todo)}
+        >
+          <Icon name="x" size={13} />
+        </button>
+        <span className={styles.date}>{todo.createdAt.slice(0, 10)}</span>
+      </li>
+    );
+
   return (
     <section className={styles.page} aria-busy={loading}>
-      <div className={styles.heading}>
+      <div className={styles.statRow}>
         <div>
-          <h2 className={styles.title}>TODO</h2>
+          <p className={styles.statLabel}>Open</p>
+          <p className={styles.statValue}>{todos.length - completed}</p>
+          <p className={styles.statSub}>개 남음</p>
+        </div>
+        <div>
+          <p className={styles.statLabel}>Done</p>
+          <p className={styles.statValue}>{completed}</p>
+          <p className={styles.statSub}>전체 {todos.length}개 중</p>
         </div>
       </div>
-      <div className={styles.summary}>
-        {[
-          ["전체 작업", todos.length],
-          ["미완료", todos.length - completed],
-          ["완료", completed],
-        ].map(([label, value]) => (
-          <div className={styles.summaryItem} key={label}>
-            <span>{label}</span>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
-      <div className={styles.toolbar}>
-        <input
-          className={styles.search}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="⌕  TODO 검색..."
-          aria-label="TODO 검색"
-        />
-        <select
-          className={styles.select}
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
-          aria-label="상태 필터"
-        >
-          <option>전체 상태</option>
-          <option>미완료</option>
-          <option>완료</option>
-        </select>
-        <select
-          className={styles.select}
-          value={sort}
-          onChange={(event) => setSort(event.target.value)}
-          aria-label="정렬"
-        >
-          <option>최신순</option>
-          <option>오래된 순</option>
-        </select>
-      </div>
+
       {error && (
         <p className={styles.error} role="alert">
           {error}
         </p>
       )}
-      <div className={styles.tableScroll}>
-        <div className={styles.table}>
-          <div className={`${styles.row} ${styles.tableHeader}`}>
-            <span>작업명</span>
-            <span>연결된 핵심 기능</span>
-            <span className={styles.statusColumn}>상태</span>
-            <span>등록일</span>
-            <span aria-label="삭제" />
-          </div>
-          {visibleTodos.map((todo) =>
-            editingId === todo.id ? (
-              <div className={styles.editingRow} key={todo.id}>
-                <input
-                  className={styles.editCheckbox}
-                  type="checkbox"
-                  aria-label={`${todo.text} 완료`}
-                  checked={todo.done}
-                  onChange={() => void toggle(todo)}
-                />
-                <form
-                  className={styles.editForm}
-                  onSubmit={(event) => void saveEdit(event)}
-                >
-                  <input
-                    autoFocus
-                    aria-label="TODO 내용 수정"
-                    required
-                    value={editingText}
-                    onChange={(event) => setEditingText(event.target.value)}
-                    disabled={saving}
-                  />
-                  <button
-                    className={styles.editSaveButton}
-                    type="submit"
-                    disabled={saving}
-                  >
-                    {saving ? "저장 중" : "저장"}
-                  </button>
-                  <button
-                    className={styles.editCancelButton}
-                    type="button"
-                    disabled={saving}
-                    onClick={() => {
-                      setEditingId(null);
-                      setEditingText("");
-                      setError("");
-                    }}
-                  >
-                    취소
-                  </button>
-                </form>
-              </div>
-            ) : (
-              <div
-                className={styles.row}
-                key={todo.id}
-                onClick={() => startEdit(todo)}
-              >
-                <div className={styles.taskCell}>
-                  <input
-                    type="checkbox"
-                    aria-label={`${todo.text} 완료`}
-                    checked={todo.done}
-                    onChange={() => void toggle(todo)}
-                    onClick={(event) => event.stopPropagation()}
-                  />
-                  <button type="button" className={styles.taskTextButton}>
-                    <strong
-                      className={todo.done ? styles.completed : undefined}
-                    >
-                      {todo.text}
-                    </strong>
-                  </button>
-                </div>
-                <span className={styles.milestone}>연결 없음</span>
-                <span className={styles.statusColumn}>
-                  <span
-                    className={`${styles.badge} ${todo.done ? styles.done : styles.waiting}`}
-                  >
-                    {todo.done ? "완료" : "미완료"}
-                  </span>
-                </span>
-                <span className={styles.due}>
-                  {todo.createdAt.slice(0, 10)}
-                </span>
-                <button
-                  type="button"
-                  className={styles.deleteButton}
-                  aria-label={`${todo.text} 삭제`}
-                  title="TODO 삭제"
-                  disabled={deletingId === todo.id}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    void remove(todo);
-                  }}
-                >
-                  <Icon name="x" size={14} />
-                </button>
-              </div>
-            ),
-          )}
-          {isAdding ? (
-            <form
-              className={styles.addForm}
-              onSubmit={(event) => {
-                event.preventDefault();
-                void add();
-              }}
-            >
-              <input
-                autoFocus
-                value={newText}
-                onChange={(event) => setNewText(event.target.value)}
-                placeholder="새 작업 입력..."
-                aria-label="새 TODO"
-                required
-                disabled={saving}
-              />
-              <button
-                type="button"
-                className={styles.cancelButton}
-                onClick={() => {
-                  setIsAdding(false);
-                  setNewText("");
-                }}
-                disabled={saving}
-              >
-                취소
-              </button>
-              <SaveButton saving={saving} />
-            </form>
-          ) : (
-            <div className={styles.addRow}>
-              <AddRowButton
-                label="TODO"
-                onClick={() => {
-                  setError("");
-                  setEditingId(null);
-                  setIsAdding(true);
-                }}
-              />
-            </div>
-          )}
 
-          {loading && <p className={styles.empty}>TODO를 불러오는 중...</p>}
-        </div>
+      <div className={styles.block}>
+        <ul className={styles.list}>
+          {openTodos.map(renderRow)}
+          {!loading && openTodos.length === 0 && (
+            <li className={styles.empty}>남은 할 일이 없습니다.</li>
+          )}
+        </ul>
+
+        {isAdding ? (
+          <form
+            className={styles.addForm}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void add();
+            }}
+          >
+            <input
+              autoFocus
+              value={newText}
+              onChange={(event) => setNewText(event.target.value)}
+              placeholder="새 작업 입력"
+              aria-label="새 TODO"
+              required
+              disabled={saving}
+            />
+            <SaveButton saving={saving} />
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={() => {
+                setIsAdding(false);
+                setNewText("");
+              }}
+              disabled={saving}
+            >
+              취소
+            </button>
+          </form>
+        ) : (
+          <div className={styles.addRow}>
+            <AddRowButton
+              label="TODO 추가"
+              onClick={() => {
+                setError("");
+                setEditingId(null);
+                setIsAdding(true);
+              }}
+            />
+          </div>
+        )}
       </div>
+
+      {doneTodos.length > 0 && (
+        <div className={styles.blockLast}>
+          <button
+            type="button"
+            className={styles.completedHead}
+            aria-expanded={showCompleted}
+            onClick={() => setShowCompleted((value) => !value)}
+          >
+            <Icon
+              name={showCompleted ? "chevronDown" : "chevronRight"}
+              size={12}
+            />
+            <span className={styles.completedTitle}>Completed</span>
+            <span className={styles.completedCount}>{doneTodos.length}</span>
+          </button>
+          {showCompleted && (
+            <ul className={styles.list}>{doneTodos.map(renderRow)}</ul>
+          )}
+        </div>
+      )}
+
+      {loading && <p className={styles.empty}>TODO를 불러오는 중...</p>}
     </section>
   );
 }
