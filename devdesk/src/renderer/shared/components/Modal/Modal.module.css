@@ -1,0 +1,39 @@
+@reference '../../../styles/index.css';
+
+.backdrop {
+  @apply fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6;
+}
+
+.panel {
+  @apply max-h-full max-w-full overflow-auto rounded-lg border border-[#27272a] bg-[#111116] p-5 text-zinc-200 outline-none;
+}
+
+.head {
+  @apply flex items-start justify-between gap-3;
+}
+
+.title {
+  @apply text-[15px] font-medium text-zinc-100;
+}
+
+.close {
+  @apply -mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded text-zinc-500 transition-colors hover:bg-[#18181b] hover:text-zinc-200;
+}
+
+.body {
+  @apply mt-1.5 text-[12px] leading-relaxed text-zinc-400;
+}
+
+.footer {
+  @apply mt-5 flex justify-end gap-2;
+}
+
+/* 모달 안 버튼. 다른 화면 버튼과 같은 모양 */
+.button,
+.primary {
+  @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#27272a] px-3.5 py-[7px] text-[12px] text-zinc-400 transition-colors hover:bg-[#18181b] hover:text-zinc-200;
+}
+
+.primary {
+  @apply border-[#22d3ee] text-[#22d3ee] hover:bg-[#22d3ee14] hover:text-[#22d3ee] disabled:cursor-not-allowed disabled:border-[#27272a] disabled:text-zinc-600 disabled:hover:bg-transparent;
+}
