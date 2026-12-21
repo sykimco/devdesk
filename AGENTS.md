@@ -58,7 +58,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
     │       ├── app/              # router.tsx, store.ts, App.tsx
     │       ├── features/         # Redux 슬라이스 (projects, plans, time-tracker)
     │       ├── pages/            # 기능별 화면
-    │       ├── shared/           # 공통 컴포넌트, 타입
+    │       ├── shared/           # 공통 컴포넌트, 훅, 유틸, 타입
     │       └── styles/           # tokens.css, global.css, palette.ts
     └── forge.config.ts
 ```
@@ -123,7 +123,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
 
 - 라우트는 `src/renderer/app/router.tsx` 에만 정의한다. `createHashRouter` 를 쓴다.
   **없는 경로로 `navigate()` 하지 않는다.** 현재 경로는
-  `/`, `/projects`, `/projects/new`, `/projects/:id`, `/projects/:id/plan/new`,
+  `/`, `/projects`, `/projects/new`, `/projects/:id`,
   `/time-tracker`, `/sessions`, `/search` 뿐이다.
 - 프로젝트 상세의 하위 화면은 라우트가 아니라 `?tab=` 쿼리 파라미터다.
   탭 키: `overview`, `plan`, `todo`, `time-tracker`, `git`, `codemap`.
@@ -158,7 +158,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   기존 테스트 파일의 상단 규약을 그대로 따른다.
 - 외부 입력을 다루는 코드(분석기, 파서, 마이그레이션)는 합성 프로젝트를 만들어 검증한다.
 - 수정한 영역의 테스트를 만들고 실행한다. 환경 제약으로 못 돌리면 그 사실을 그대로 보고한다.
-- 현재 48개가 통과한다. 이 수가 줄면 이유를 보고한다.
+- 현재 55개가 통과한다. 이 수가 줄면 이유를 보고한다.
 
 ## 11. 알려진 상태
 
