@@ -27,6 +27,12 @@ export function Icon({ name, size = 16 }: { name: string; size?: number }) {
     plus: "M12 4v16m8-8H4",
     chevronRight: "M9 18l6-6-6-6",
     chevronDown: "M6 9l6 6 6-6",
+    chevronUp: "M6 15l6-6 6 6",
+    chevronLeft: "M15 18l-6-6 6-6",
+    refresh:
+      "M4 4v6h6M20 20v-6h-6M5.6 15a7 7 0 0011.8 2.4L20 14M18.4 9A7 7 0 006.6 6.6L4 10",
+    fileOff:
+      "M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zm0 0v5h5M4 4l16 16",
     external:
       "M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14",
     x: "M6 18L18 6M6 6l12 12",
