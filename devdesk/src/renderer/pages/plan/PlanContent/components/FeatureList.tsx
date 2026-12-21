@@ -260,7 +260,6 @@ function FeatureList({
                 <th>기능</th>
                 <th>상태</th>
                 <th>진행률</th>
-                <th>연결된 TODO</th>
                 <th>버전</th>
               </tr>
             </thead>
@@ -356,7 +355,6 @@ function FeatureList({
                         <small>{progress}%</small>
                       </div>
                     </td>
-                    <td className={styles.pendingData}>연동 예정</td>
                     <td>
                       {mode === "edit" ? (
                         <select

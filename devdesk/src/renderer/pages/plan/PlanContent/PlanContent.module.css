@@ -284,11 +284,6 @@
   color: #d4def0;
   font-size: 10px;
 }
-.pendingData {
-  color: #8495ae !important;
-  font-size: 10px !important;
-  white-space: nowrap;
-}
 .versionBadge {
   display: inline-block;
   padding: 5px 9px;

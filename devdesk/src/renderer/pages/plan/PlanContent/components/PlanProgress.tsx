@@ -52,13 +52,6 @@ function PlanProgress({ items }: PlanProgressProps) {
               <small>개 기능</small>
             </dd>
           </div>
-          <div>
-            <dd>
-              <strong>—</strong>
-              <span>연결된 TODO</span>
-              <small>연동 예정</small>
-            </dd>
-          </div>
         </dl>
       </div>
     </section>
