@@ -158,16 +158,16 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   기존 테스트 파일의 상단 규약을 그대로 따른다.
 - 외부 입력을 다루는 코드(분석기, 파서, 마이그레이션)는 합성 프로젝트를 만들어 검증한다.
 - 수정한 영역의 테스트를 만들고 실행한다. 환경 제약으로 못 돌리면 그 사실을 그대로 보고한다.
-- 현재 9개 파일 34개가 통과한다. 이 수가 줄면 이유를 보고한다.
+- 현재 48개가 통과한다. 이 수가 줄면 이유를 보고한다.
 
 ## 11. 알려진 상태
 
 작업 전에 알아야 할 현재 상태다. 고칠 때 이 목록도 갱신한다.
 
 - `SearchPage.tsx` 는 아직 `shared/data/mockData.ts` 를 쓴다. 실제 데이터로 바꿔야 한다.
+  `mockData.ts` 를 쓰는 마지막 화면이다.
 - `package.json` 의 `description` 이 Electron Forge 템플릿 기본값이다.
-- `GitSnapshot.tsx` 와 `LinkedTodosModal.tsx` 에 `no-irregular-whitespace` 오류 6건이 있어
-  `npm run lint` 가 실패한다.
+- `npm run lint` 는 통과한다. 경고 10건은 남아 있다.
 - CI 가 없다.
 - 데이터맵 기능은 제거됐다. 되살리려면 커밋 이력을 참고한다.
 
