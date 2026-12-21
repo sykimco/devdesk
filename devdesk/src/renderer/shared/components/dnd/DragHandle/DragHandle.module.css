@@ -1,0 +1,9 @@
+@reference '../../../../styles/index.css';
+
+.handle {
+  @apply inline-flex shrink-0 cursor-grab text-zinc-600 transition-colors hover:text-zinc-300 active:cursor-grabbing;
+}
+
+.handleDisabled {
+  @apply inline-flex shrink-0 text-zinc-800;
+}
