@@ -155,6 +155,36 @@ export class ProjectRepository {
     return { ok: true };
   }
 
+  /**
+   * 고정 한도가 찼을 때, 고정된 프로젝트 하나를 풀고 다른 하나를 고정한다.
+   * 두 단계를 한 트랜잭션으로 묶어서, 풀기만 되고 고정은 실패해 고정이 하나 사라지는 일이 없게 한다.
+   */
+  swapPinned(unpinProjectId: string, pinProjectId: string): void {
+    if (unpinProjectId === pinProjectId)
+      throw new Error("같은 프로젝트끼리는 바꿀 수 없습니다.");
+    const pinnedAt = (id: string) =>
+      this.db.prepare("SELECT pinned_at FROM projects WHERE id = ?").get(id) as unknown as
+        | { pinned_at: string | null }
+        | undefined;
+    const unpinTarget = pinnedAt(unpinProjectId);
+    const pinTarget = pinnedAt(pinProjectId);
+    if (!unpinTarget || !pinTarget) throw new Error("등록된 프로젝트를 찾을 수 없습니다.");
+    if (!unpinTarget.pinned_at) throw new Error("고정되지 않은 프로젝트는 풀 수 없습니다.");
+    if (pinTarget.pinned_at) return;
+
+    this.db.exec("BEGIN");
+    try {
+      this.db.prepare("UPDATE projects SET pinned_at = NULL WHERE id = ?").run(unpinProjectId);
+      this.db
+        .prepare("UPDATE projects SET pinned_at = ? WHERE id = ?")
+        .run(new Date().toISOString(), pinProjectId);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
   createTodo(input: CreateTodoInput): string {
     const projectId = input.projectId.trim();
     const text = input.text.trim();
