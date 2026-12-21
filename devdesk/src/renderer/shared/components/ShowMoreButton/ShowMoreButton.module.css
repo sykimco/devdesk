@@ -1,0 +1,5 @@
+@reference '../../../styles/index.css';
+
+.button {
+  @apply mt-3 inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-zinc-600 transition-colors hover:text-zinc-300;
+}
