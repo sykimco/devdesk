@@ -5,7 +5,6 @@ import type {
   PlanSnapshot,
   UpdatePlanItemInput,
   UpdatePlanVersionInput,
-  CreatePlanInput,
 } from "../../shared/types/plan";
 
 interface ProjectPlanState {
@@ -27,14 +26,6 @@ export const fetchPlan = createAsyncThunk(
   async (projectId: string) => {
     const data = await window.devdesk.plans.list(projectId);
     return { projectId, data };
-  },
-);
-
-export const createPlan = createAsyncThunk(
-  "plans/create",
-  async (input: CreatePlanInput) => {
-    const data = await window.devdesk.plans.create(input);
-    return { projectId: input.projectId, data };
   },
 );
 
@@ -169,16 +160,6 @@ export const planSlice = createSlice({
           status: "failed",
           data: state.byProject[projectId]?.data ?? null,
           error: action.error.message ?? "계획을 불러오지 못했습니다.",
-        };
-      })
-
-      .addCase(createPlan.fulfilled, (state, action) => {
-        const { projectId, data } = action.payload;
-
-        state.byProject[projectId] = {
-          status: "succeeded",
-          data,
-          error: null,
         };
       });
   },

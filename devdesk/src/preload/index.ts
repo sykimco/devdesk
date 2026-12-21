@@ -6,10 +6,8 @@ import type {
 } from "../main/database/projectRepository";
 
 import type {
-  CreatePlanInput,
   CreatePlanVersionInput,
   CreatePlanItemInput,
-  PlanSnapshot,
   UpdatePlanVersionInput,
   UpdatePlanItemInput,
 } from "../renderer/shared/types/plan";
@@ -18,7 +16,6 @@ import type {
   DailyWorkTime,
   TimeTrackerSnapshot,
 } from "../renderer/shared/types/timeTracker";
-
 
 contextBridge.exposeInMainWorld("devdesk", {
   timeTracker: {
@@ -50,7 +47,7 @@ contextBridge.exposeInMainWorld("devdesk", {
 
     codeMap: (folderPath: string) =>
       ipcRenderer.invoke("project:code-map", folderPath),
-    
+
     codePreview: (folderPath: string, relativePath: string) =>
       ipcRenderer.invoke("project:code-preview", folderPath, relativePath),
   },
@@ -94,9 +91,6 @@ contextBridge.exposeInMainWorld("devdesk", {
 
   plans: {
     list: (projectId: string) => ipcRenderer.invoke("plan:list", projectId),
-
-    create: (input: CreatePlanInput): Promise<PlanSnapshot> =>
-      ipcRenderer.invoke("plan:create", input),
 
     createVersion: (input: CreatePlanVersionInput): Promise<string> =>
       ipcRenderer.invoke("plan:create-version", input),

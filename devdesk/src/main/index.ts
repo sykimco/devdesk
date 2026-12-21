@@ -16,7 +16,6 @@ import { DailyWorkTimeRepository } from "./database/dailyWorkTimeRepository";
 import { TimeTrackerService } from "./timeTracker/timeTrackerService";
 import type { SetPinnedResult } from "./database/projectRepository";
 import type {
-  CreatePlanInput,
   CreatePlanVersionInput,
   CreatePlanItemInput,
   UpdatePlanVersionInput,
@@ -42,14 +41,13 @@ const createWindow = (): void => {
     },
   });
 
-
   mainWindow.once("ready-to-show", () => {
     mainWindow.show();
   });
 
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     void mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
-    mainWindow.webContents.openDevTools({mode:"right"});
+    mainWindow.webContents.openDevTools({ mode: "right" });
   } else {
     void mainWindow.loadFile(
       path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
@@ -173,10 +171,6 @@ void app.whenReady().then(() => {
 
   ipcMain.handle("plan:list", (_event, projectId: string) => {
     return planRepository.list(projectId);
-  });
-
-  ipcMain.handle("plan:create", (_event, input: CreatePlanInput) => {
-    return planRepository.createPlan(input);
   });
 
   ipcMain.handle(

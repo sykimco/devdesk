@@ -1,5 +1,5 @@
-export type PlanStatus = 'planned' | 'in_progress' | 'completed';
-export type PlanPriority = 'high' | 'medium' | 'low';
+export type PlanStatus = "planned" | "in_progress" | "completed";
+export type PlanPriority = "high" | "medium" | "low";
 
 export interface PlanVersion {
   id: string;
@@ -56,22 +56,4 @@ export interface CreatePlanItemInput {
 
 export interface UpdatePlanItemInput extends CreatePlanItemInput {
   id: string;
-}
-
-export interface CreatePlanInput {
-  projectId: string;
-  milestones: {
-    clientId: string;
-    name: string;
-    version: string;
-    goal: string;
-    targetDate: string | null;
-    sortOrder: number;
-  }[];
-  items: {
-    name: string;
-    description: string;
-    milestoneClientId: string;
-    sortOrder: number;
-  }[];
 }
