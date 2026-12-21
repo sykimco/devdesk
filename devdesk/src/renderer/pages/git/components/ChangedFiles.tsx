@@ -1,6 +1,28 @@
 import { useEffect, useState } from "react";
+import { ShowMoreButton } from "../../../shared/components/ShowMoreButton/ShowMoreButton";
 import type { GitChangedFile } from "../../../shared/types/git";
 import styles from "../GitPage.module.css";
+
+const VISIBLE = 10;
+
+/** Git porcelain 상태 코드에서 한 글자 표식을 만든다. */
+function changeMark(status: string): { mark: string; tone: string } {
+  const code = status.trim();
+  if (code.startsWith("?")) return { mark: "?", tone: styles.toneMuted };
+  if (code.includes("A")) return { mark: "A", tone: styles.toneAdded };
+  if (code.includes("D")) return { mark: "D", tone: styles.toneDeleted };
+  if (code.includes("R")) return { mark: "R", tone: styles.toneRenamed };
+  return { mark: "M", tone: styles.toneModified };
+}
+
+/** diff 한 줄의 종류를 가른다. 머리말과 추가, 삭제를 색으로 구분한다. */
+function diffLineClass(line: string): string {
+  if (line.startsWith("@@")) return styles.diffHunk;
+  if (line.startsWith("+++") || line.startsWith("---")) return styles.diffMeta;
+  if (line.startsWith("+")) return styles.diffAdded;
+  if (line.startsWith("-")) return styles.diffDeleted;
+  return styles.diffContext;
+}
 
 function ChangedFiles({
   projectPath,
@@ -10,8 +32,11 @@ function ChangedFiles({
   files: GitChangedFile[];
 }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [diff, setDiff] = useState("");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
   const selectedPath = files.some((file) => file.path === selected)
     ? selected
     : files[0]?.path;
@@ -22,19 +47,22 @@ function ChangedFiles({
       return;
     }
     let active = true;
-    setDiff("Diff를 불러오는 중입니다.");
+    setLoading(true);
     setError("");
     window.devdesk.git.fileDiff(projectPath, selectedPath).then(
       (result) => {
-        if (active) setDiff(result);
+        if (!active) return;
+        setDiff(result);
+        setLoading(false);
       },
       (reason: unknown) => {
-        if (active)
-          setError(
-            reason instanceof Error
-              ? reason.message
-              : "Diff를 불러오지 못했습니다.",
-          );
+        if (!active) return;
+        setError(
+          reason instanceof Error
+            ? reason.message
+            : "Diff를 불러오지 못했습니다.",
+        );
+        setLoading(false);
       },
     );
     return () => {
@@ -42,55 +70,80 @@ function ChangedFiles({
     };
   }, [projectPath, selectedPath]);
 
-  return (
-    <section className={styles.panel}>
-      <div className={styles.changeTabs}>
-        <button className={styles.activeTab}>
-          변경된 파일 ({files.length})
-        </button>
+  if (files.length === 0) {
+    return (
+      <div className={styles.splitGrid}>
+        <div>
+          <div className={styles.blockHead}>
+            <h2 className={styles.blockTitle}>Changes</h2>
+          </div>
+          <p className={styles.empty}>커밋하지 않은 변경이 없습니다.</p>
+        </div>
       </div>
-      {files.length === 0 ? (
-        <p className={styles.empty}>변경된 파일이 없습니다.</p>
-      ) : (
-        <div className={styles.fileLayout}>
-          <div className={styles.fileList}>
-            {files.map((file) => (
+    );
+  }
+
+  return (
+    <div className={styles.splitGrid}>
+      <div>
+        <div className={styles.blockHead}>
+          <h2 className={styles.blockTitle}>Changes</h2>
+          <span className={styles.blockMeta}>{files.length} files</span>
+        </div>
+        <div className={styles.fileList}>
+          {(expanded ? files : files.slice(0, VISIBLE)).map((file) => {
+            const { mark, tone } = changeMark(file.status);
+            return (
               <button
                 key={file.path}
-                onClick={() => setSelected(file.path)}
+                type="button"
                 className={
-                  file.path === selectedPath ? styles.selectedFile : undefined
+                  file.path === selectedPath
+                    ? styles.fileItemActive
+                    : styles.fileItem
                 }
+                aria-pressed={file.path === selectedPath}
+                onClick={() => setSelected(file.path)}
               >
-                <span className={styles.fileIcon}>▤</span>
-                <span title={file.path}>{file.path}</span>
-                <b
-                  className={
-                    file.status.includes("A") || file.status === "??"
-                      ? styles.addedLabel
-                      : styles.modifiedLabel
-                  }
-                >
-                  {file.status}
-                </b>
+                <span className={`${styles.fileMark} ${tone}`}>{mark}</span>
+                <span className={styles.filePath} title={file.path}>
+                  {file.path}
+                </span>
               </button>
+            );
+          })}
+        </div>
+        <ShowMoreButton
+          expanded={expanded}
+          hiddenCount={files.length - VISIBLE}
+          onToggle={() => setExpanded((value) => !value)}
+        />
+      </div>
+
+      <div>
+        <div className={styles.blockHead}>
+          <h2 className={styles.blockTitle}>Diff</h2>
+          <span className={styles.blockMeta} title={selectedPath ?? ""}>
+            {selectedPath?.split("/").pop()}
+          </span>
+        </div>
+        {error ? (
+          <p className={styles.empty} role="alert">
+            {error}
+          </p>
+        ) : loading ? (
+          <p className={styles.empty}>Diff를 불러오는 중입니다.</p>
+        ) : (
+          <div className={styles.diffBox}>
+            {diff.split("\n").map((line, index) => (
+              <div key={index} className={diffLineClass(line)}>
+                {line || "\u00a0"}
+              </div>
             ))}
           </div>
-          <div className={styles.diffPanel}>
-            <div className={styles.diffHeader}>
-              <strong>{selectedPath}</strong>
-            </div>
-            {error ? (
-              <p className={styles.empty} role="alert">
-                {error}
-              </p>
-            ) : (
-              <pre className={styles.rawDiff}>{diff}</pre>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
+        )}
+      </div>
+    </div>
   );
 }
 

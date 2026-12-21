@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { GitDashboard } from "../../shared/types/git";
-import GitOverview from "./components/GitOverview";
+import GitSummary from "./components/GitSummary";
 import CommitHistory from "./components/CommitHistory";
 import ChangedFiles from "./components/ChangedFiles";
 import styles from "./GitPage.module.css";
@@ -46,8 +46,10 @@ function GitPage({ projectPath }: Props) {
 
   if (loading)
     return (
-      <main className={styles.page} role="status">
-        Git 정보를 불러오는 중입니다.
+      <main className={styles.page}>
+        <p className={styles.empty} role="status">
+          Git 정보를 불러오는 중입니다.
+        </p>
       </main>
     );
   if (error)
@@ -59,19 +61,17 @@ function GitPage({ projectPath }: Props) {
   if (!data?.info.isRepo || !projectPath)
     return (
       <main className={styles.page}>
-        <section className={styles.panel} role="status">
-          Git이 연결되어 있지 않습니다.
-        </section>
+        <p className={styles.empty} role="status">
+          이 폴더는 Git 저장소가 아닙니다.
+        </p>
       </main>
     );
 
   return (
     <main className={styles.page}>
-      <GitOverview data={data} />
-      <div className={styles.middleGrid}>
-        <CommitHistory branch={data.info.branch} commits={data.commits} />
-        <ChangedFiles projectPath={projectPath} files={data.files} />
-      </div>
+      <GitSummary data={data} />
+      <ChangedFiles projectPath={projectPath} files={data.files} />
+      <CommitHistory commits={data.commits} totalCommits={data.totalCommits} />
     </main>
   );
 }
