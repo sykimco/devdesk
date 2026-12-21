@@ -1,0 +1,156 @@
+@reference '../../../../styles/index.css';
+
+.group {
+  @apply border-b border-[#1f1f24] px-0.5 py-5 last:border-b-0;
+}
+
+/* ── 제목 줄 ──────────────────────────────── */
+
+.head {
+  @apply flex items-baseline gap-2.5;
+}
+
+.toggle {
+  @apply self-center text-zinc-600 transition-colors hover:text-zinc-300;
+}
+
+.version {
+  @apply text-[13px] text-[#22d3ee];
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.name {
+  @apply text-sm text-zinc-200;
+}
+
+.badge {
+  @apply rounded border border-[#1f1f24] px-1.5 py-px text-[10px];
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.editButton {
+  @apply self-center text-zinc-700 transition-colors hover:text-zinc-300;
+}
+
+.meta {
+  @apply ml-auto text-[10px] text-zinc-600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── 상태 색 ──────────────────────────────── */
+
+.planned {
+  @apply text-zinc-500;
+}
+
+.in_progress {
+  @apply text-[#fbbf24];
+}
+
+.completed {
+  @apply text-[#4ade80];
+}
+
+/* ── 진행 막대 ────────────────────────────── */
+
+.track {
+  @apply my-3 h-0.5 overflow-hidden rounded-sm bg-[#18181b];
+}
+
+.fill {
+  @apply h-full bg-current;
+}
+
+/* ── 목록 ─────────────────────────────────── */
+
+.list {
+  @apply flex flex-col gap-2.5;
+}
+
+.row {
+  @apply flex items-center gap-2.5;
+}
+
+.rowDragging {
+  @apply flex items-center gap-2.5 opacity-40;
+}
+
+.dot {
+  @apply h-1.5 w-1.5 shrink-0 rounded-full bg-current;
+}
+
+.dot.planned {
+  @apply border border-[#3f3f46] bg-transparent;
+}
+
+.item {
+  @apply text-[13px] text-zinc-200;
+}
+
+.itemDone {
+  @apply text-[13px] text-zinc-500 line-through;
+}
+
+.itemMeta {
+  @apply text-[10px] text-zinc-600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.emptyRow {
+  @apply text-xs text-zinc-600;
+}
+
+/* ── 편집 ─────────────────────────────────── */
+
+.editHead {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.versionInput {
+  @apply w-16 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.nameInput {
+  @apply min-w-0 flex-1 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200;
+}
+
+.dateInput {
+  @apply rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.statusSelect {
+  @apply shrink-0 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-400;
+}
+
+.editActions {
+  @apply ml-auto flex gap-1.5;
+}
+
+.saveButton {
+  @apply shrink-0 rounded border border-[#22d3ee] px-3 py-1 text-xs text-[#22d3ee];
+}
+
+.cancelButton {
+  @apply shrink-0 rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-400 transition-colors hover:text-zinc-200;
+}
+
+.deleteButton {
+  @apply shrink-0 text-zinc-600 transition-colors hover:text-[#f87171];
+}
+
+/* ── 추가 ─────────────────────────────────── */
+
+.addForm {
+  @apply mt-3 flex items-center gap-2;
+}
+
+.addButton {
+  @apply mt-3 inline-flex items-center gap-1.5 text-xs text-zinc-600 transition-colors hover:text-zinc-300;
+}
+
+/* 아이콘과 글자가 한 줄에 놓이도록 flex 를 준다. */
+.outlineButton {
+  @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-400 transition-colors hover:text-zinc-200;
+}
