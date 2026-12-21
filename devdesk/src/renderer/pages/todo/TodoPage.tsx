@@ -196,14 +196,6 @@ function TodoPage({ projectId }: Props) {
         </select>
         <select
           className={styles.select}
-          aria-label="마일스톤 필터"
-          defaultValue="마일스톤 미연결"
-          disabled
-        >
-          <option>마일스톤 미연결</option>
-        </select>
-        <select
-          className={styles.select}
           value={sort}
           onChange={(event) => setSort(event.target.value)}
           aria-label="정렬"
