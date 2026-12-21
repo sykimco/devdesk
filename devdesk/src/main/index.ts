@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog } from "electron";
+import { app, BrowserWindow, ipcMain, dialog, Menu } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 import { initDatabase } from "./database/db";
@@ -58,6 +58,10 @@ const createWindow = (): void => {
 };
 
 void app.whenReady().then(() => {
+  if (!MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+    Menu.setApplicationMenu(null);
+  }
+
   const db = initDatabase();
 
   const projectRepository = new ProjectRepository(db);
