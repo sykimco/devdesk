@@ -3,6 +3,7 @@ import path from "node:path";
 import started from "electron-squirrel-startup";
 import { initDatabase } from "./database/db";
 import { ProjectRepository } from "./database/projectRepository";
+import { SettingsRepository } from "./database/settingsRepository";
 import {
   inspectGit,
   readGitDashboard,
@@ -60,6 +61,7 @@ void app.whenReady().then(() => {
   const db = initDatabase();
 
   const projectRepository = new ProjectRepository(db);
+  const settingsRepository = new SettingsRepository(db);
   const planRepository = new PlanRepository(db);
   const timeTracker = new TimeTrackerService(new DailyWorkTimeRepository(db));
 
@@ -107,6 +109,14 @@ void app.whenReady().then(() => {
 
   ipcMain.handle("project:create", (_event, input) => {
     return projectRepository.createProject(input);
+  });
+
+  ipcMain.handle("settings:get-daily-goal", (): number => {
+    return settingsRepository.getDailyGoalMinutes();
+  });
+
+  ipcMain.handle("settings:set-daily-goal", (_event, minutes: number): void => {
+    settingsRepository.setDailyGoalMinutes(minutes);
   });
 
   ipcMain.handle("project:list", () => {

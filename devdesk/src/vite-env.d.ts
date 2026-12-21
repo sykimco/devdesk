@@ -47,6 +47,11 @@ declare global {
         ) => Promise<SetPinnedResult>;
       };
 
+      settings: {
+        getDailyGoal: () => Promise<number>;
+        setDailyGoal: (minutes: number) => Promise<void>;
+      };
+
       dialogs: {
         selectFolder: () => Promise<string | null>;
       };

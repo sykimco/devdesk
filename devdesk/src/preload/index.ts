@@ -55,6 +55,13 @@ contextBridge.exposeInMainWorld("devdesk", {
       ipcRenderer.invoke("project:code-preview", folderPath, relativePath),
   },
 
+  settings: {
+    getDailyGoal: (): Promise<number> =>
+      ipcRenderer.invoke("settings:get-daily-goal"),
+    setDailyGoal: (minutes: number): Promise<void> =>
+      ipcRenderer.invoke("settings:set-daily-goal", minutes),
+  },
+
   dialogs: {
     selectFolder: (): Promise<string | null> =>
       ipcRenderer.invoke("dialog:select-folder"),
