@@ -19,10 +19,10 @@ Git 변경 현황을 기록한다.
 
 **핵심 시나리오**
 1. 새 프로젝트에서 분석할 로컬 폴더를 고른다.
-2. 프로젝트 상세의 Code Map 탭에서 전체 뷰로 파일 관계를 본다.
-3. 파일이 많으면 모듈 뷰로 폴더 단위로 묶는다.
-4. 탐색기에서 파일 하나를 고르면 집중 뷰로 바뀌고, 그 파일을 참조하는 쪽이 강조된다.
-5. 노드를 누르면 해당 파일 앞부분을 읽는다.
+2. 프로젝트 상세의 Health 탭에서 검사 결과(순환 참조, 규칙 위반, 안 쓰는 파일)를 본다.
+3. 항목을 누르면 그 문제에 걸린 파일만 그래프로 보고, 문제 선은 빨갛게 강조된다.
+4. 파일을 누르거나 찾으면 그 파일을 고쳤을 때 영향받을 수 있는 파일을 본다.
+5. 규칙(예: controller ↛ repository)을 프로젝트별로 추가한다. 폴더 구조 보기로 전체를 폴더 단위로 본다.
 6. Plan, TODO, Git 탭에서 기록하고 상단에서 작업 시간을 측정한다.
 
 ## 2. 명령어
@@ -110,9 +110,11 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
 - `node:sqlite` 의 `DatabaseSync` 를 쓴다. 파일 위치는 `app.getPath("userData")/devdesk.sqlite`.
 - 스키마의 단일 기준은 `src/main/database/db.ts` 의 `initDatabase()` 다.
   모든 테이블은 `CREATE TABLE IF NOT EXISTS` 로 만든다.
-- 현재 테이블 7개: `projects`, `project_features`, `plan_versions`, `plan_items`,
-  `todos`, `daily_work_times`, `data_map_rules`.
-  `data_map_rules` 는 데이터맵 제거 후 생성문이 빠졌으나 기존 DB 에는 남아 있다.
+- 현재 테이블 8개: `projects`, `project_features`, `plan_versions`, `plan_items`,
+  `todos`, `daily_work_times`, `app_settings`, `dependency_rules`.
+  `dependency_rules` 는 Health 탭의 프로젝트별 규칙이다. 프로젝트를 지우면 같이 지워진다(`ON DELETE CASCADE`).
+  `data_map_rules` 와 `projects.daily_goal_minutes` 는 생성문이 빠졌으나 기존 DB 에는 남아 있다.
+  읽는 코드가 없으므로 그대로 두어도 된다.
 - 기존 DB 에 컬럼을 추가해야 하면 `todoMigration.ts`, `projectGoalMigration.ts` 처럼
   **멱등한 마이그레이션 함수**를 만들어 `initDatabase()` 에서 호출한다.
   이미 적용된 마이그레이션 함수의 동작을 바꾸지 않는다.
@@ -134,7 +136,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   **컴포넌트에 색상 리터럴을 직접 쓰지 않는다.**
 - 비동기 화면은 로딩, 실패, 빈 상태를 모두 처리한다.
 
-## 9. 코드맵 분석기 주의
+## 9. 의존성 분석기와 Health 검사 주의
 
 `src/main/project/codeMapAnalyzer.ts` 를 고칠 때.
 
@@ -148,8 +150,26 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
 - `vite.config` 의 `resolve.alias` 는 코드라서 읽지 않는다. 이 제한을 문서에 유지한다.
 - 외부 패키지 import 는 스캔한 파일 집합에 없으므로 자연히 간선이 생기지 않는다.
   별도로 거르지 않는다.
+- 간선은 `relation` 으로 종류를 나눈다. 두 파일 사이에는 가장 강한 관계 하나만 남긴다
+  (`extends` > `implements` > `field` > `constructor` > `import` > `type`).
+  - TS/JS: `import type`, `export type`, 중괄호 안 이름이 전부 `type` 이면 `type`, 아니면 `import`.
+  - Java: import, `private final` 같은 필드, 생성자 파라미터, `extends`/`implements`,
+    그리고 같은 패키지 타입의 본문 사용을 읽는다. 제네릭 인자(`JpaRepository<Order, Long>` 의 `Order`)는
+    상속이 아니라 `import` 다. static import 는 선으로 만들지 않는다.
+  - Kotlin, Python 등은 노드만 만들고 간선은 아직 없다.
+- 주석과 문자열은 `stripComments` 로 걷어낸 뒤 읽는다. 주석 처리된 import 와 필드는 선이 아니다.
+- 정적 분석으로 못 찾는 의존성이 있다. Spring 이 component scan 으로 부르는 설정과 진입점,
+  이벤트 리스너, IPC 채널 문자열, HTTP URL, 리플렉션. 선이 없다고 죽은 코드라고 단정하지 않는다.
 - 노드 수 상한(집중 뷰 14, 영향 범위 20)을 바꾸면 숨긴 수 표시도 함께 확인한다.
 - 이 파일을 바꾸면 `codeMapAnalyzer.test.cjs` 를 반드시 실행한다.
+- 노드의 `entryReason` 은 import 없이도 실행되는 파일 표시다. Spring 진입점 어노테이션, 테스트,
+  설정 파일, 얕은 위치의 `main`/`index`, 설정과 `index.html` 이 문자열로 지정한 시작 파일,
+  프로젝트 밖 인터페이스를 구현한 Spring 빈이 해당한다.
+- 검사는 `src/renderer/pages/code-map/healthChecks.ts` 의 순수 함수다. 검사마다 세는 선이 다르다.
+  - 순환 참조: `type` 선을 뺀다. 타입 import 는 실행 중 순환을 만들지 않는다.
+  - 안 쓰는 파일: `type` 선도 쓰임으로 센다. `entryReason` 이 있거나 선을 못 읽는 언어는 뺀다.
+  - 규칙 위반: 모든 선을 센다. 타입 import 도 방향 위반이다. 규칙 경로는 폴더 이름 단위로 맞춘다.
+- 문제 색은 빨강(`GRAPH_COLORS.issue`)이다. 노랑은 service 노드 색과 겹쳐서 쓰지 않는다.
 
 ## 10. 테스트
 
@@ -158,7 +178,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   기존 테스트 파일의 상단 규약을 그대로 따른다.
 - 외부 입력을 다루는 코드(분석기, 파서, 마이그레이션)는 합성 프로젝트를 만들어 검증한다.
 - 수정한 영역의 테스트를 만들고 실행한다. 환경 제약으로 못 돌리면 그 사실을 그대로 보고한다.
-- 현재 55개가 통과한다. 이 수가 줄면 이유를 보고한다.
+- 현재 79개가 통과한다. 이 수가 줄면 이유를 보고한다.
 
 ## 11. 알려진 상태
 
@@ -167,7 +187,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
 - `SearchPage.tsx` 는 아직 `shared/data/mockData.ts` 를 쓴다. 실제 데이터로 바꿔야 한다.
   `mockData.ts` 를 쓰는 마지막 화면이다.
 - `package.json` 의 `description` 이 Electron Forge 템플릿 기본값이다.
-- `npm run lint` 는 통과한다. 경고 10건은 남아 있다.
+- `npm run lint` 는 통과한다. 경고 3건(non-null 단언)은 남아 있다.
 - CI 가 없다.
 - 데이터맵 기능은 제거됐다. 되살리려면 커밋 이력을 참고한다.
 
