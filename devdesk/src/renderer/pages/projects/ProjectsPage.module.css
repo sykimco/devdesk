@@ -102,8 +102,3 @@
 .pinnedButton {
   @apply mr-1.5 text-[#22d3ee];
 }
-
-.pinMessage {
-  @apply mt-2 text-[11px] text-[#fbbf24];
-  font-family: 'JetBrains Mono', monospace;
-}

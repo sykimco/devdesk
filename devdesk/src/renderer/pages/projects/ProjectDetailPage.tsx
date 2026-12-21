@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../app/store";
 import { setProjectPinned } from "../../features/projects/projectSlice";
+import { PinLimitModal } from "../../features/projects/PinLimitModal";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Icon } from "../../shared/components/ui";
 import TodoPage from "../todo/TodoPage";
@@ -19,7 +20,7 @@ function ProjectDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
-  const [pinMessage, setPinMessage] = useState<string | null>(null);
+  const [pinLimitOpen, setPinLimitOpen] = useState(false);
   const project = useSelector((state: RootState) =>
     state.projects.items.find((item) => item.id === id),
   );
@@ -44,15 +45,10 @@ function ProjectDetailPage() {
 
   const togglePin = async () => {
     if (!project) return;
-    setPinMessage(null);
     const result = await dispatch(
       setProjectPinned({ projectId: project.id, pinned: !project.pinnedAt }),
     ).unwrap();
-    if (!result.ok) {
-      setPinMessage(
-        `고정은 ${result.pinnedNames.length}개까지입니다. ${result.pinnedNames.join(", ")} 중 하나를 해제하세요.`,
-      );
-    }
+    if (!result.ok) setPinLimitOpen(true);
   };
 
   if (!project) {
@@ -104,7 +100,10 @@ function ProjectDetailPage() {
             </button>
           </div>
           <p className={styles.projectPath}>{project.projectPath}</p>
-          {pinMessage && <p className={styles.pinMessage}>{pinMessage}</p>}
+          <PinLimitModal
+            project={pinLimitOpen ? { id: project.id, name: project.name } : null}
+            onClose={() => setPinLimitOpen(false)}
+          />
         </div>
         <div className={styles.metaRow}>
           {tab !== "time-tracker" && (

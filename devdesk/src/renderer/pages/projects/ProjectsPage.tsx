@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../app/store';
 import { setProjectPinned } from '../../features/projects/projectSlice';
+import { PinLimitModal } from '../../features/projects/PinLimitModal';
 import { Card, Icon } from '../../shared/components/ui';
 
 function ProjectsPage() {
@@ -14,22 +15,13 @@ function ProjectsPage() {
   );
 
   const dispatch = useDispatch<AppDispatch>();
-  const [pinMessage, setPinMessage] = useState<{
-    projectId: string;
-    text: string;
-  } | null>(null);
+  const [pinTarget, setPinTarget] = useState<{ id: string; name: string } | null>(null);
 
-  const togglePin = async (projectId: string, pinned: boolean) => {
-    setPinMessage(null);
+  const togglePin = async (projectId: string, name: string, pinned: boolean) => {
     const result = await dispatch(
       setProjectPinned({ projectId, pinned }),
     ).unwrap();
-    if (!result.ok) {
-      setPinMessage({
-        projectId,
-        text: `고정은 ${result.pinnedNames.length}개까지입니다. ${result.pinnedNames.join(', ')} 중 하나를 해제하세요.`,
-      });
-    }
+    if (!result.ok) setPinTarget({ id: projectId, name });
   };
 
   return (
@@ -70,7 +62,7 @@ function ProjectsPage() {
                       }
                       onClick={(event) => {
                         event.stopPropagation();
-                        void togglePin(project.id, !project.pinnedAt);
+                        void togglePin(project.id, project.name, !project.pinnedAt);
                       }}
                     >
                       <Icon name="pin" size={13} />
@@ -98,9 +90,7 @@ function ProjectsPage() {
                   )}
 
                   <div className={styles.projectMeta}>
-                    {pinMessage?.projectId === project.id && (
-                      <p className={styles.pinMessage}>{pinMessage.text}</p>
-                    )}
+                    
                     <span className={styles.lastSession}>
                       <span className={styles.lastSessionLabel}>
                         path
@@ -125,6 +115,7 @@ function ProjectsPage() {
           ))
         )}
       </div>
+      <PinLimitModal project={pinTarget} onClose={() => setPinTarget(null)} />
     </div>
   );
 }
