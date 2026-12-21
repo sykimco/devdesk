@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ShowMoreButton } from "../../../shared/components/ShowMoreButton/ShowMoreButton";
 import type { GitChangedFile } from "../../../shared/types/git";
 import styles from "../GitPage.module.css";
+import { InlineLoading } from "../../../shared/components/Spinner/Spinner";
 
 const VISIBLE = 10;
 
@@ -132,7 +133,9 @@ function ChangedFiles({
             {error}
           </p>
         ) : loading ? (
-          <p className={styles.empty}>Diff를 불러오는 중입니다.</p>
+          <div className={styles.empty}>
+            <InlineLoading message="변경 내용을 불러오는 중이에요" />
+          </div>
         ) : (
           <div className={styles.diffBox}>
             {diff.split("\n").map((line, index) => (

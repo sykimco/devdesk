@@ -4,6 +4,7 @@ import GitSummary from "./components/GitSummary";
 import CommitHistory from "./components/CommitHistory";
 import ChangedFiles from "./components/ChangedFiles";
 import styles from "./GitPage.module.css";
+import { LoadingState } from "../../shared/components/Spinner/Spinner";
 
 type Props = { projectPath?: string };
 
@@ -47,9 +48,7 @@ function GitPage({ projectPath }: Props) {
   if (loading)
     return (
       <main className={styles.page}>
-        <p className={styles.empty} role="status">
-          Git 정보를 불러오는 중입니다.
-        </p>
+        <LoadingState message="Git 정보를 불러오는 중이에요" />
       </main>
     );
   if (error)
