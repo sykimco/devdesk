@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CodeEdge, CodeNode, EdgeRelation } from "../../../shared/types/models";
 import styles from "../HealthPage.module.css";
+import { InlineLoading } from "../../../shared/components/Spinner/Spinner";
 
 export const RELATION_LABELS: Record<EdgeRelation, string> = {
   import: "import",
@@ -124,7 +125,7 @@ function FileDependencies({ node, nodes, edges, projectPath, onSelect }: Props) 
                 <code>{preview}</code>
               </pre>
             ) : (
-              <p className={styles.mutedLine}>불러오는 중</p>
+              <InlineLoading message="코드를 불러오는 중이에요" />
             )}
           </div>
         )}
