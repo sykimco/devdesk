@@ -34,6 +34,18 @@ export const setProjectPinned = createAsyncThunk(
   },
 );
 
+/** 고정 하나를 풀고 다른 하나를 고정한다. 한도가 찼을 때 모달에서 쓴다. */
+export const swapProjectPinned = createAsyncThunk(
+  "projects/swapPinned",
+  async (
+    { unpinProjectId, pinProjectId }: { unpinProjectId: string; pinProjectId: string },
+    { dispatch },
+  ) => {
+    await window.devdesk.projects.swapPinned(unpinProjectId, pinProjectId);
+    await dispatch(fetchProjects()).unwrap();
+  },
+);
+
 export const projectSlice = createSlice({
   name: 'projects',
   initialState: {
