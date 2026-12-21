@@ -5,6 +5,7 @@ import type { PlanSnapshot } from "../../shared/types/plan";
 import { fetchPlan } from "../../features/plans/planSlice";
 import PlanContent from "./PlanContent/PlanContent";
 import styles from "./PlanPage.module.css";
+import { LoadingState } from "../../shared/components/Spinner/Spinner";
 
 type PlanPageProps = {
   projectId: string;
@@ -27,7 +28,7 @@ function PlanPage({ projectId }: PlanPageProps) {
     (plan.status === "loading" && !plan.data) ||
     plan.status === "idle"
   ) {
-    return <p className={styles.message}>계획을 불러오는 중...</p>;
+    return <LoadingState message="계획을 불러오는 중이에요" />;
   }
 
   if (plan.status === "failed" && !plan.data) {

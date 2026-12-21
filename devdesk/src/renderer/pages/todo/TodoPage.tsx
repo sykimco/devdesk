@@ -5,6 +5,7 @@ import styles from "./TodoPage.module.css";
 import { AddRowButton } from "../../shared/components/button/AddRowButton/AddRowButton";
 import { SaveButton } from "../../shared/components/button/SaveButton/SaveButton";
 import { Icon } from "../../shared/components/ui";
+import { InlineLoading } from "../../shared/components/Spinner/Spinner";
 
 type Props = { projectId?: string };
 
@@ -309,7 +310,7 @@ function TodoPage({ projectId }: Props) {
         </div>
       )}
 
-      {loading && <p className={styles.empty}>TODO를 불러오는 중...</p>}
+      {loading && <InlineLoading message="TODO를 불러오는 중이에요" />}
     </section>
   );
 }

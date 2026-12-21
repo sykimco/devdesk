@@ -20,6 +20,7 @@ import {
   toDateKey,
   type WorkEntry,
 } from "../../shared/utils/monthStats";
+import { InlineLoading } from "../../shared/components/Spinner/Spinner";
 
 const MAX_PINNED = 3;
 
@@ -222,7 +223,7 @@ function DashboardPage() {
 
       {loadError && <p className={styles.dateSummary}>{loadError}</p>}
       {loading && !loadError && (
-        <p className={styles.dateSummary}>불러오는 중입니다.</p>
+        <InlineLoading message="대시보드를 불러오는 중이에요" />
       )}
 
       <TodayCard
