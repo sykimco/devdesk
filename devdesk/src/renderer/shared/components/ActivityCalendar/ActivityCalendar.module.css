@@ -1,0 +1,81 @@
+@reference '../../../styles/index.css';
+
+.weekdays {
+  @apply mb-1.5 grid grid-cols-7 gap-1 text-center text-[10px] text-zinc-600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.grid {
+  @apply grid grid-cols-7 gap-1;
+}
+
+/* 칸은 정사각형을 유지하고 날짜를 오른쪽 위에 둔다. */
+.grid > span,
+.grid > button {
+  @apply aspect-square rounded-[3px] p-[3px] text-right text-[9px] leading-none;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.grid > button {
+  @apply cursor-pointer transition-opacity hover:opacity-80;
+}
+
+/* 한 가지 색의 농도만 쓴다. 순차 데이터이므로 색상을 섞지 않는다. */
+.level0 {
+  @apply bg-[#1f1f24] text-zinc-600;
+}
+
+.level1 {
+  @apply bg-[#1e3a6b] text-[#a5b4cf];
+}
+
+.level2 {
+  @apply bg-[#2a5699] text-[#c7d6ee];
+}
+
+.level3 {
+  @apply bg-[#3b82f6] text-[#dbeafe];
+}
+
+/* 아직 오지 않은 날. 기록 없는 날보다 한 단계 어둡다. */
+.future {
+  @apply bg-[#141418] text-transparent;
+}
+
+.today {
+  @apply border border-[#22d3ee] text-[#22d3ee];
+}
+
+.selected {
+  @apply ring-1 ring-zinc-300;
+}
+
+.legend {
+  @apply mt-2.5 flex items-center gap-1.5 text-[10px] text-zinc-600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.legend > span:first-child,
+.legend > span:nth-last-child(2) {
+  @apply mx-1;
+}
+
+.swatch0 {
+  @apply h-2.5 w-2.5 rounded-[2px] bg-[#1f1f24];
+}
+
+.swatch1 {
+  @apply h-2.5 w-2.5 rounded-[2px] bg-[#1e3a6b];
+}
+
+.swatch2 {
+  @apply h-2.5 w-2.5 rounded-[2px] bg-[#2a5699];
+}
+
+.swatch3 {
+  @apply h-2.5 w-2.5 rounded-[2px] bg-[#3b82f6];
+}
+
+.caption {
+  @apply ml-auto;
+}
