@@ -1,23 +1,15 @@
-.button {
-  display: block;
-  width: 100%;
-  min-height: 42px;
-  margin-top: 12px;
-  border: 1px dashed #3b5a83;
-  border-radius: 5px;
-  background: #141e2c;
-  color: #80b6ff;
-  font: inherit;
-  font-size: 12px;
-  opacity: 1;
-}
+@reference '../../../../styles/index.css';
 
-.button:not(:disabled) {
-  cursor: pointer;
+/* 자주 누르는 버튼이 아니므로 테두리 없이 조용하게 둔다. */
+.button {
+  @apply inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-zinc-600 transition-colors;
 }
 
 .button:not(:disabled):hover,
 .button:not(:disabled):focus-visible {
-  border-color: #80b6ff;
-  background: #1b2a40;
+  @apply text-zinc-300;
+}
+
+.button:disabled {
+  @apply text-zinc-800;
 }
