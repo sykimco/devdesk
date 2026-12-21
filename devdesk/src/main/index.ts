@@ -157,6 +157,15 @@ void app.whenReady().then(() => {
     },
   );
 
+  ipcMain.handle(
+    "project:swap-pinned",
+    (_event, unpinProjectId: string, pinProjectId: string): void => {
+      requireProject(unpinProjectId);
+      requireProject(pinProjectId);
+      projectRepository.swapPinned(unpinProjectId, pinProjectId);
+    },
+  );
+
   ipcMain.handle("todo:list", (_event, projectId: string) => {
     return projectRepository.findTodos(projectId);
   });

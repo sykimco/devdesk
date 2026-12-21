@@ -39,6 +39,9 @@ contextBridge.exposeInMainWorld("devdesk", {
     setPinned: (projectId: string, pinned: boolean) =>
       ipcRenderer.invoke("project:set-pinned", projectId, pinned),
 
+    swapPinned: (unpinProjectId: string, pinProjectId: string): Promise<void> =>
+      ipcRenderer.invoke("project:swap-pinned", unpinProjectId, pinProjectId),
+
     analyze: (folderPath: string) =>
       ipcRenderer.invoke("project:analyze", folderPath),
 

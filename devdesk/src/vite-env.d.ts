@@ -46,6 +46,10 @@ declare global {
           projectId: string,
           pinned: boolean,
         ) => Promise<SetPinnedResult>;
+        swapPinned: (
+          unpinProjectId: string,
+          pinProjectId: string,
+        ) => Promise<void>;
       };
 
       settings: {
