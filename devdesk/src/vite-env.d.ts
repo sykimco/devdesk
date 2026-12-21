@@ -14,7 +14,10 @@ import type {
   SetPinnedResult,
 } from "./main/database/projectRepository";
 import type { GitDashboard, GitInfo } from "./renderer/shared/types/git";
-import type { CodeMapSnapshot } from "./renderer/shared/types/codeMap";
+import type {
+  CodeMapSnapshot,
+  DependencyRule,
+} from "./renderer/shared/types/codeMap";
 import type {
   DailyWorkTime,
   TimeTrackerSnapshot,
@@ -33,7 +36,6 @@ declare global {
       projects: {
         create: (input: CreateProjectInput) => Promise<string>;
         list: () => Promise<ProjectRecord[]>;
-        setDailyGoal: (projectId: string, minutes: number) => Promise<void>;
         analyze: (folderPath: string) => Promise<ProjectAnalysis>;
         codeMap: (folderPath: string) => Promise<CodeMapSnapshot>;
         codePreview: (
@@ -49,6 +51,16 @@ declare global {
       settings: {
         getDailyGoal: () => Promise<number>;
         setDailyGoal: (minutes: number) => Promise<void>;
+      };
+
+      rules: {
+        list: (projectId: string) => Promise<DependencyRule[]>;
+        create: (
+          projectId: string,
+          from: string,
+          to: string,
+        ) => Promise<DependencyRule>;
+        delete: (projectId: string, ruleId: string) => Promise<void>;
       };
 
       dialogs: {

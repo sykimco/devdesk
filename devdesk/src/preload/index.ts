@@ -36,9 +36,6 @@ contextBridge.exposeInMainWorld("devdesk", {
 
     list: () => ipcRenderer.invoke("project:list"),
 
-    setDailyGoal: (projectId: string, minutes: number): Promise<void> =>
-      ipcRenderer.invoke("project:set-daily-goal", projectId, minutes),
-
     setPinned: (projectId: string, pinned: boolean) =>
       ipcRenderer.invoke("project:set-pinned", projectId, pinned),
 
@@ -57,6 +54,14 @@ contextBridge.exposeInMainWorld("devdesk", {
       ipcRenderer.invoke("settings:get-daily-goal"),
     setDailyGoal: (minutes: number): Promise<void> =>
       ipcRenderer.invoke("settings:set-daily-goal", minutes),
+  },
+
+  rules: {
+    list: (projectId: string) => ipcRenderer.invoke("rules:list", projectId),
+    create: (projectId: string, from: string, to: string) =>
+      ipcRenderer.invoke("rules:create", projectId, from, to),
+    delete: (projectId: string, ruleId: string): Promise<void> =>
+      ipcRenderer.invoke("rules:delete", projectId, ruleId),
   },
 
   dialogs: {

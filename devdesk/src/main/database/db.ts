@@ -2,7 +2,6 @@ import { app } from "electron";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { migrateTodos } from "./todoMigration";
-import { ensureProjectDailyGoal } from "./projectGoalMigration";
 import { ensureProjectPinnedAt } from "./projectPinMigration";
 
 export function initDatabase() {
@@ -22,8 +21,6 @@ export function initDatabase() {
         target_date TEXT,
         status TEXT NOT NULL DEFAULT 'active'
             CHECK (status IN ('active', 'paused')),
-        daily_goal_minutes INTEGER NOT NULL DEFAULT 240
-            CHECK (daily_goal_minutes BETWEEN 1 AND 1440),
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
@@ -101,11 +98,20 @@ export function initDatabase() {
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS dependency_rules (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            from_pattern TEXT NOT NULL,
+            to_pattern TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_dependency_rules_project
+            ON dependency_rules(project_id);
         `);
 
   migrateTodos(db);
-
-  ensureProjectDailyGoal(db);
 
   ensureProjectPinnedAt(db);
 

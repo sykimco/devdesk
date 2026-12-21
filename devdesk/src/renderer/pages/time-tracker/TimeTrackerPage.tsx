@@ -1,34 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import type { AppDispatch, RootState } from "../../app/store";
-import { fetchProjects } from "../../features/projects/projectSlice";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../app/store";
 import { getLocalDateKey } from "../../features/time-tracker/timeTracker";
 import { useTimeTracker } from "../../features/time-tracker/useTimeTracker";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
-import TimeTrackerCalendar from "./components/TimeTrackerCalendar";
-import TimeTrackerHistory from "./components/TimeTrackerHistory";
-import TimeTrackerOverview from "./components/TimeTrackerOverview";
-import TimeTrackerTrend from "./components/TimeTrackerTrend";
-import styles from "./TimeTrackerPage.module.css";
+import { ActivityCalendar } from "../../shared/components/ActivityCalendar/ActivityCalendar";
+import { Icon } from "../../shared/components/ui";
+import { formatDuration } from "../../shared/utils/formatDuration";
 import {
   mergeDailyTimes,
   calculateTimeStats,
 } from "../../features/time-tracker/timeTrackerStats";
+import styles from "./TimeTrackerPage.module.css";
 
 type Props = { projectId?: string };
 
-function formatHours(seconds: number): string {
-  return `${Math.floor(seconds / 3600)}h ${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}m`;
+/** 타이머는 시:분:초로 보여준다. 초가 움직여야 돌고 있다는 게 보인다. */
+function clockTime(totalSeconds: number): string {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [hours, minutes, seconds]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
 }
 
 function TimeTrackerPage({ projectId }: Props) {
   const { id } = useParams<{ id: string }>();
   const currentProjectId = projectId ?? id;
-  const dispatch = useDispatch<AppDispatch>();
-  const project = useSelector((state: RootState) =>
-    state.projects.items.find((item) => item.id === currentProjectId),
-  );
   const tracker = useTimeTracker(currentProjectId);
   const [days, setDays] = useState<DailyWorkTime[]>([]);
   const [daysProjectId, setDaysProjectId] = useState<string | undefined>();
@@ -38,6 +38,12 @@ function TimeTrackerPage({ projectId }: Props) {
     getLocalDateKey(Date.now()),
   );
   const [listError, setListError] = useState("");
+
+  const [goalMinutes, setGoalMinutes] = useState(240);
+  const [editingGoal, setEditingGoal] = useState(false);
+  const [goalHours, setGoalHours] = useState("4");
+  const [goalRest, setGoalRest] = useState("0");
+  const [goalError, setGoalError] = useState("");
 
   const loadDays = useCallback(async () => {
     if (!currentProjectId) {
@@ -66,10 +72,25 @@ function TimeTrackerPage({ projectId }: Props) {
     return () => window.clearInterval(interval);
   }, [loadDays]);
 
+  useEffect(() => {
+    window.devdesk.settings
+      .getDailyGoal()
+      .then(setGoalMinutes)
+      .catch(() => setGoalMinutes(240));
+  }, []);
+
+  useEffect(() => {
+    if (editingGoal) {
+      setGoalHours(String(Math.floor(goalMinutes / 60)));
+      setGoalRest(String(goalMinutes % 60));
+      setGoalError("");
+    }
+  }, [editingGoal, goalMinutes]);
+
   if (!currentProjectId) {
     return (
       <main className={styles.page}>
-        <p>
+        <p className={styles.notice}>
           작업 시간을 보려면 프로젝트를 선택하세요.{" "}
           <Link to="/projects">프로젝트 목록으로 이동</Link>
         </p>
@@ -77,97 +98,190 @@ function TimeTrackerPage({ projectId }: Props) {
     );
   }
 
-  
   const today = getLocalDateKey(Date.now());
+  const projectDays = daysProjectId === currentProjectId ? days : [];
+  const shownDays = mergeDailyTimes(projectDays, tracker.snapshot, today);
+  const { weekSeconds, monthSeconds, totalSeconds, averageSeconds } =
+    calculateTimeStats(shownDays);
 
-  const projectDays =
-    daysProjectId === currentProjectId ? days : [];
-
-  // DB 기록과 오늘의 실시간 작업 시간 합치기
-  const shownDays = mergeDailyTimes(
-    projectDays,
-    tracker.snapshot,
-    today,
+  const todaySeconds = tracker.snapshot?.totalSeconds ?? 0;
+  const goalSeconds = goalMinutes * 60;
+  const percent =
+    goalSeconds > 0
+      ? Math.min(100, Math.round((todaySeconds / goalSeconds) * 100))
+      : 0;
+  const isRunning = tracker.snapshot?.isRunning ?? false;
+  const blockingProject = useSelector((state: RootState) =>
+    state.projects.items.find((item) => item.id === tracker.blockedByProjectId),
   );
+  const startBlocked = !isRunning && tracker.blockedByProjectId !== null;
 
-  // 통계 계산
-  const {
-    weekSeconds,
-    monthSeconds,
-    totalSeconds,
-    averageSeconds,
-  } = calculateTimeStats(shownDays);
-
+  const selected = shownDays.find((day) => day.workDate === selectedDate);
 
   const pause = async () => {
     await tracker.pause();
     await loadDays();
   };
 
+  const saveGoal = async () => {
+    const hours = Number(goalHours);
+    const rest = Number(goalRest);
+    const next = hours * 60 + rest;
+    if (
+      !Number.isInteger(hours) ||
+      !Number.isInteger(rest) ||
+      hours < 0 ||
+      rest < 0 ||
+      rest > 59 ||
+      next < 1 ||
+      next > 1440
+    ) {
+      setGoalError("1분에서 24시간 사이로 입력하세요.");
+      return;
+    }
+    await window.devdesk.settings.setDailyGoal(next);
+    setGoalMinutes(next);
+    setEditingGoal(false);
+  };
+
   return (
     <main className={styles.page}>
       {(tracker.error || listError) && (
-        <p role="alert" className={styles.trackerError}>
+        <p role="alert" className={styles.error}>
           {tracker.error || listError}
         </p>
       )}
-      <TimeTrackerOverview
-        goalMinutes={project?.dailyGoalMinutes ?? 240}
-        onGoalChange={async (minutes) => {
-          await window.devdesk.projects.setDailyGoal(currentProjectId, minutes);
-          await dispatch(fetchProjects()).unwrap();
-        }}
-        elapsedMs={(tracker.snapshot?.totalSeconds ?? 0) * 1000}
-        startedAt={tracker.snapshot?.startedAt ?? null}
-        isRunning={tracker.snapshot?.isRunning ?? false}
-        canTrack={Boolean(currentProjectId)}
-        onStart={() => void tracker.start()}
-        onPause={() => void pause()}
-      />
-      <div className={styles.summaryGrid}>
-        <div className={styles.summaryCard}>
-          <img src="/icons/time-tracker/calendar.svg" alt="" />
-          <div>
-            <h2>이번 주 작업 시간</h2>
-            <strong>{formatHours(weekSeconds)}</strong>
+
+      <section className={styles.timerRow}>
+        <div className={styles.timerMain}>
+          <div className={styles.timerHead}>
+            <span className={styles.label}>Today</span>
+            <button
+              type="button"
+              className={styles.editButton}
+              aria-label="하루 목표 수정"
+              aria-pressed={editingGoal}
+              onClick={() => setEditingGoal((value) => !value)}
+            >
+              <Icon name="pencil" size={12} />
+            </button>
           </div>
+
+          {editingGoal ? (
+            <div className={styles.goalEdit}>
+              <input
+                type="number"
+                min={0}
+                max={24}
+                aria-label="목표 시간"
+                className={styles.goalInput}
+                value={goalHours}
+                onChange={(event) => setGoalHours(event.target.value)}
+              />
+              <span className={styles.unit}>시간</span>
+              <input
+                type="number"
+                min={0}
+                max={59}
+                aria-label="목표 분"
+                className={styles.goalInput}
+                value={goalRest}
+                onChange={(event) => setGoalRest(event.target.value)}
+              />
+              <span className={styles.unit}>분</span>
+              <button
+                type="button"
+                className={styles.ghostButton}
+                onClick={() => setEditingGoal(false)}
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                className={styles.primaryButton}
+                onClick={() => void saveGoal()}
+              >
+                저장
+              </button>
+              {goalError && <p className={styles.goalError}>{goalError}</p>}
+            </div>
+          ) : (
+            <>
+              <div className={styles.timerLine}>
+                <span className={styles.digits}>{clockTime(todaySeconds)}</span>
+                <span className={styles.goalText}>
+                  / {formatDuration(goalSeconds)}
+                </span>
+                <span className={styles.goalText}>{percent}%</span>
+              </div>
+              <div className={styles.track}>
+                <div className={styles.fill} style={{ width: `${percent}%` }} />
+              </div>
+              <p className={styles.startedAt}>
+                {isRunning
+                  ? tracker.snapshot?.startedAt
+                    ? `${new Date(tracker.snapshot.startedAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 시작`
+                    : "측정 중"
+                  : startBlocked
+                    ? `${blockingProject?.name ?? "다른 프로젝트"} 측정 중이라 시작할 수 없어요`
+                    : "멈춰 있음"}
+              </p>
+            </>
+          )}
         </div>
-        <div className={styles.summaryCard}>
-          <img src="/icons/time-tracker/layers.svg" alt="" />
-          <div>
-            <h2>이번 달 작업 시간</h2>
-            <strong>{formatHours(monthSeconds)}</strong>
-          </div>
+
+        <button
+          type="button"
+          className={styles.primaryButton}
+          onClick={() => (isRunning ? void pause() : void tracker.start())}
+          disabled={startBlocked}
+          title={
+            startBlocked
+              ? `${blockingProject?.name ?? "다른 프로젝트"} 을(를) 측정하고 있어요. 먼저 멈춰 주세요.`
+              : undefined
+          }
+        >
+          <Icon name={isRunning ? "pause" : "play"} size={13} />
+        </button>
+      </section>
+
+      <section className={styles.statRow}>
+        <div>
+          <p className={styles.label}>This week</p>
+          <p className={styles.statValue}>{formatDuration(weekSeconds)}</p>
         </div>
-        <div className={styles.summaryCard}>
-          <img src="/icons/time-tracker/bars.svg" alt="" />
-          <div>
-            <h2>누적 작업 시간</h2>
-            <strong>{formatHours(totalSeconds)}</strong>
-          </div>
+        <div>
+          <p className={styles.label}>This month</p>
+          <p className={styles.statValue}>{formatDuration(monthSeconds)}</p>
         </div>
-        <div className={styles.summaryCard}>
-          <img src="/icons/time-tracker/target.svg" alt="" />
-          <div>
-            <h2>작업일 평균 시간</h2>
-            <strong>{formatHours(averageSeconds)}</strong>
-          </div>
+        <div>
+          <p className={styles.label}>Total</p>
+          <p className={styles.statValue}>{formatDuration(totalSeconds)}</p>
         </div>
-      </div>
-      <div className={styles.bottomGrid}>
-        <TimeTrackerTrend days={shownDays} />
-        <TimeTrackerHistory
+        <div>
+          <p className={styles.label}>Daily avg</p>
+          <p className={styles.statValue}>{formatDuration(averageSeconds)}</p>
+          <p className={styles.statSub}>작업한 날 기준</p>
+        </div>
+      </section>
+
+      <section className={styles.calendarBlock}>
+        <p className={styles.label}>{today.slice(0, 7)}</p>
+        <ActivityCalendar
+          month={today.slice(0, 7)}
           days={shownDays}
-          selectedDate={selectedDate}
-          canStart={Boolean(currentProjectId) && !tracker.snapshot?.isRunning}
-          onStart={() => void tracker.start()}
-        />
-        <TimeTrackerCalendar
-          days={shownDays}
+          todayKey={today}
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}
+          caption="이 프로젝트만"
         />
-      </div>
+        <div className={styles.selectedRow}>
+          <span className={styles.selectedDate}>{selectedDate}</span>
+          <span className={styles.selectedValue}>
+            {formatDuration(selected?.totalSeconds ?? 0)}
+          </span>
+        </div>
+      </section>
     </main>
   );
 }

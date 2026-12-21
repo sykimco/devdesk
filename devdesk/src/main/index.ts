@@ -4,6 +4,7 @@ import started from "electron-squirrel-startup";
 import { initDatabase } from "./database/db";
 import { ProjectRepository } from "./database/projectRepository";
 import { SettingsRepository } from "./database/settingsRepository";
+import { DependencyRuleRepository } from "./database/dependencyRuleRepository";
 import {
   inspectGit,
   readGitDashboard,
@@ -64,6 +65,7 @@ void app.whenReady().then(() => {
 
   const projectRepository = new ProjectRepository(db);
   const settingsRepository = new SettingsRepository(db);
+  const dependencyRuleRepository = new DependencyRuleRepository(db);
   const planRepository = new PlanRepository(db);
   const timeTracker = new TimeTrackerService(new DailyWorkTimeRepository(db));
 
@@ -121,16 +123,28 @@ void app.whenReady().then(() => {
     settingsRepository.setDailyGoalMinutes(minutes);
   });
 
-  ipcMain.handle("project:list", () => {
-    return projectRepository.findAllProjects();
+  ipcMain.handle("rules:list", (_event, projectId: string) => {
+    requireProject(projectId);
+    return dependencyRuleRepository.list(projectId);
   });
 
   ipcMain.handle(
-    "project:set-daily-goal",
-    (_event, projectId: string, minutes: number) => {
-      projectRepository.setDailyGoal(projectId, minutes);
+    "rules:create",
+    (_event, projectId: string, from: unknown, to: unknown) => {
+      requireProject(projectId);
+      return dependencyRuleRepository.create(projectId, from, to);
     },
   );
+
+  ipcMain.handle("rules:delete", (_event, projectId: string, ruleId: string) => {
+    requireProject(projectId);
+    if (typeof ruleId !== "string") throw new Error("규칙을 찾을 수 없습니다.");
+    dependencyRuleRepository.delete(projectId, ruleId);
+  });
+
+  ipcMain.handle("project:list", () => {
+    return projectRepository.findAllProjects();
+  });
 
   ipcMain.handle(
     "project:set-pinned",

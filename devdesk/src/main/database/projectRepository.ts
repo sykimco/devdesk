@@ -12,8 +12,7 @@ export interface CreateProjectInput {
 export const MAX_PINNED_PROJECTS = 3;
 
 export type SetPinnedResult =
-  | { ok: true }
-  | { ok: false; reason: "limit"; pinnedNames: string[] };
+  { ok: true } | { ok: false; reason: "limit"; pinnedNames: string[] };
 
 export interface ProjectRecord {
   id: string;
@@ -23,7 +22,6 @@ export interface ProjectRecord {
   startDate: string | null;
   targetDate: string | null;
   status: "active" | "paused";
-  dailyGoalMinutes: number;
   pinnedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -89,7 +87,6 @@ export class ProjectRepository {
         start_date AS startDate,
         target_date AS targetDate,
         status,
-        daily_goal_minutes AS dailyGoalMinutes,
         pinned_at AS pinnedAt,
         created_at AS createdAt,
         updated_at AS updatedAt
@@ -105,7 +102,6 @@ export class ProjectRepository {
     const stmt = this.db.prepare(`
       SELECT id, name, description, project_path AS projectPath,
              start_date AS startDate, target_date AS targetDate, status,
-             daily_goal_minutes AS dailyGoalMinutes,
              pinned_at AS pinnedAt,
              created_at AS createdAt, updated_at AS updatedAt
       FROM projects WHERE id = ?
@@ -113,26 +109,6 @@ export class ProjectRepository {
     return (
       (stmt.get(projectId) as unknown as ProjectRecord | undefined) ?? null
     );
-  }
-
-  setDailyGoal(projectId: string, minutes: number): void {
-    if (
-      !projectId.trim() ||
-      !Number.isInteger(minutes) ||
-      minutes < 1 ||
-      minutes > 1440
-    ) {
-      throw new Error("일일 목표는 1분부터 24시간까지 설정할 수 있습니다.");
-    }
-    const result = this.db
-      .prepare(
-        `
-      UPDATE projects SET daily_goal_minutes = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `,
-      )
-      .run(minutes, projectId);
-    if (result.changes === 0) throw new Error("프로젝트를 찾을 수 없습니다.");
   }
 
   setPinned(projectId: string, pinned: boolean): SetPinnedResult {

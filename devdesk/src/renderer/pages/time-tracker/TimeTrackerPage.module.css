@@ -1,546 +1,139 @@
+@reference '../../styles/index.css';
+
 .page {
-  width: 100%;
-  padding: 10px 0 28px;
-  color: #edf1ff;
-  container-type: inline-size;
+  @apply pb-4;
 }
 
-.overviewGrid,
-.summaryGrid,
-.bottomGrid {
-  display: grid;
-  gap: 16px;
-  margin-bottom: 16px;
+.notice {
+  @apply px-0.5 py-8 text-center text-xs text-zinc-500;
 }
 
-.overviewGrid {
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-}
-.summaryGrid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.bottomGrid {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(240px, 0.72fr);
+.error {
+  @apply mb-3 px-0.5 text-xs text-[#f87171];
 }
 
-.timerCard,
-.goalCard,
-.summaryCard,
-.panel {
-  min-width: 0;
-  border: 1px solid #2c354b;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #191f2c, #151a25);
+.label {
+  @apply text-[10px] uppercase tracking-widest text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
 }
 
-.timerCard,
-.goalCard {
-  min-height: 218px;
-  padding: 20px 23px;
-}
-.timerCard {
-  border: 2px solid #837aff;
-  background:
-    radial-gradient(circle at 10% 120%, #3c396f 0, transparent 37%),
-    linear-gradient(135deg, #24243b, #181d2b 70%);
-  box-shadow:
-    0 0 0 2px #685fff1a,
-    inset 0 0 20px #8c7aff12;
+/* ── 타이머 ───────────────────────────────── */
+
+.timerRow {
+  @apply flex items-start justify-between gap-5 border-b border-[#1f1f24] px-0.5 pb-5 pt-5;
 }
 
-.cardHeading,
-.panelHeader,
-.goalNumbers,
-.historyHeading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.timerMain {
+  @apply min-w-0 flex-1;
 }
 
-.cardHeading img,
-.panelHeader img,
-.summaryCard > img {
-  width: 27px;
-  height: 27px;
-  flex: none;
-}
-.cardHeading h2,
-.panelHeader h2,
-.summaryCard h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-}
-.cardHeading h2 {
-  margin-right: auto;
+.timerHead {
+  @apply mb-2 flex items-center gap-2;
 }
 
-.runningBadge,
-.pausedBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-}
-.runningBadge {
-  color: #8deba9;
-  background: #2a5c40;
-}
-.pausedBadge {
-  color: #b9c4de;
-  background: #293145;
-}
-.runningBadge i,
-.pausedBadge i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: currentColor;
+.editButton {
+  @apply text-zinc-700 transition-colors hover:text-zinc-300;
 }
 
-.timerBody {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  margin: 21px 0 19px;
+.timerLine {
+  @apply flex items-baseline gap-2.5;
 }
-.timerDigits {
-  font-size: clamp(30px, 3.2vw, 51px);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  line-height: 1;
+
+.digits {
+  @apply text-[38px] font-semibold tracking-tight text-[#22d3ee];
+  font-family: "JetBrains Mono", monospace;
 }
-.timerFacts {
-  min-width: 145px;
-  margin: 0;
-  padding-left: 28px;
-  border-left: 1px solid #364057;
+
+.goalText {
+  @apply text-[11px] text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
 }
-.timerFacts div {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  margin: 8px 0;
-  font-size: 12px;
+
+.track {
+  @apply mt-3 h-1 max-w-[380px] overflow-hidden rounded-sm bg-[#18181b];
 }
-.timerFacts dt {
-  color: #aab6d1;
+
+.fill {
+  @apply h-full bg-[#22d3ee];
 }
-.timerFacts dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
+
+.startedAt {
+  @apply mt-2 text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
 }
-.timerActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 14px;
-}
-.timerActions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  width: min(40%, 240px);
-  min-height: 43px;
-  border: 1px solid #918bff;
-  border-radius: 9px;
-  background: #252941;
-  color: #f5f5ff;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.timerActions button:disabled {
-  opacity: 0.48;
-  cursor: not-allowed;
-}
-.timerActions img {
-  width: 16px;
-  height: 16px;
-}
-.timerActions .stopButton {
-  border-color: #f25564;
-  background: #512934;
-}
+
+/* ── 목표 편집 ────────────────────────────── */
 
 .goalEdit {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 11px;
-  border: 1px solid #6e6ca9;
-  border-radius: 7px;
-  background: #252a3b;
-  color: #f0f2ff;
-  font-size: 11px;
-  cursor: pointer;
+  @apply flex flex-wrap items-center gap-2;
 }
-.goalEdit img {
-  width: 15px;
-  height: 15px;
+
+.goalInput {
+  @apply w-14 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-center text-[13px] text-zinc-200;
+  font-family: "JetBrains Mono", monospace;
 }
-.goalNumbers {
-  justify-content: center;
-  margin: 30px 0 21px;
+
+.unit {
+  @apply text-[10px] text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
 }
-.goalNumbers strong {
-  padding-right: 28px;
-  border-right: 1px solid #333b50;
-  font-size: clamp(24px, 2.5vw, 35px);
-  white-space: nowrap;
-}
-.goalNumbers span {
-  padding-left: 14px;
-  color: #b8b7e4;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.goalNumbers b {
-  color: #9b91ff;
-  font-size: 25px;
-}
-.goalProgress {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 0 18px;
-}
-.goalProgress > div {
-  flex: 1;
-  height: 14px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #44495d;
-}
-.goalProgress > div span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #7b6eff, #9a83ff);
-}
-.goalProgress small {
-  white-space: nowrap;
-  color: #d4d9e8;
-  font-size: 11px;
-}
-.goalForm {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 34px 0 30px;
-  font-size: 13px;
-}
-.goalForm label {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-}
-.goalForm input {
-  width: 64px;
-  margin: 0 4px;
-  padding: 8px;
-  border: 1px solid #5c6385;
-  border-radius: 5px;
-  background: #171d2d;
-  color: white;
-}
-.goalForm button {
-  padding: 9px 12px;
-  border: 0;
-  border-radius: 5px;
-  background: #7169e8;
-  color: white;
-  cursor: pointer;
-}
+
 .goalError {
-  margin: -15px 0 12px;
-  color: #ff8f9b;
-  font-size: 11px;
-  text-align: center;
+  @apply w-full text-[10px] text-[#f87171];
+  font-family: "JetBrains Mono", monospace;
 }
 
-.summaryCard {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  min-height: 110px;
-  padding: 17px 19px;
-}
-.summaryCard > div {
-  min-width: 0;
-}
-.summaryCard h2 {
-  margin: 0 0 8px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.summaryCard strong {
-  font-size: clamp(20px, 2vw, 27px);
-  line-height: 1;
-  white-space: nowrap;
-}
-.summaryCard p {
-  margin: 8px 0 0;
-  color: #bdc6dc;
-  font-size: 11px;
-  white-space: nowrap;
-}
-.summaryCard em {
-  color: #70e99e;
-  font-style: normal;
-  font-weight: 700;
-}
+/* ── 버튼 ─────────────────────────────────── */
 
-.panel {
-  min-height: 270px;
-  padding: 18px 20px;
-}
-.panelHeader {
-  justify-content: space-between;
-  margin-bottom: 15px;
-}
-.panelHeader h2 {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  white-space: nowrap;
-  font-size: 14px;
-}
-.panelHeader h2 img {
-  width: 23px;
-  height: 23px;
-}
-.weekControls,
-.calendarControls {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #d2dbec;
-  font-size: 11px;
-  white-space: nowrap;
-}
-.weekControls button,
-.calendarControls button {
-  border: 0;
-  background: transparent;
-  color: #c5cde3;
-  cursor: pointer;
-  font-size: 21px;
-}
-.weekControls button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.calendarControls .todayButton {
-  padding: 4px 8px;
-  border-radius: 5px;
-  background: #283453;
-  font-size: 10px;
-}
-
-.trendChart {
-  display: flex;
-  gap: 10px;
-  height: 175px;
-}
-.chartAxis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 0 0 18px;
-  color: #c2cee0;
-  font-size: 10px;
-}
-.chartBars {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  flex: 1;
-  gap: 9px;
-}
-.chartColumn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-.chartBarArea {
-  display: flex;
-  align-items: end;
-  width: 100%;
-  height: 153px;
-  border-bottom: 1px solid #39435b;
-  background: repeating-linear-gradient(
-    to top,
-    transparent 0,
-    transparent 24px,
-    #293348 25px
-  );
-}
-.chartBarArea span {
-  display: block;
-  width: 65%;
-  max-width: 42px;
-  margin: 0 auto;
-  border-radius: 5px 5px 0 0;
-  background: linear-gradient(#9888ff, #524aa0);
-}
-.chartColumn small {
-  margin-top: 4px;
-  font-size: 10px;
-}
-
-.historyHeading {
-  justify-content: space-between;
-  padding: 7px 9px;
-  margin-bottom: 2px;
-  border-radius: 6px;
-  background: #292b43;
-}
-.historyHeading h3 {
-  margin: 0;
-  font-size: 12px;
-}
-.historyHeading span {
-  font-size: 10px;
-  color: #c8cff0;
-}
-.historyList {
-  max-height: 195px;
-  overflow-y: auto;
-}
-.historyEntry {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 8px;
-  border-bottom: 1px solid #293347;
-  font-size: 11px;
-}
-.historyEntry p {
-  overflow: hidden;
-  margin: 4px 0 0;
-  color: #a7b4cc;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.historyEntry > div {
-  min-width: 0;
-}
-.historyEntry > span {
-  flex: none;
-}
-.historyEmpty {
-  display: flex;
-  min-height: 162px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.historyEmpty strong {
-  font-size: 13px;
-}
-.historyEmpty p {
-  color: #aab6d1;
-  font-size: 11px;
-}
 .primaryButton {
-  padding: 8px 13px;
-  border: 0;
-  border-radius: 6px;
-  background: #6e72ed;
-  color: white;
-  cursor: pointer;
+  @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#22d3ee] px-4 py-2 text-[13px] text-[#22d3ee];
 }
 
-.calendarGrid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
-}
-.weekday {
-  padding: 6px 0;
-  color: #aab6d1;
-  text-align: center;
-  font-size: 10px;
-}
-.calendarGrid button {
-  position: relative;
-  height: 26px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: #e0e7f6;
-  font-size: 10px;
-  cursor: pointer;
-}
-.calendarGrid .selectedDay {
-  background: #746aff;
-  color: white;
-}
-.calendarGrid button i {
-  position: absolute;
-  bottom: 1px;
-  left: calc(50% - 2px);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #9992ff;
-}
-.calendarDetail {
-  padding-top: 10px;
-  border-top: 1px solid #30394c;
-  font-size: 11px;
-}
-.calendarDetail p {
-  margin: 4px 0 0;
-  color: #a8b5cf;
+/* 다른 프로젝트가 측정 중이면 시작할 수 없다 */
+.primaryButton:disabled {
+  @apply cursor-not-allowed border-[#27272a] text-zinc-600;
 }
 
-@container (max-width: 1120px) {
-  .overviewGrid {
-    grid-template-columns: 1fr;
-  }
-  .bottomGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .bottomGrid > :last-child {
-    grid-column: 1 / -1;
-  }
+.ghostButton {
+  @apply shrink-0 rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-400 transition-colors hover:text-zinc-200;
 }
 
-@container (max-width: 760px) {
-  .summaryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .bottomGrid {
-    grid-template-columns: 1fr;
-  }
-  .bottomGrid > :last-child {
-    grid-column: auto;
-  }
+/* ── 숫자 줄 ──────────────────────────────── */
+
+.statRow {
+  @apply flex flex-wrap gap-9 border-b border-[#1f1f24] px-0.5 py-5;
 }
 
-@container (max-width: 520px) {
-  .summaryGrid {
-    grid-template-columns: 1fr;
-  }
-  .timerBody {
-    flex-direction: column;
-    gap: 10px;
-  }
-  .timerFacts {
-    border-left: 0;
-    padding-left: 0;
-  }
-  .timerActions button {
-    width: 50%;
-  }
+.statValue {
+  @apply mt-1.5 text-[22px] font-semibold text-zinc-200;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.statSub {
+  @apply mt-1 text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ── 달력 ─────────────────────────────────── */
+
+.calendarBlock {
+  @apply px-0.5 py-5;
+}
+
+.calendarBlock > .label {
+  @apply mb-3 block;
+}
+
+.selectedRow {
+  @apply mt-3.5 flex items-center justify-between border-t border-[#1f1f24] pt-3;
+}
+
+.selectedDate {
+  @apply text-[13px] text-zinc-200;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.selectedValue {
+  @apply text-[13px] text-zinc-200;
+  font-family: "JetBrains Mono", monospace;
 }
