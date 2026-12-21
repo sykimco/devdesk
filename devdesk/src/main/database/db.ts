@@ -96,6 +96,11 @@ export function initDatabase() {
             PRIMARY KEY (project_id, work_date),
             FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
         );
+
+        CREATE TABLE IF NOT EXISTS app_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
         `);
 
   migrateTodos(db);
