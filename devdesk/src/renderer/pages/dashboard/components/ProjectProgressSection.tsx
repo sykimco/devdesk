@@ -26,6 +26,12 @@ export default function ProjectProgressSection({
   return (
     <section>
       <SectionHeader title="Projects" />
+      {projects.length === 0 && (
+        <EmptyState
+          message="고정한 프로젝트가 없습니다."
+          hint="Projects 에서 프로젝트를 고정하면 여기에 표시됩니다."
+        />
+      )}
       <div className={styles.projectGrid}>
         {projects.map((project) => {
           const progress = getProjectProgress(project.id, todos);
@@ -65,11 +71,6 @@ export default function ProjectProgressSection({
             </Card>
           );
         })}
-        {projects.length === 0 && (
-          <Card>
-            <EmptyState message="No active projects" />
-          </Card>
-        )}
       </div>
     </section>
   );
