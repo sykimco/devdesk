@@ -67,7 +67,7 @@
 }
 
 .metaRow {
-  @apply flex items-center gap-2;
+  @apply flex flex-col items-center gap-1;
 }
 
 .branchBadge {
@@ -77,6 +77,16 @@
 
 .startSessionButton {
   @apply flex items-center gap-1.5 text-xs px-3 py-1.5 rounded bg-[#3b82f6] text-white hover:bg-[#2563eb] transition-colors;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* 다른 프로젝트가 측정 중이면 시작할 수 없다 */
+.startSessionButton:disabled {
+  @apply cursor-not-allowed bg-[#27272a] text-zinc-500 hover:bg-[#27272a];
+}
+
+.trackingElsewhere {
+  @apply text-[11px] text-zinc-500;
   font-family: "JetBrains Mono", monospace;
 }
 

@@ -25,6 +25,10 @@ function ProjectDetailPage() {
   );
   const tracker = useTimeTracker(id);
   const isTracking = tracker.snapshot?.isRunning ?? false;
+  const blockingProject = useSelector((state: RootState) =>
+    state.projects.items.find((item) => item.id === tracker.blockedByProjectId),
+  );
+  const startBlocked = !isTracking && tracker.blockedByProjectId !== null;
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const tab: TabKey =
@@ -111,14 +115,24 @@ function ProjectDetailPage() {
                   void tracker.pause();
                 } else {
                   void tracker.start();
-                  setSearchParams({ tab: "time-tracker" });
                 }
               }}
               className={styles.startSessionButton}
+              disabled={startBlocked}
+              title={
+                startBlocked
+                  ? `${blockingProject?.name ?? "다른 프로젝트"} 을(를) 측정하고 있어요. 먼저 멈춰 주세요.`
+                  : undefined
+              }
             >
               <Icon name={isTracking ? "pause" : "play"} size={12} />
               {isTracking ? "Pause Tracking" : "Start Tracking"}
             </button>
+          )}
+          {tab !== "time-tracker" && startBlocked && (
+            <span className={styles.trackingElsewhere}>
+              {blockingProject?.name ?? "다른 프로젝트"} 측정 중
+            </span>
           )}
         </div>
       </div>
