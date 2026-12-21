@@ -9,15 +9,15 @@ type SaveButtonProps = {
 export function SaveButton({
   saving = false,
   disabled = false,
-  label = "저장하기",
+  label = "저장",
 }: SaveButtonProps) {
   return (
     <button
       type="submit"
-      className={styles.button}
+      className={saving || disabled ? styles.buttonOff : styles.button}
       disabled={saving || disabled}
     >
-      {saving ? "저장 중..." : label}
+      {saving ? "저장 중" : label}
     </button>
   );
 }

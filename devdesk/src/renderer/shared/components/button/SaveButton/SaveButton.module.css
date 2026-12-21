@@ -1,21 +1,10 @@
+@reference '../../../../styles/index.css';
+
 .button {
-  padding: 8px 16px;
-  border: 1px solid #6386ff;
-  border-radius: 5px;
-  background: #315de6;
-  color: #fff;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
+  @apply shrink-0 rounded border border-[#22d3ee] px-3 py-1 text-xs text-[#22d3ee];
 }
 
-.button:hover:not(:disabled),
-.button:focus-visible:not(:disabled) {
-  background: #426dff;
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+/* 비활성은 투명도 대신 색을 낮춘다. 투명도는 배경이 비쳐 색이 탁해진다. */
+.buttonOff {
+  @apply shrink-0 cursor-wait rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-600;
 }
