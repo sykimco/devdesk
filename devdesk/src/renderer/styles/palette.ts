@@ -34,3 +34,19 @@ export const METHOD_COLORS: Record<string, string> = {
   DELETE: '#f87171',
   PATCH: '#a78bfa',
 };
+
+/** 의존성 그래프. 문제 선은 빨강을 쓴다. 노랑은 service 노드 색과 겹친다. */
+export const GRAPH_COLORS = {
+  canvas: '#0d0d10',
+  border: '#1f1f24',
+  grid: '#1f1f24',
+  node: '#111116',
+  nodeSelected: '#18181b',
+  text: '#e4e4e7',
+  subText: '#a1a1aa',
+  folder: '#3f3f46',
+  edge: '#3f3f46',
+  edgeActive: '#71717a',
+  selected: '#22d3ee',
+  issue: '#f87171',
+};

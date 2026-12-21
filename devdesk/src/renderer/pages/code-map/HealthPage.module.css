@@ -1,0 +1,328 @@
+@reference '../../styles/index.css';
+
+.page {
+  @apply flex h-full min-h-0 flex-col overflow-y-auto pb-6;
+}
+
+.header {
+  @apply flex items-baseline justify-between gap-4 pt-1;
+}
+
+.title {
+  @apply text-[15px] font-medium text-zinc-200;
+}
+
+.headerNote {
+  @apply text-[11px] text-zinc-500;
+}
+
+/* ── 숫자 줄 ─────────────────────────────────── */
+
+.statRow {
+  @apply flex flex-wrap gap-9 border-b border-[#1f1f24] px-0.5 pb-5 pt-4;
+}
+
+.statLabel {
+  @apply mb-1.5 text-[10px] uppercase tracking-widest text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.statValue,
+.statValueIssue {
+  @apply text-[22px] font-semibold text-zinc-200;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.statValueIssue {
+  @apply text-[#f87171];
+}
+
+.statSub {
+  @apply mt-1 text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ── 본문: 왼쪽 검사 목록, 오른쪽 상세 ───────── */
+
+.body {
+  @apply grid min-h-0 flex-1 gap-6 pt-5;
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+
+.side {
+  @apply flex min-w-0 flex-col gap-5;
+}
+
+.group {
+  @apply flex flex-col gap-0.5;
+}
+
+.groupTitle {
+  @apply mb-1.5 flex items-center justify-between text-[10px] uppercase tracking-widest text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.groupCount {
+  @apply text-zinc-600;
+}
+
+.groupCountIssue {
+  @apply text-[#f87171];
+}
+
+.item,
+.itemActive {
+  @apply flex w-full min-w-0 items-center gap-2 rounded-[5px] px-2 py-1.5 text-left text-[12px] text-zinc-400 transition-colors;
+}
+
+.item:hover {
+  @apply bg-[#111114] text-zinc-200;
+}
+
+.itemActive {
+  @apply bg-[#18181b] text-zinc-100;
+}
+
+.item span,
+.itemActive span {
+  @apply truncate;
+}
+
+.item svg,
+.itemActive svg {
+  @apply shrink-0 text-zinc-500;
+}
+
+.mutedLine {
+  @apply px-2 text-[12px] text-zinc-600;
+}
+
+.hintLine {
+  @apply mt-1.5 px-0.5 text-[11px] leading-relaxed text-zinc-600;
+}
+
+.errorLine {
+  @apply mt-1.5 px-0.5 text-[11px] text-[#f87171];
+}
+
+.input {
+  @apply h-7 w-full min-w-0 rounded-[5px] border border-[#1f1f24] bg-[#0d0d10] px-2 text-[12px] text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-[#3f3f46];
+}
+
+.findForm {
+  @apply mt-1.5;
+}
+
+.ruleRow {
+  @apply flex items-center justify-between gap-2 px-2 py-1;
+}
+
+.ruleText {
+  @apply truncate text-[11px] text-zinc-300;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.ruleForm {
+  @apply mt-1 flex items-center gap-1.5;
+}
+
+.ruleArrow {
+  @apply shrink-0 text-[12px] text-zinc-500;
+}
+
+.iconButton {
+  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] text-zinc-500 transition-colors hover:bg-[#18181b] hover:text-zinc-200 disabled:cursor-not-allowed disabled:text-zinc-700 disabled:hover:bg-transparent;
+}
+
+.ruleRow .iconButton {
+  @apply h-5 w-5;
+}
+
+/* ── 상세 ─────────────────────────────────────── */
+
+.main {
+  @apply flex min-w-0 flex-col;
+}
+
+.textButton {
+  @apply mb-2 inline-flex w-fit items-center gap-1 text-[11px] text-zinc-500 transition-colors hover:text-zinc-200;
+}
+
+.mainHead {
+  @apply flex items-baseline justify-between gap-4;
+}
+
+.mainTitle {
+  @apply truncate text-[14px] font-medium text-zinc-100;
+}
+
+.mainMeta {
+  @apply shrink-0 text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.mainDesc {
+  @apply mb-3 mt-1 text-[12px] leading-relaxed text-zinc-500;
+}
+
+.graphFrame {
+  @apply relative h-[380px] min-h-0;
+}
+
+.graphFrameTall {
+  @apply relative h-[500px] min-h-0;
+}
+
+/* 그래프 안 왼쪽 위: 뒤로와 폴더 경로 */
+.graphNav {
+  @apply absolute left-2 top-2 z-10 flex max-w-[calc(100%-16px)] items-center gap-1 rounded-[4px] border border-[#1f1f24] bg-[#111116] py-[3px] pl-[3px] pr-2;
+}
+
+.graphBack {
+  @apply flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-zinc-400 transition-colors hover:bg-[#18181b] hover:text-zinc-100 disabled:cursor-default disabled:text-zinc-700 disabled:hover:bg-transparent;
+}
+
+/* 그래프 안 오른쪽 위: 단축키 안내. 내용과 겹치지 않게 연하게 */
+.keyHint {
+  @apply pointer-events-none absolute right-3 top-2.5 z-10 flex items-center gap-1 text-[10px] text-zinc-700;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.keyHint kbd {
+  @apply rounded-[3px] border border-[#27272a] px-1 font-[inherit] text-zinc-600;
+}
+
+.keyHint kbd + kbd,
+.keyHint kbd:not(:first-child) {
+  @apply ml-2;
+}
+
+.graphNavSep {
+  @apply mx-1 h-3 w-px shrink-0 bg-[#1f1f24];
+}
+
+.legend {
+  @apply mt-2 flex items-center gap-2 text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.legendSolid,
+.legendDashed,
+.legendIssue {
+  @apply ml-2 inline-block w-4 border-t first:ml-0;
+}
+
+.legendSolid {
+  @apply border-[#71717a];
+}
+
+.legendDashed {
+  @apply border-dashed border-[#71717a];
+}
+
+.legendIssue {
+  @apply border-t-2 border-[#f87171];
+}
+
+.issueFiles {
+  @apply mt-4 flex flex-col border-t border-[#1f1f24] pt-3;
+}
+
+.fileRow {
+  @apply flex w-full min-w-0 items-center gap-2 rounded-[5px] px-2 py-1.5 text-left text-[11px] text-zinc-400 transition-colors hover:bg-[#111114] hover:text-zinc-200;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.fileRow span:first-child {
+  @apply truncate;
+}
+
+.fileRowArrow {
+  @apply shrink-0 text-zinc-500;
+}
+
+.relationTag {
+  @apply ml-auto shrink-0 text-[10px] text-zinc-600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ── 파일 상세 ────────────────────────────────── */
+
+.fileDetail {
+  @apply mt-4 flex flex-col border-t border-[#1f1f24];
+}
+
+.detailBlock {
+  @apply border-b border-[#1f1f24] py-4 last:border-b-0;
+}
+
+.blockTitle {
+  @apply mb-2 flex items-center gap-2 text-[10px] uppercase tracking-widest text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.blockTitle span {
+  @apply text-zinc-600;
+}
+
+.relatedList {
+  @apply flex flex-col;
+}
+
+.relatedRow {
+  @apply flex w-full min-w-0 items-center gap-2 rounded-[5px] px-2 py-1.5 text-left text-[12px] text-zinc-400 transition-colors hover:bg-[#111114] hover:text-zinc-200;
+}
+
+.relatedName {
+  @apply truncate;
+}
+
+.codePreview {
+  @apply mt-2 max-h-[360px] overflow-auto rounded-[5px] border border-[#1f1f24] bg-[#0d0d10] p-3 text-[11px] text-zinc-300;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.codePreview pre {
+  @apply m-0 whitespace-pre;
+}
+
+/* ── 폴더 경로 ────────────────────────────────── */
+
+.crumbs {
+  @apply flex min-w-0 items-center gap-1 truncate text-[10px];
+  font-family: "JetBrains Mono", monospace;
+}
+
+.crumbItem {
+  @apply flex items-center gap-1;
+}
+
+.crumbSep {
+  @apply text-zinc-700;
+}
+
+.crumbLink {
+  @apply text-zinc-500 transition-colors hover:text-zinc-200;
+}
+
+.crumbCurrent {
+  @apply text-zinc-200;
+}
+
+
+.legendCount {
+  @apply ml-2 rounded-[3px] border border-[#1f1f24] bg-[#0d0d10] px-1 text-[9px] text-zinc-400;
+}
+
+.pairHead {
+  @apply mb-1.5 px-2 text-[12px] text-zinc-200;
+}
+
+.pairHead span {
+  @apply ml-1.5 text-[11px] text-zinc-500;
+}
+
+.relationTagIssue {
+  @apply ml-auto shrink-0 text-[10px] text-[#f87171];
+  font-family: "JetBrains Mono", monospace;
+}

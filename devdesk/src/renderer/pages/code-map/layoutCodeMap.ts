@@ -81,17 +81,7 @@ export function layoutCodeMap(
     });
   for (const edge of edges) graph.setEdge(edge.source, edge.target);
 
-  const start = performance.now();
-
   dagreLayout(graph);
-
-  //임시 계측 코드
-  const duration = performance.now() - start;
-
-  console.count("[CodeMap] Dagre 실행 횟수");
-  console.log(
-    `[CodeMap] Dagre 계산: ${duration.toFixed(2)}ms`
-  )
 
   return new Map(
     nodes.map((node) => {

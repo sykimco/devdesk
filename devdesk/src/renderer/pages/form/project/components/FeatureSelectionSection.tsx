@@ -24,8 +24,8 @@ const features = [
   },
   {
     value: "codeMap",
-    name: "Code Map",
-    description: "클래스·컴포넌트 의존성 분석",
+    name: "Health",
+    description: "순환 참조, 규칙 위반, 안 쓰는 파일 검사",
     icon: "code-map.svg",
   },
 ] as const;

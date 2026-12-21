@@ -8,7 +8,7 @@ import { Icon } from "../../shared/components/ui";
 import TodoPage from "../todo/TodoPage";
 import TimeTrackerPage from "../time-tracker/TimeTrackerPage";
 import GitPage from "../git/GitPage";
-import CodeMapPage from "../code-map/CodeMapPage";
+import HealthPage from "../code-map/HealthPage";
 import OverviewPage from "../overview/OverviewPage";
 import PlanPage from "../plan/PlanPage";
 import { useTimeTracker } from "../../features/time-tracker/useTimeTracker";
@@ -65,7 +65,7 @@ function ProjectDetailPage() {
     { key: "todo", label: "TODO" },
     { key: "time-tracker", label: "Time Tracker" },
     { key: "git", label: "Git" },
-    { key: "codemap", label: "Code Map" },
+    { key: "codemap", label: "Health" },
   ] as const;
 
   return (
@@ -186,7 +186,7 @@ function ProjectDetailPage() {
 
       {tab === "codemap" && (
         <div className={styles.codeMapContent}>
-          <CodeMapPage projectPath={project.projectPath} />
+          <HealthPage projectId={project.id} projectPath={project.projectPath} />
         </div>
       )}
     </div>

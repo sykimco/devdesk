@@ -1,13 +1,14 @@
 import type { CodeMapSnapshot } from "../../shared/types/codeMap";
 import type { CodeEdge, CodeNode, NodeType } from "../../shared/types/models";
 import { findImpactedNodeIds } from "./findImpactedNodeIds";
-import { buildFolderOverview } from "./buildFolderOverview";
 
-export type CodeMapMode = "modules" | "focus" | "all";
+export type CodeMapMode = "focus" | "all";
 export type GraphNode = CodeNode & {
   kind: "file" | "module";
   fileCount?: number;
   expanded?: boolean;
+  /** 안에 검사 문제가 있으면 빨간 점 */
+  hasIssue?: boolean;
   parentId?: string;
   width?: number;
   height?: number;
@@ -28,8 +29,6 @@ export function buildCodeMapView(
   selectedId: string | null,
   typeFilter: NodeType | "all",
   showImpact: boolean,
-  folderDepth = 3,
-  expandedFolderIds: ReadonlySet<string> = new Set(),
 ): GraphView {
   const filtered = snapshot.nodes.filter(
     (node) =>
@@ -41,15 +40,6 @@ export function buildCodeMapView(
   const relations = snapshot.edges.filter(
     (edge) => filteredIds.has(edge.source) && filteredIds.has(edge.target),
   );
-
-  if (mode === "modules") {
-    return buildFolderOverview(
-      filtered,
-      relations,
-      folderDepth,
-      expandedFolderIds,
-    );
-  }
 
   let visible = filtered;
   if (mode === "focus") {

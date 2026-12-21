@@ -4,24 +4,25 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid #293b50;
-  border-radius: 8px;
-  background: #111a24;
+  border: 1px solid #1f1f24;
+  border-radius: 6px;
+  background: #0d0d10;
 }
 
 .nodeName {
   display: block;
-  width: 100%;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .nodeType {
-  font-size: 12px;
-  color: #a7b7cb;
+  font-size: 10px;
+  color: #a1a1aa;
+  font-family: "JetBrains Mono", monospace;
 }
 
 .nodeContent {
@@ -42,4 +43,43 @@
 
 .canvas :global(.react-flow__handle) {
   opacity: 0;
+}
+
+.canvas :global(.react-flow__controls) {
+  box-shadow: none;
+  border: 1px solid #1f1f24;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.canvas :global(.react-flow__controls-button) {
+  border-bottom: 1px solid #1f1f24;
+  background: #111116;
+  color: #a1a1aa;
+  fill: #a1a1aa;
+}
+
+.canvas :global(.react-flow__controls-button:hover) {
+  background: #18181b;
+}
+
+.canvas :global(.react-flow__controls-button svg) {
+  fill: currentColor;
+}
+
+.nodeNameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.issueDot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f87171;
+  vertical-align: middle;
 }
