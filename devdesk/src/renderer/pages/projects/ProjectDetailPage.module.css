@@ -279,3 +279,20 @@
 .openTodo {
   @apply text-zinc-300;
 }
+
+.nameRow {
+  @apply flex items-center gap-2;
+}
+
+.pinButton {
+  @apply text-zinc-600 transition-colors hover:text-zinc-300;
+}
+
+.pinnedButton {
+  @apply text-[#22d3ee];
+}
+
+.pinMessage {
+  @apply mt-1.5 text-[11px] text-[#fbbf24];
+  font-family: 'JetBrains Mono', monospace;
+}
