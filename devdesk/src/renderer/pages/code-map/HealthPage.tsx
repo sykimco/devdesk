@@ -14,6 +14,8 @@ import {
   type HealthIssue,
 } from "./healthChecks";
 import styles from "./HealthPage.module.css";
+import { LoadingState } from "../../shared/components/Spinner/Spinner";
+import RuleForm from "./components/RuleForm";
 
 /** 문제 하나의 그래프에 그리는 파일 수 상한. 넘으면 아래 목록으로 본다. */
 const ISSUE_GRAPH_LIMIT = 12;
@@ -84,6 +86,9 @@ function HealthPage({
 }) {
   const [snapshot, setSnapshot] = useState<CodeMapSnapshot | null>(null);
   const [rules, setRules] = useState<DependencyRule[]>([]);
+  const [ruleLoadStatus, setRuleLoadStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
   const [error, setError] = useState("");
   const [selection, setSelection] = useState<Selection | null>(null);
   const [folderPath, setFolderPath] = useState("");
@@ -126,14 +131,13 @@ function HealthPage({
       window.removeEventListener("keydown", onKeyDown);
     };
   }, []);
-  const [ruleFrom, setRuleFrom] = useState("");
-  const [ruleTo, setRuleTo] = useState("");
   const [ruleError, setRuleError] = useState("");
   const [fileQuery, setFileQuery] = useState("");
   const [listExpanded, setListExpanded] = useState(false);
 
   useEffect(() => {
     if (!projectPath) return;
+
     let active = true;
     setSnapshot(null);
     setSelection(null);
@@ -141,22 +145,33 @@ function HealthPage({
     setFuture([]);
     setFolderPath("");
     setError("");
-    Promise.all([
-      window.devdesk.projects.codeMap(projectPath),
-      window.devdesk.rules.list(projectId),
-    ]).then(
-      ([result, savedRules]) => {
-        if (!active) return;
-        setSnapshot(result);
-        setRules(savedRules);
+    setRules([]);
+    setRuleError("");
+    setRuleLoadStatus("loading");
+
+    void window.devdesk.projects.codeMap(projectPath).then(
+      (result) => {
+        if (active) setSnapshot(result);
       },
       (reason: unknown) => {
-        if (active)
-          setError(
-            reason instanceof Error ? reason.message : "프로젝트를 분석하지 못했습니다.",
-          );
+        if (!active) return;
+        setError(
+          reason instanceof Error ? reason.message : "프로젝트를 분석하지 못했습니다.",
+        );
       },
     );
+
+    void window.devdesk.rules.list(projectId).then(
+      (savedRules) => {
+        if (!active) return;
+        setRules(savedRules);
+        setRuleLoadStatus("ready");
+      },
+      () => {
+        if (active) setRuleLoadStatus("error");
+      },
+    );
+
     return () => {
       active = false;
     };
@@ -228,7 +243,7 @@ function HealthPage({
   if (!snapshot || !current || !graph)
     return (
       <div role="status">
-        <EmptyState message="프로젝트 파일을 분석하는 중이에요." />
+        <LoadingState message="프로젝트 파일을 분석하는 중이에요" hint="파일이 많으면 몇 초 걸려요" />
       </div>
     );
   if (snapshot.nodes.length === 0)
@@ -292,21 +307,13 @@ function HealthPage({
     else openFile(id);
   };
 
-  const addRule = async (event: FormEvent) => {
-    event.preventDefault();
+  async function addRule(from: string, to: string) {
     setRuleError("");
-    try {
-      const created = await window.devdesk.rules.create(projectId, ruleFrom, ruleTo);
-      setRules((list) => [...list, created]);
-      setRuleFrom("");
-      setRuleTo("");
-      select({ kind: "issue", id: `rule:${created.id}` });
-    } catch (reason) {
-      const message = reason instanceof Error ? reason.message : "규칙을 저장하지 못했습니다.";
-      // IPC 를 건너온 오류는 "Error invoking remote method ..." 가 앞에 붙는다.
-      setRuleError(message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ""));
-    }
-  };
+    const created = await window.devdesk.rules.create(projectId, from, to);
+    setRules((list) => [...list, created]);
+    select({ kind: "issue", id: `rule:${created.id}` });
+  }
+
   const deleteRule = async (ruleId: string) => {
     setRuleError("");
     try {
@@ -316,6 +323,7 @@ function HealthPage({
       setRuleError("규칙을 지우지 못했습니다.");
     }
   };
+
   const findFile = (event: FormEvent) => {
     event.preventDefault();
     const query = fileQuery.trim().toLowerCase();
@@ -404,36 +412,46 @@ function HealthPage({
         <nav className={styles.side} aria-label="검사 결과">
           {groups.map((group) => {
             const items = issues.filter((issue) => issue.kind === group.kind);
+            let emptyMessage = "없어요.";
+
+            if (group.kind === "rule") {
+              if (ruleLoadStatus === "loading") {
+                emptyMessage = "규칙을 불러오는 중이에요.";
+              } else if (ruleLoadStatus === "error") {
+                emptyMessage = "규칙을 불러오지 못했어요.";
+              } else if (rules.length === 0) {
+                emptyMessage = "등록된 규칙이 없어요.";
+              } else {
+                emptyMessage = "규칙 위반이 없어요.";
+              }
+            }
             return (
               <section key={group.kind} className={styles.group}>
                 <h3 className={styles.groupTitle}>
                   {group.title}
                   <span className={items.length ? styles.groupCountIssue : styles.groupCount}>
-                    {items.length}
+                    {group.kind === "rule" && ruleLoadStatus !== "ready" ? "—" : items.length}
                   </span>
                 </h3>
                 {items.length === 0 ? (
-                  <p className={styles.mutedLine}>
-                    {group.kind === "rule" && rules.length === 0 ? "규칙이 없어요" : "없어요"}
-                  </p>
+                  <p className={styles.mutedLine}>{emptyMessage}</p>
                 ) : (
-                  items.map((issue) => (
-                    <button
-                      key={issue.id}
-                      type="button"
-                      aria-pressed={current.kind === "issue" && current.id === issue.id}
-                      className={
-                        current.kind === "issue" && current.id === issue.id
-                          ? styles.itemActive
-                          : styles.item
-                      }
-                      onClick={() => select({ kind: "issue", id: issue.id })}
-                      title={issueTitle(issue)}
-                    >
-                      <Icon name={group.icon} size={13} />
-                      <span>{issueTitle(issue)}</span>
-                    </button>
-                  ))
+                  items.map((issue) => {
+                    const selected = current.kind === "issue" && current.id === issue.id;
+                    return (
+                      <button
+                        key={issue.id}
+                        type="button"
+                        aria-pressed={selected}
+                        className={selected ? styles.itemActive : styles.item}
+                        onClick={() => select({ kind: "issue", id: issue.id })}
+                        title={issueTitle(issue)}
+                      >
+                        <Icon name={group.icon} size={13} />
+                        <span>{issueTitle(issue)}</span>
+                      </button>
+                    );
+                  })
                 )}
               </section>
             );
@@ -484,31 +502,9 @@ function HealthPage({
                 </button>
               </div>
             ))}
-            <form className={styles.ruleForm} onSubmit={(event) => void addRule(event)}>
-              <input
-                className={styles.input}
-                value={ruleFrom}
-                onChange={(event) => setRuleFrom(event.target.value)}
-                placeholder="controller"
-                aria-label="이 폴더의 파일이"
-              />
-              <span className={styles.ruleArrow}>↛</span>
-              <input
-                className={styles.input}
-                value={ruleTo}
-                onChange={(event) => setRuleTo(event.target.value)}
-                placeholder="repository"
-                aria-label="이 폴더의 파일을 쓰면 위반"
-              />
-              <button
-                type="submit"
-                className={styles.iconButton}
-                disabled={!ruleFrom.trim() || !ruleTo.trim()}
-                aria-label="규칙 추가"
-              >
-                <Icon name="plus" size={13} />
-              </button>
-            </form>
+            {ruleLoadStatus === "ready" && (
+              <RuleForm key={projectId} onAdd={addRule} />
+            )}
             {ruleError ? (
               <p className={styles.errorLine} role="alert">
                 {ruleError}
@@ -699,7 +695,7 @@ function HealthPage({
             />
           )}
 
-          {!selectedIssue && !selectedFile && issues.length === 0 && (
+          {!selectedIssue && !selectedFile && issues.length === 0 && ruleLoadStatus === "ready" && (
             <EmptyState
               message="찾은 문제가 없어요."
               hint={rules.length ? "순환 참조, 규칙 위반, 안 쓰는 파일이 없어요." : "규칙을 추가하면 계층 위반도 검사해요."}
