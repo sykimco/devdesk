@@ -21,10 +21,11 @@ export function CodeMapStats({
   selectionKind,
   onSelect,
 }: Props) {
-  const languages = { java: 0, script: 0, other: 0 };
+  const languages = { java: 0, script: 0, python: 0, other: 0 };
   for (const node of snapshot.nodes) {
     if (node.path.endsWith(".java")) languages.java += 1;
     else if (isCheckedFile(node.path)) languages.script += 1;
+    else if (node.path.endsWith(".py")) languages.python += 1;
     else languages.other += 1;
   }
   const runtimeEdgeCount = snapshot.edges.filter(
@@ -39,6 +40,7 @@ export function CodeMapStats({
           {[
             languages.java ? `Java ${languages.java}` : "",
             languages.script ? `TS/JS ${languages.script}` : "",
+            languages.python ? `Python ${languages.python}` : "",
             languages.other ? `기타 ${languages.other}` : "",
           ]
             .filter(Boolean)

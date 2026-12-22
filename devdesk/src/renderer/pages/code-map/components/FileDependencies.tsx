@@ -13,7 +13,7 @@ export const RELATION_LABELS: Record<EdgeRelation, string> = {
 };
 
 type Props = {
-  node: CodeNode;
+  node: CodeNode & { dynamicImportCount?: number };
   nodes: CodeNode[];
   edges: CodeEdge[];
   projectPath: string;
@@ -106,6 +106,11 @@ function FileDependencies({ node, nodes, edges, projectPath, onSelect }: Props) 
           이 파일이 쓰는 것 <span>{uses.length}</span>
         </h3>
         {renderList(uses, "이 파일이 가져오는 프로젝트 파일이 없어요.")}
+        {node.dynamicImportCount ? (
+          <p className={styles.hintLine}>
+            실행할 때 정해지는 import {node.dynamicImportCount}개는 여기에 나오지 않아요.
+          </p>
+        ) : null}
       </section>
       <section className={styles.detailBlock}>
         <button

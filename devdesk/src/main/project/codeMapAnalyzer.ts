@@ -5,6 +5,7 @@ import type {
   AnalyzedCodeNode,
 } from "../../renderer/shared/types/codeMap";
 import type { CodeEdge, EdgeRelation, NodeType } from "../../renderer/shared/types/models";
+import { parsePythonImports, resolvePythonImport } from "./pythonImports";
 
 const extensions = new Set([
   ".ts",
@@ -253,6 +254,10 @@ export function detectEntryReason(relativePath: string, source: string): string 
     if (/public\s+static\s+void\s+main\s*\(/.test(code)) return "앱 진입점";
     return undefined;
   }
+  if (name.endsWith(".py")) {
+    if (/^test_|_test\.py$|^conftest\.py$/.test(name)) return "테스트";
+    return /^if[ \t]+__name__[ \t]*==/m.test(source) ? "직접 실행하는 파일" : undefined;
+  }
   // src/main.tsx, src/index.ts, src/main/index.ts 처럼 얕은 위치의 main, index 는 앱이 시작하는 파일이다.
   if (/^(main|index)\.[cm]?[jt]sx?$/.test(name) && segments.length <= 3) return "앱 진입점";
   return undefined;
@@ -372,6 +377,22 @@ function collectScriptEdges(
       const typeOnly = match[3] !== undefined && isTypeOnlyClause(match[1], match[2]);
       edges.add(node.id, target, typeOnly ? "type" : "import");
     }
+  }
+}
+
+function collectPythonEdges(
+  nodes: AnalyzedCodeNode[],
+  contents: Map<string, string>,
+  filePaths: Set<string>,
+  edges: EdgeCollector,
+): void {
+  for (const node of nodes) {
+    if (!node.path.endsWith(".py")) continue;
+    const { imports, dynamicCount } = parsePythonImports(contents.get(node.path) ?? "");
+    if (dynamicCount > 0) node.dynamicImportCount = dynamicCount;
+    for (const item of imports)
+      for (const target of resolvePythonImport(item, node.path, filePaths))
+        edges.add(node.id, target, item.typeOnly ? "type" : "import");
   }
 }
 
@@ -592,6 +613,7 @@ export async function analyzeCodeMap(
   const edges = new EdgeCollector();
   collectScriptEdges(nodes, contents, filePaths, aliasConfigs, edges);
   collectJavaEdges(nodes, contents, edges);
+  collectPythonEdges(nodes, contents, filePaths, edges);
   return { nodes, edges: edges.list(), partial };
 }
 
