@@ -16,8 +16,22 @@
   @apply text-sm font-medium text-zinc-100;
 }
 
+.pinButton {
+  @apply flex size-6 shrink-0 items-center justify-center rounded text-zinc-500 opacity-0 hover:bg-zinc-800 hover:text-zinc-100;
+}
+
+.projectCard:hover .pinButton,
+.projectCard:focus-within .pinButton,
+.pinButton[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.pinButton[aria-pressed="true"] {
+  color: var(--primary);
+}
+
 .progressPercent {
-  @apply text-sm text-[#4ade80];
+  @apply ml-auto text-sm text-[#4ade80];
   font-family: 'JetBrains Mono', monospace;
 }
 

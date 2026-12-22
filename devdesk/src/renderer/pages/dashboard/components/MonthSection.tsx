@@ -67,7 +67,7 @@ export default function MonthSection({
           month={todayKey.slice(0, 7)}
           days={daily}
           todayKey={todayKey}
-          caption={`고정한 ${projectCount}개 프로젝트 합계`}
+          caption={`${projectCount}개 프로젝트 합계`}
         />
 
         <div className={styles.projectList}>

@@ -1,9 +1,14 @@
 import styles from "./ProjectProgressSection.module.css";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../../app/store";
+import { PinLimitModal } from "../../../features/projects/PinLimitModal";
+import { setProjectPinned } from "../../../features/projects/projectSlice";
 import type {
   ProjectRecord,
   TodoRecord,
 } from "../../../../main/database/projectRepository";
-import { Card, EmptyState, SectionHeader } from "../../../shared/components/ui";
+import { Card, EmptyState, Icon, SectionHeader } from "../../../shared/components/ui";
 import { getProjectProgress } from "../utils/getProjectProgress";
 
 type ProjectProgressSectionProps = {
@@ -23,15 +28,32 @@ export default function ProjectProgressSection({
   todos,
   onOpenProject,
 }: ProjectProgressSectionProps) {
+  const dispatch = useDispatch<AppDispatch>();
+  const [pinTarget, setPinTarget] = useState<ProjectRecord | null>(null);
+  const [pinError, setPinError] = useState("");
+
+  async function togglePin(project: ProjectRecord) {
+    setPinError("");
+    try {
+      const result = await dispatch(
+        setProjectPinned({ projectId: project.id, pinned: !project.pinnedAt }),
+      ).unwrap();
+      if (!result.ok) setPinTarget(project);
+    } catch {
+      setPinError("프로젝트 고정 상태를 변경하지 못했습니다.");
+    }
+  }
+
   return (
     <section>
       <SectionHeader title="Projects" />
       {projects.length === 0 && (
         <EmptyState
-          message="고정한 프로젝트가 없습니다."
-          hint="Projects 에서 프로젝트를 고정하면 여기에 표시됩니다."
+          message="등록한 프로젝트가 없습니다."
+          hint="New Project에서 프로젝트를 추가할 수 있습니다."
         />
       )}
+      {pinError && <p role="alert">{pinError}</p>}
       <div className={styles.projectGrid}>
         {projects.map((project) => {
           const progress = getProjectProgress(project.id, todos);
@@ -46,6 +68,18 @@ export default function ProjectProgressSection({
                 <span className={styles.progressPercent}>
                   {progress.percent}%
                 </span>
+                <button
+                  type="button"
+                  className={styles.pinButton}
+                  aria-label={`${project.name} ${project.pinnedAt ? "고정 해제" : "고정"}`}
+                  aria-pressed={Boolean(project.pinnedAt)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void togglePin(project);
+                  }}
+                >
+                  <Icon name={project.pinnedAt ? "pinFilled" : "pin"} size={15} />
+                </button>
               </div>
               <div
                 role="progressbar"
@@ -72,6 +106,7 @@ export default function ProjectProgressSection({
           );
         })}
       </div>
+      {pinTarget && <PinLimitModal project={pinTarget} onClose={() => setPinTarget(null)} />}
     </section>
   );
 }

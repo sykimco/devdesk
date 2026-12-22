@@ -91,7 +91,7 @@ export default function TodayCard({
         <SectionHeader title="Today" />
         <EmptyState
           message="표시할 프로젝트가 없습니다."
-          hint="Projects 에서 프로젝트를 고정하세요."
+          hint="New Project에서 프로젝트를 추가하세요."
         />
       </section>
     );

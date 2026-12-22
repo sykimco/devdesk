@@ -39,15 +39,18 @@ export function Icon({ name, size = 16 }: { name: string; size?: number }) {
     check: "M5 13l4 4L19 7",
     graph: "M4 20h16M4 20V8l8-4 8 4v12M8 20v-6h8v6",
     pencil: "M4 20h4L19 9a2 2 0 00-3-3L5 17v3z",
-    pin: "M9 3h6m-3 0v7l4 4v2H8v-2l4-4V3zm0 13v5",
+    pin: "M9 3h6a1 1 0 0 1 0 2v5l3.5 3.5V16h-13v-2.5L9 10V5a1 1 0 0 1 0-2ZM12 16v5",
+    pinFilled:
+      "M8.5 3a1.25 1.25 0 0 0 0 2.5h.75V10l-3.5 3.5A1.5 1.5 0 0 0 6.8 16h4.3v4.1l.9 1.4.9-1.4V16h4.3a1.5 1.5 0 0 0 1.05-2.5l-3.5-3.5V5.5h.75a1.25 1.25 0 0 0 0-2.5h-7Z",
   };
+  const filled = name === "pinFilled";
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
+      fill={filled ? "currentColor" : "none"}
+      stroke={filled ? "none" : "currentColor"}
       strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
