@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import type {
   ProjectRecord,
-  TodoRecord,
 } from "../../../main/database/projectRepository";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
 import type { GitDashboard } from "../../shared/types/git";
@@ -14,9 +12,12 @@ import {
   tickLabel,
   toDateKey,
 } from "../../shared/utils/monthStats";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../app/store";
+import { fetchPlan } from "../../features/plans/planSlice";
+import type { PlanItem } from "../../shared/types/plan";
 import styles from "./OverviewPage.module.css";
 
-const MAX_TODOS = 4;
 const MAX_FILES = 6;
 
 type OverviewProps = {
@@ -24,7 +25,6 @@ type OverviewProps = {
 };
 
 type OverviewData = {
-  todos: TodoRecord[];
   workTimes: DailyWorkTime[];
 };
 
@@ -48,7 +48,11 @@ function daysAgo(dateKey: string, today: string): string {
 }
 
 function OverviewPage({ project }: OverviewProps) {
-  const [data, setData] = useState<OverviewData>({ todos: [], workTimes: [] });
+  const dispatch = useDispatch<AppDispatch>();
+  const plan = useSelector(
+    (state:RootState) => state.plans.byProject[project.id],
+  );
+  const [data, setData] = useState<OverviewData>({ workTimes: [] });
   const [git, setGit] = useState<GitDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -57,17 +61,17 @@ function OverviewPage({ project }: OverviewProps) {
     let cancelled = false;
     setLoading(true);
 
-    Promise.all([
-      window.devdesk.todos.list(project.id),
-      window.devdesk.timeTracker.list(project.id),
-    ])
-      .then(([todos, workTimes]) => {
+    void dispatch(fetchPlan(project.id));
+
+    window.devdesk.timeTracker
+      .list(project.id)
+      .then((workTimes) => {
         if (cancelled) return;
-        setData({ todos, workTimes });
+        setData({ workTimes });
         setLoadError(null);
       })
       .catch(() => {
-        if (!cancelled) setLoadError("프로젝트 정보를 불러오지 못했습니다.");
+        if (!cancelled) setLoadError("작업 시간을 불러오지 못했습니다.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -76,7 +80,7 @@ function OverviewPage({ project }: OverviewProps) {
     return () => {
       cancelled = true;
     };
-  }, [project.id]);
+  }, [dispatch, project.id]);
 
   // Git 은 디스크를 읽으므로 따로 둔다. 실패해도 나머지는 보여준다.
   useEffect(() => {
@@ -98,12 +102,13 @@ function OverviewPage({ project }: OverviewProps) {
   const dateKeys = useMemo(() => monthDateKeys(), []);
   const monthPrefix = today.slice(0, 7);
 
-  const openTodos = data.todos.filter((todo) => !todo.done);
-  const doneCount = data.todos.length - openTodos.length;
+  const planItems: PlanItem[] = plan?.data?.items ?? [];
+  const totalCount = planItems.length;
+  const doneCount = planItems.filter(
+    (item) => item.status === "completed",
+  ).length;
   const percent =
-    data.todos.length > 0
-      ? Math.round((doneCount / data.todos.length) * 100)
-      : 0;
+    totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : null;
 
   const totalSeconds = data.workTimes.reduce(
     (total, work) => total + work.totalSeconds,
@@ -148,13 +153,19 @@ function OverviewPage({ project }: OverviewProps) {
     <main className={styles.overview}>
       <div className={styles.statRow}>
         <div className={styles.stat}>
-          <p className={styles.statLabel}>Progress</p>
+          <p className={styles.statLabel}>Plan progress</p>
           <p className={styles.statValue}>
-            {percent}
-            <span className={styles.statUnit}>%</span>
+            {percent === null ? "—" : percent}
+            {percent !== null && <span className={styles.statUnit}>%</span>}
           </p>
           <p className={styles.statSub}>
-            {doneCount} / {data.todos.length} done
+            {plan?.status === "failed" && !plan.data
+              ? "계획을 불러오지 못했습니다."
+              : !plan || (plan.status === "loading" && !plan.data)
+                ? "계획을 불러오는 중..."
+                : totalCount === 0
+                  ? "등록된 핵심 기능이 없습니다."
+                  : `${doneCount} / ${totalCount}개 핵심 기능 완료`}
           </p>
         </div>
         <div className={styles.stat}>
@@ -181,29 +192,6 @@ function OverviewPage({ project }: OverviewProps) {
           <p className={styles.statSub}>{lastWork?.workDate ?? "기록 없음"}</p>
         </div>
       </div>
-
-      {data.todos.length > 0 && <section className={styles.block}>
-        <div className={styles.blockHead}>
-          <h2 className={styles.blockTitle}>기존 TODO</h2>
-          <Link className={styles.blockMeta} to={`/projects/${project.id}?tab=todo`}>
-            기존 TODO 열기
-          </Link>
-        </div>
-        {openTodos.length === 0 ? (
-          <EmptyState
-            message="열린 할 일이 없습니다."
-          />
-        ) : (
-          <ul className={styles.todoList}>
-            {openTodos.slice(0, MAX_TODOS).map((todo) => (
-              <li key={todo.id} className={styles.todoItem}>
-                <span aria-hidden="true" className={styles.todoBox} />
-                <span className={styles.todoText}>{todo.text}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>}
 
       <section className={styles.block}>
         <div className={styles.blockHead}>
