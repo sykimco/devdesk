@@ -284,6 +284,26 @@
   font-family: "JetBrains Mono", monospace;
 }
 
+.unlinkedRow {
+  @apply flex items-start gap-3 py-1;
+}
+
+.unlinkedReason {
+  @apply w-36 shrink-0 py-0.5 text-[11px] text-zinc-500;
+}
+
+.unlinkedNames {
+  @apply flex min-w-0 flex-1 flex-wrap gap-x-1 gap-y-0.5;
+}
+
+.graphFrameEmpty {
+  @apply relative h-[110px];
+}
+
+.graphEmpty {
+  @apply flex h-full items-center justify-center pt-6 text-[12px] text-zinc-500;
+}
+
 .folderHead span {
   @apply text-zinc-400;
 }

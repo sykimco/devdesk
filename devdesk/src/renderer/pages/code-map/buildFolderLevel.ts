@@ -6,6 +6,9 @@ export const FOLDER_LEVEL_LIMIT = 12;
 
 export type FolderCrumb = { label: string; path: string };
 
+/** 이 폴더 안에서는 이어진 선이 없는 파일과 그 까닭 */
+export type UnlinkedFile = { id: string; name: string; reason: string };
+
 export type FolderLevel = {
   /** 실제로 보여주는 폴더. 하위 폴더가 하나뿐인 단계는 건너뛴다. "" 은 프로젝트 루트 */
   folder: string;
@@ -13,7 +16,12 @@ export type FolderLevel = {
   view: GraphView;
   /** 문제(규칙 위반, 순환)가 들어 있는 폴더 사이 선. `${source}->${target}` */
   issueEdgeKeys: Set<string>;
+  /** 그래프에 상자로 그리지 않고 아래에 이름만 적는 파일 */
+  unlinked: UnlinkedFile[];
 };
+
+/** 파일은 읽지만 import 관계는 아직 읽지 못하는 언어 */
+const UNREAD_LANGUAGE = /\.(?:kt|go|rs|cs)$/i;
 
 export const folderNodeId = (folder: string) => `module:${folder}`;
 const prefixOf = (folder: string) => (folder ? `${folder}/` : "");
@@ -69,8 +77,22 @@ export function folderCrumbs(nodes: CodeNode[], folder: string): FolderCrumb[] {
   return crumbs;
 }
 
+/** 선이 없는 까닭. 못 읽은 것과 정말 안 쓰는 것을 같은 말로 적지 않는다. */
+function unlinkedReason(
+  file: CodeNode & { entryReason?: string },
+  edges: CodeEdge[],
+  unusedFileIds: ReadonlySet<string>,
+): string {
+  if (UNREAD_LANGUAGE.test(file.path)) return "관계를 읽지 못하는 언어";
+  if (edges.some((edge) => edge.target === file.id)) return "폴더 밖에서 사용";
+  if (unusedFileIds.has(file.id)) return "고립 파일";
+  if (file.entryReason) return file.entryReason;
+  if (edges.some((edge) => edge.source === file.id)) return "폴더 밖 파일을 사용";
+  return "연결 없음";
+}
+
 export function buildFolderLevel(
-  nodes: CodeNode[],
+  nodes: (CodeNode & { entryReason?: string })[],
   edges: CodeEdge[],
   requestedFolder: string,
   cycleFileIds: ReadonlySet<string> = new Set(),
@@ -142,7 +164,15 @@ export function buildFolderLevel(
     degree.set(edge.source, (degree.get(edge.source) ?? 0) + edge.count);
     degree.set(edge.target, (degree.get(edge.target) ?? 0) + edge.count);
   }
-  const ranked = [...itemNodes].sort(
+  // 이어진 선이 없는 파일은 상자로 그려도 알려주는 게 없다. 폴더는 들어가는 입구라 남긴다.
+  const isUnlinked = (node: GraphNode) => node.kind === "file" && !degree.has(node.id);
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
+  const unlinked = itemNodes.filter(isUnlinked).map((node) => ({
+    id: node.id,
+    name: node.name,
+    reason: unlinkedReason(nodeById.get(node.id) ?? node, edges, unusedFileIds),
+  }));
+  const ranked = itemNodes.filter((node) => !isUnlinked(node)).sort(
     (a, b) => (degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0) || a.path.localeCompare(b.path),
   );
   const visible = ranked.slice(0, limit);
@@ -170,6 +200,7 @@ export function buildFolderLevel(
         [...keyOf].filter(([, id]) => visibleIds.has(id)),
       ),
     },
+    unlinked,
     issueEdgeKeys: new Set(
       keptEdges.filter((edge) => edge.issue).map((edge) => `${edge.source}->${edge.target}`),
     ),

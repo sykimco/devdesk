@@ -91,3 +91,30 @@ test("고립 파일이 든 폴더는 빨간 점이 아니라 속을 비운다", 
   assert.equal(dto.hasUnused, true);
   assert.equal(service.hasUnused, false, "쓰이는 파일만 든 폴더는 비우지 않는다");
 });
+
+test("폴더 안에서 이어지지 않은 파일은 그래프에서 빼고 까닭을 적는다", () => {
+  const tree = [
+    file("src/a.py"),
+    file("src/config.py"),
+    file("src/inspect.py"),
+    file("src/Legacy.java"),
+    file("src/server.go"),
+    { ...file("src/export.py"), entryReason: "직접 실행하는 파일" },
+    file("main.py"),
+  ];
+  const level = buildFolderLevel(
+    tree,
+    [edge("src/a.py", "src/config.py"), edge("main.py", "src/inspect.py")],
+    "src",
+    new Set(),
+    new Set(),
+    new Set(["src/Legacy.java"]),
+  );
+  assert.deepEqual(level.view.nodes.map((item) => item.name), ["a.py", "config.py"]);
+  assert.deepEqual(Object.fromEntries(level.unlinked.map((item) => [item.name, item.reason])), {
+    "inspect.py": "폴더 밖에서 사용",
+    "Legacy.java": "고립 파일",
+    "server.go": "관계를 읽지 못하는 언어",
+    "export.py": "직접 실행하는 파일",
+  });
+});

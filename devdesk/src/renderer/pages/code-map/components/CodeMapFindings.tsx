@@ -10,6 +10,7 @@ const ISSUE_LIST_LIMIT = 10;
 const fileName = (id: string) => id.slice(id.lastIndexOf("/") + 1);
 
 type Props = {
+  /** 폴더 화면이고 누를 수 있는 선이 있는지 */
   folderVisible: boolean;
   pickedEdge: string | null;
   pickedLabel: string;

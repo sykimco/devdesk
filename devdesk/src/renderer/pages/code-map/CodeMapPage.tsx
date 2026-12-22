@@ -16,6 +16,7 @@ import {
   issueEdges,
   issueNodeIds,
 } from "./healthChecks";
+import { UnlinkedFiles } from "./components/UnlinkedFiles";
 import styles from "./CodeMapPage.module.css";
 import { LoadingState } from "../../shared/components/Spinner/Spinner";
 
@@ -216,7 +217,7 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
     return (
       <EmptyState
         message="분석할 소스 파일이 없어요."
-        hint="ts, tsx, js, jsx, java 파일을 읽어요."
+        hint="ts, tsx, js, jsx, java, py 파일을 읽어요."
       />
     );
 
@@ -354,9 +355,13 @@ function CodeMapPage({ projectPath }: { projectPath?: string }) {
             setPickedEdge((current) => (current === key ? null : key))
           }
         />
+        <UnlinkedFiles
+          files={folderLevel?.unlinked ?? []}
+          onOpenFile={openFile}
+        />
         <CodeMapFindings
           key={`${selection.kind}:${folderPath}`}
-          folderVisible={Boolean(folderLevel)}
+          folderVisible={Boolean(folderLevel?.view.edges.length)}
           pickedEdge={pickedEdge}
           pickedLabel={pickedLabel}
           pickedPairs={pickedPairs}
