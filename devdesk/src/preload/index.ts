@@ -63,14 +63,6 @@ contextBridge.exposeInMainWorld("devdesk", {
       ipcRenderer.invoke("settings:set-collapsed-sections", sections),
   },
 
-  rules: {
-    list: (projectId: string) => ipcRenderer.invoke("rules:list", projectId),
-    create: (projectId: string, from: string, to: string) =>
-      ipcRenderer.invoke("rules:create", projectId, from, to),
-    delete: (projectId: string, ruleId: string): Promise<void> =>
-      ipcRenderer.invoke("rules:delete", projectId, ruleId),
-  },
-
   dialogs: {
     selectFolder: (): Promise<string | null> =>
       ipcRenderer.invoke("dialog:select-folder"),

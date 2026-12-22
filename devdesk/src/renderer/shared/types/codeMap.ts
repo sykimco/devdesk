@@ -10,15 +10,6 @@ export interface AnalyzedCodeNode extends CodeNode {
   entryReason?: string;
 }
 
-/** Health 탭의 아키텍처 규칙. from 경로의 파일이 to 경로의 파일을 쓰면 위반이다. */
-export interface DependencyRule {
-  id: string;
-  projectId: string;
-  from: string;
-  to: string;
-  createdAt: string;
-}
-
 export interface CodeMapSnapshot {
   nodes: AnalyzedCodeNode[];
   edges: CodeEdge[];

@@ -109,16 +109,9 @@ export function initDatabase() {
             value TEXT NOT NULL
         );
 
-        CREATE TABLE IF NOT EXISTS dependency_rules (
-            id TEXT PRIMARY KEY,
-            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-            from_pattern TEXT NOT NULL,
-            to_pattern TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        );
-
-        CREATE INDEX IF NOT EXISTS idx_dependency_rules_project
-            ON dependency_rules(project_id);
+        -- 규칙은 사용자가 등록하지 않고 코드 맵이 직접 판단한다.
+        -- 이전 버전에서 만들어진 표가 남아 있으면 지운다.
+        DROP TABLE IF EXISTS dependency_rules;
         `);
 
   migrateTodos(db);

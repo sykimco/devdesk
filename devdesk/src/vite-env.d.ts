@@ -18,10 +18,7 @@ import type {
   GitOverview,
   GitStatus,
 } from "./renderer/shared/types/git";
-import type {
-  CodeMapSnapshot,
-  DependencyRule,
-} from "./renderer/shared/types/codeMap";
+import type { CodeMapSnapshot } from "./renderer/shared/types/codeMap";
 import type {
   DailyWorkTime,
   TimeTrackerSnapshot,
@@ -61,16 +58,6 @@ declare global {
         setDailyGoal: (minutes: number) => Promise<void>;
         getCollapsedSections: () => Promise<string[]>;
         setCollapsedSections: (sections: string[]) => Promise<void>;
-      };
-
-      rules: {
-        list: (projectId: string) => Promise<DependencyRule[]>;
-        create: (
-          projectId: string,
-          from: string,
-          to: string,
-        ) => Promise<DependencyRule>;
-        delete: (projectId: string, ruleId: string) => Promise<void>;
       };
 
       dialogs: {

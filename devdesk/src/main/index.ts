@@ -5,7 +5,6 @@ import { initDatabase } from "./database/db";
 import { NoteRepository } from "./database/noteRepository";
 import { ProjectRepository } from "./database/projectRepository";
 import { SettingsRepository } from "./database/settingsRepository";
-import { DependencyRuleRepository } from "./database/dependencyRuleRepository";
 import {
   inspectGit,
   readGitOverview, 
@@ -68,7 +67,6 @@ void app.whenReady().then(() => {
 
   const projectRepository = new ProjectRepository(db);
   const settingsRepository = new SettingsRepository(db);
-  const dependencyRuleRepository = new DependencyRuleRepository(db);
   const planRepository = new PlanRepository(db);
   const timeTracker = new TimeTrackerService(new DailyWorkTimeRepository(db));
 
@@ -124,25 +122,6 @@ void app.whenReady().then(() => {
 
   ipcMain.handle("settings:set-daily-goal", (_event, minutes: number): void => {
     settingsRepository.setDailyGoalMinutes(minutes);
-  });
-
-  ipcMain.handle("rules:list", (_event, projectId: string) => {
-    requireProject(projectId);
-    return dependencyRuleRepository.list(projectId);
-  });
-
-  ipcMain.handle(
-    "rules:create",
-    (_event, projectId: string, from: unknown, to: unknown) => {
-      requireProject(projectId);
-      return dependencyRuleRepository.create(projectId, from, to);
-    },
-  );
-
-  ipcMain.handle("rules:delete", (_event, projectId: string, ruleId: string) => {
-    requireProject(projectId);
-    if (typeof ruleId !== "string") throw new Error("규칙을 찾을 수 없습니다.");
-    dependencyRuleRepository.delete(projectId, ruleId);
   });
 
   ipcMain.handle("settings:get-collapsed-sections", (): string[] => {
