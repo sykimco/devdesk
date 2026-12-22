@@ -6,7 +6,12 @@ import type { RootState } from "../../app/store";
 import type { TimeTrackerSnapshot } from "../types/timeTracker";
 import { Icon } from "../components/ui";
 
-function Sidebar() {
+type Props = {
+  open: boolean;
+  onToggle: () => void;
+};
+
+function Sidebar({ open, onToggle }: Props) {
   const projects = useSelector((state: RootState) => state.projects.items);
   const [activeTimer, setActiveTimer] = useState<TimeTrackerSnapshot | null>(
     null,
@@ -41,13 +46,46 @@ function Sidebar() {
     pathname === "/projects" || pathname.startsWith("/projects/");
 
   return (
-    <nav className={styles.sidebar}>
-      <div className={styles.brand}>
-        <Link to="/" className={styles.brandName}>
-          DevDesk
-        </Link>
-        <span className={styles.version}>v0.1</span>
-      </div>
+    <nav className={open ? styles.sidebar : styles.sidebarClosed}>
+      {open ? (
+        <div className={styles.brand}>
+          <Link to="/" className={styles.brandName}>
+            DevDesk
+          </Link>
+          <span className={styles.version}>v0.1</span>
+          <button
+            type="button"
+            className={styles.toggleButton}
+            onClick={onToggle}
+            aria-label="사이드바 접기"
+            title="사이드바 접기 (Ctrl+B)"
+          >
+            <Icon name="chevronLeft" size={14} />
+          </button>
+        </div>
+      ) : (
+        <div className={styles.rail}>
+          <button
+            type="button"
+            className={styles.toggleButton}
+            onClick={onToggle}
+            aria-label="사이드바 펴기"
+            title="사이드바 펴기 (Ctrl+B)"
+          >
+            <Icon name="chevronRight" size={14} />
+          </button>
+          {/* 접혀 있어도 작업 중인지는 알아야 한다. */}
+          {activeProject && (
+            <span
+              className={styles.activeDot}
+              role="img"
+              aria-label={`${activeProject.name} 작업 중 ${elapsedLabel}`}
+              title={`${activeProject.name} 작업 중 ${elapsedLabel}`}
+            />
+          )}
+        </div>
+      )}
+      {open && (
       <div className={styles.navigation}>
         <div className={styles.projectNavRow}>
           <button
@@ -61,7 +99,7 @@ function Sidebar() {
               isProjectRoute ? styles.activeNavItem : styles.inactiveNavItem,
             ].join(" ")}
           >
-            <Icon name="projects" size={14} />
+            <Icon name="folderGroup" size={14} />
             <span className={styles.itemLabel}>Projects</span>
             <span className={styles.chevron}>
               <Icon name={projectsOpen ? "chevronDown" : "chevronRight"} size={12} />
@@ -86,10 +124,18 @@ function Sidebar() {
                 ].join(" ")
               }
             >
-              <Icon name="projects" size={14} />
+              <Icon name="folder" size={14} />
               <span className={`${styles.itemLabel} ${styles.projectName}`}>
                 {project.name}
               </span>
+              {/* 어느 프로젝트가 도는지 목록에서 바로 보인다. 아래 footer 의 점과 같은 뜻이다. */}
+              {activeTimer?.projectId === project.id && (
+                <span
+                  className={`${styles.activeDot} ${styles.dotInRow}`}
+                  role="img"
+                  aria-label="작업 중"
+                />
+              )}
             </NavLink>
           ))}
           <NavLink
@@ -107,6 +153,8 @@ function Sidebar() {
           </NavLink>
         </div>
       </div>
+      )}
+      {open && (
       <div className={styles.sessionFooter}>
         {activeProject ? (
           <div className={styles.activeTracker}>
@@ -120,6 +168,7 @@ function Sidebar() {
           <p className={styles.sessionStatus}>No active tracking</p>
         )}
       </div>
+      )}
     </nav>
   );
 }

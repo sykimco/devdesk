@@ -1,11 +1,35 @@
 @reference '../../styles/index.css';
 
+.sidebar,
+.sidebarClosed {
+  @apply flex flex-shrink-0 flex-col overflow-hidden border-r border-[#1f1f24] bg-[#0a0a0c];
+  transition: width 150ms ease-out;
+}
+
 .sidebar {
-  @apply w-52 flex-shrink-0 flex flex-col border-r border-[#1f1f24] bg-[#0a0a0c];
+  @apply w-52;
+}
+
+/* 0 으로 줄이지 않는다. 다시 펼 버튼이 있을 자리가 필요하다. */
+.sidebarClosed {
+  @apply w-[30px];
+}
+
+.rail {
+  @apply flex flex-col items-center gap-3 pt-3;
+}
+
+.toggleButton {
+  @apply flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] text-zinc-600 outline-none transition-colors hover:bg-[#18181b] hover:text-zinc-300;
 }
 
 .brand {
-  @apply px-5 py-4 border-b border-[#1f1f24];
+  @apply flex items-center gap-2 border-b border-[#1f1f24] py-4 pl-5 pr-2;
+}
+
+/* 이름과 버전은 붙어 있고, 접기 버튼만 오른쪽 끝으로 간다. */
+.brand .version {
+  @apply mr-auto;
 }
 
 .brandName {
@@ -105,4 +129,12 @@
 
 .projectName {
   @apply truncate;
+}
+
+/* 색은 .activeDot 에서 가져온다. 두 군데가 같은 뜻이라 색을 또 적으면 어긋난다. */
+.dotInRow {
+  @apply ml-auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 0;
 }
