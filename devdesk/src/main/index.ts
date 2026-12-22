@@ -144,6 +144,17 @@ void app.whenReady().then(() => {
     dependencyRuleRepository.delete(projectId, ruleId);
   });
 
+  ipcMain.handle("settings:get-collapsed-sections", (): string[] => {
+    return settingsRepository.getCollapsedSections();
+  });
+
+  ipcMain.handle(
+    "settings:set-collapsed-sections",
+    (_event, sections: string[]): void => {
+      settingsRepository.setCollapsedSections(sections);
+    },
+  );
+
   ipcMain.handle("project:list", () => {
     return projectRepository.findAllProjects();
   });

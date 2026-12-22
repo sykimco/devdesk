@@ -57,6 +57,10 @@ contextBridge.exposeInMainWorld("devdesk", {
       ipcRenderer.invoke("settings:get-daily-goal"),
     setDailyGoal: (minutes: number): Promise<void> =>
       ipcRenderer.invoke("settings:set-daily-goal", minutes),
+    getCollapsedSections: (): Promise<string[]> =>
+      ipcRenderer.invoke("settings:get-collapsed-sections"),
+    setCollapsedSections: (sections: string[]): Promise<void> =>
+      ipcRenderer.invoke("settings:set-collapsed-sections", sections),
   },
 
   rules: {

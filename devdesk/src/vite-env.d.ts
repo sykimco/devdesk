@@ -55,6 +55,8 @@ declare global {
       settings: {
         getDailyGoal: () => Promise<number>;
         setDailyGoal: (minutes: number) => Promise<void>;
+        getCollapsedSections: () => Promise<string[]>;
+        setCollapsedSections: (sections: string[]) => Promise<void>;
       };
 
       rules: {
