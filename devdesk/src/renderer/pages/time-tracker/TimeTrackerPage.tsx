@@ -273,7 +273,6 @@ function TimeTrackerPage({ projectId }: Props) {
           todayKey={today}
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}
-          caption="이 프로젝트만"
         />
         <div className={styles.selectedRow}>
           <span className={styles.selectedDate}>{selectedDate}</span>
