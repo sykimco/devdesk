@@ -77,6 +77,13 @@ declare global {
         fileDiff: (folderPath: string, filePath: string) => Promise<string>;
       };
 
+      notes: {
+        list: (projectId: string) => Promise<import("./main/database/noteRepository").ProjectNote[]>;
+        save: (projectId: string, id: string | null, title: string, body: string) =>
+          Promise<import("./main/database/noteRepository").ProjectNote>;
+        delete: (projectId: string, ids: string[]) => Promise<void>;
+      };
+
       todos: {
         list: (projectId: string) => Promise<TodoRecord[]>;
         create: (input: CreateTodoInput) => Promise<string>;

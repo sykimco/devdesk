@@ -81,6 +81,13 @@ contextBridge.exposeInMainWorld("devdesk", {
       ipcRenderer.invoke("git:file-diff", folderPath, filePath),
   },
 
+  notes: {
+    list: (projectId: string) => ipcRenderer.invoke("notes:list", projectId),
+    save: (projectId: string, id: string | null, title: string, body: string) =>
+      ipcRenderer.invoke("notes:save", projectId, id, title, body),
+    delete: (projectId: string, ids: string[]) => ipcRenderer.invoke("notes:delete", projectId, ids),
+  },
+
   todos: {
     list: (projectId: string) => ipcRenderer.invoke("todo:list", projectId),
     create: (input: CreateTodoInput) =>

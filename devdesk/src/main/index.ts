@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog, Menu } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 import { initDatabase } from "./database/db";
+import { NoteRepository } from "./database/noteRepository";
 import { ProjectRepository } from "./database/projectRepository";
 import { SettingsRepository } from "./database/settingsRepository";
 import { DependencyRuleRepository } from "./database/dependencyRuleRepository";
@@ -62,6 +63,7 @@ void app.whenReady().then(() => {
   }
 
   const db = initDatabase();
+  const notes = new NoteRepository(db);
 
   const projectRepository = new ProjectRepository(db);
   const settingsRepository = new SettingsRepository(db);
@@ -165,6 +167,32 @@ void app.whenReady().then(() => {
       projectRepository.swapPinned(unpinProjectId, pinProjectId);
     },
   );
+
+  ipcMain.handle("notes:list", (_event, projectId: string) => {
+    requireProject(projectId);
+    return notes.list(projectId);
+  });
+
+  ipcMain.handle("notes:save", (_event, projectId: string, id: unknown, title: unknown, body: unknown) => {
+    requireProject(projectId);
+    if (
+      (id !== null && typeof id !== "string") ||
+      typeof title !== "string" ||
+      typeof body !== "string" ||
+      !body.trim()
+    ) {
+      throw new Error("노트 내용을 입력하세요.");
+    }
+    return notes.save(projectId, id, title, body);
+  });
+
+  ipcMain.handle("notes:delete", (_event, projectId: string, ids: unknown) => {
+    requireProject(projectId);
+    if (!Array.isArray(ids) || ids.length === 0 || ids.some((id) => typeof id !== "string" || !id.trim())) {
+      throw new Error("삭제할 노트를 선택하세요.");
+    }
+    notes.delete(projectId, ids);
+  });
 
   ipcMain.handle("todo:list", (_event, projectId: string) => {
     return projectRepository.findTodos(projectId);
