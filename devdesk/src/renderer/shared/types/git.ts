@@ -18,14 +18,17 @@ export interface GitChangedFile {
   status: string;
 }
 
-export interface GitDashboard {
+export interface GitOverview {
   info: GitInfo;
   commits: GitCommit[];
-  files: GitChangedFile[];
-  totalCommits: number;
   branchCount: number;
   contributorCount: number;
+  commitDates: string[];
+}
+
+export interface GitStatus {
+  files: GitChangedFile[];
+  totalCommits: number;
   ahead: number | null;
   behind: number | null;
-  commitDates: string[];
 }

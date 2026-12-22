@@ -8,7 +8,8 @@ import { SettingsRepository } from "./database/settingsRepository";
 import { DependencyRuleRepository } from "./database/dependencyRuleRepository";
 import {
   inspectGit,
-  readGitDashboard,
+  readGitOverview, 
+  readGitStatus,
   readGitFileDiff,
 } from "./git/gitInspector";
 import { analyzeProject } from "./project/projectAnalyzer";
@@ -331,8 +332,12 @@ void app.whenReady().then(() => {
     return inspectGit(folderPath);
   });
 
-  ipcMain.handle("git:dashboard", async (_event, folderPath: string) => {
-    return readGitDashboard(folderPath);
+  ipcMain.handle("git:overview", async (_event, folderPath: string) => {
+  return readGitOverview(folderPath);
+  });
+
+  ipcMain.handle("git:status", async (_event, folderPath: string) => {
+    return readGitStatus(folderPath);
   });
 
   ipcMain.handle(

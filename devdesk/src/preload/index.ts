@@ -79,8 +79,10 @@ contextBridge.exposeInMainWorld("devdesk", {
   git: {
     inspect: (folderPath: string) =>
       ipcRenderer.invoke("git:inspect", folderPath),
-    dashboard: (folderPath: string) =>
-      ipcRenderer.invoke("git:dashboard", folderPath),
+    overview: (folderPath: string) =>
+      ipcRenderer.invoke("git:overview", folderPath),
+    status: (folderPath: string) =>
+      ipcRenderer.invoke("git:status", folderPath),
     fileDiff: (folderPath: string, filePath: string) =>
       ipcRenderer.invoke("git:file-diff", folderPath, filePath),
   },

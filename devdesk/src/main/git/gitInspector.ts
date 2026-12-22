@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { stat } from "node:fs/promises";
-import type { GitDashboard, GitInfo } from "../../renderer/shared/types/git";
+import type { GitInfo, GitOverview, GitStatus } from "../../renderer/shared/types/git";
 
 const execFileAsync = promisify(execFile);
 
@@ -27,54 +27,27 @@ async function runGit(
   }
 }
 
-export async function readGitDashboard(
+/** 빠른 쪽. git status 를 기다리지 않는다. */
+export async function readGitOverview(
   folderPath: string,
-): Promise<GitDashboard> {
+): Promise<GitOverview> {
   const info = await inspectGit(folderPath);
   if (!info.isRepo) {
-    return {
-      info,
-      commits: [],
-      files: [],
-      totalCommits: 0,
-      branchCount: 0,
-      contributorCount: 0,
-      ahead: null,
-      behind: null,
-      commitDates: [],
-    };
+    return { info, commits: [], branchCount: 0, contributorCount: 0, commitDates: [] };
   }
 
-  const [log, status, count, branches, authors, dates, tracking] =
-    await Promise.all([
-      runGit(folderPath, [
-        "log",
-        "-n",
-        "50",
-        "--date=iso-strict",
-        "--format=%H%x1f%h%x1f%s%x1f%an%x1f%aI%x1e",
-      ]),
-      runGit(folderPath, [
-        "status",
-        "--porcelain=v1",
-        "-z",
-        "--untracked-files=normal",
-      ]),
-      runGit(folderPath, ["rev-list", "--count", "HEAD"]),
-      runGit(folderPath, [
-        "for-each-ref",
-        "--format=%(refname:short)",
-        "refs/heads",
-      ]),
-      runGit(folderPath, ["log", "--format=%aN <%aE>"]),
-      runGit(folderPath, ["log", "--since=12 weeks ago", "--format=%as"]),
-      runGit(folderPath, [
-        "rev-list",
-        "--left-right",
-        "--count",
-        "@{upstream}...HEAD",
-      ]),
-    ]);
+  const [log, branches, authors, dates] = await Promise.all([
+    runGit(folderPath, [
+      "log",
+      "-n",
+      "20",
+      "--date=iso-strict",
+      "--format=%H%x1f%h%x1f%s%x1f%an%x1f%aI%x1e",
+    ]),
+    runGit(folderPath, ["for-each-ref", "--format=%(refname:short)", "refs/heads"]),
+    runGit(folderPath, ["log", "-n", "500", "--format=%aN <%aE>"]),
+    runGit(folderPath, ["log", "--since=12 weeks ago", "--format=%as"]),
+  ]);
 
   const commits = (log ?? "")
     .split("\x1e")
@@ -84,8 +57,26 @@ export async function readGitDashboard(
       const [hash, shortHash, message, author, date] = entry.split("\x1f");
       return { hash, shortHash, message, author, date };
     });
+
+  return {
+    info,
+    commits,
+    branchCount: branches ? branches.split("\n").filter(Boolean).length : 0,
+    contributorCount: new Set((authors ?? "").split("\n").filter(Boolean)).size,
+    commitDates: (dates ?? "").split("\n").filter(Boolean),
+  };
+}
+
+/** 느린 쪽. git status 가 작업 폴더 전체를 훑어 6초 넘게 걸릴 수 있다. */
+export async function readGitStatus(folderPath: string): Promise<GitStatus> {
+  const [status, count, tracking] = await Promise.all([
+    runGit(folderPath, ["status", "--porcelain=v1", "-z", "--untracked-files=normal"]),
+    runGit(folderPath, ["rev-list", "--count", "HEAD"]),
+    runGit(folderPath, ["rev-list", "--left-right", "--count", "@{upstream}...HEAD"]),
+  ]);
+
   const statusParts = (status ?? "").split("\0");
-  const files: GitDashboard["files"] = [];
+  const files: GitStatus["files"] = [];
   for (let index = 0; index < statusParts.length; index++) {
     const entry = statusParts[index];
     if (!entry) continue;
@@ -94,17 +85,13 @@ export async function readGitDashboard(
     if (code.includes("R") || code.includes("C")) index++;
     files.push({ path: filePath, status: code.trim() || "?" });
   }
+
   const trackingCounts = tracking?.trim().split(/\s+/).map(Number) ?? [];
   return {
-    info,
-    commits,
     files,
     totalCommits: Number(count ?? 0),
-    branchCount: branches ? branches.split("\n").filter(Boolean).length : 0,
-    contributorCount: new Set((authors ?? "").split("\n").filter(Boolean)).size,
     ahead: trackingCounts.length === 2 ? trackingCounts[1] : null,
     behind: trackingCounts.length === 2 ? trackingCounts[0] : null,
-    commitDates: (dates ?? "").split("\n").filter(Boolean),
   };
 }
 

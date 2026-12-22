@@ -13,7 +13,11 @@ import type {
   TodoRecord,
   SetPinnedResult,
 } from "./main/database/projectRepository";
-import type { GitDashboard, GitInfo } from "./renderer/shared/types/git";
+import type {
+  GitInfo,
+  GitOverview,
+  GitStatus,
+} from "./renderer/shared/types/git";
 import type {
   CodeMapSnapshot,
   DependencyRule,
@@ -75,7 +79,8 @@ declare global {
 
       git: {
         inspect: (folderPath: string) => Promise<GitInfo>;
-        dashboard: (folderPath: string) => Promise<GitDashboard>;
+        overview: (folderPath: string) => Promise<GitOverview>;
+        status: (folderPath: string) => Promise<GitStatus>;
         fileDiff: (folderPath: string, filePath: string) => Promise<string>;
       };
 
