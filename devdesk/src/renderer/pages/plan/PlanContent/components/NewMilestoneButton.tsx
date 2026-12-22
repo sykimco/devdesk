@@ -18,23 +18,37 @@ function NewMilestoneButton({
   const [open, setOpen] = useState(false);
   const [version, setVersion] = useState("");
   const [name, setName] = useState("");
+  const [error, setError] = useState("");
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!version.trim() || !name.trim()) return;
-    await dispatch(
-      createPlanVersion({
-        projectId,
-        version: version.trim(),
-        name: name.trim(),
-        goal: "",
-        targetDate: null,
-        sortOrder: nextSortOrder,
-      }),
-    ).unwrap();
-    setVersion("");
-    setName("");
-    setOpen(false);
+    if (!version.trim() || !name.trim()) {
+      setError("버전과 이름을 모두 입력하세요.");
+      return;
+    }
+    setError("");
+    try {
+      await dispatch(
+        createPlanVersion({
+          projectId,
+          version: version.trim(),
+          name: name.trim(),
+          goal: "",
+          targetDate: null,
+          sortOrder: nextSortOrder,
+        }),
+      ).unwrap();
+      setVersion("");
+      setName("");
+      setOpen(false);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "";
+      // IPC 를 건너온 오류는 "Error invoking remote method ..." 가 앞에 붙는다.
+      setError(
+        message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") ||
+          "마일스톤을 추가하지 못했어요.",
+      );
+    }
   };
 
   if (!open) {
@@ -51,6 +65,11 @@ function NewMilestoneButton({
 
   return (
     <form className={styles.addForm} onSubmit={(e) => void submit(e)}>
+      {error && (
+        <p className={styles.addError} role="alert">
+          {error}
+        </p>
+      )}
       <input
         autoFocus
         className={styles.versionInput}
@@ -74,7 +93,10 @@ function NewMilestoneButton({
       <button
         type="button"
         className={styles.cancelButton}
-        onClick={() => setOpen(false)}
+        onClick={() => {
+          setError("");
+          setOpen(false);
+        }}
       >
         취소
       </button>

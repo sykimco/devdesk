@@ -107,16 +107,16 @@
 }
 
 .versionInput {
-  @apply w-16 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200;
+  @apply w-16 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200 outline-none focus:border-[#3f3f46];
   font-family: 'JetBrains Mono', monospace;
 }
 
 .nameInput {
-  @apply min-w-0 flex-1 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200;
+  @apply min-w-0 flex-1 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200 outline-none focus:border-[#3f3f46];
 }
 
 .dateInput {
-  @apply rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200;
+  @apply rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-200 outline-none focus:border-[#3f3f46];
   font-family: 'JetBrains Mono', monospace;
 }
 
@@ -153,4 +153,8 @@
 /* 아이콘과 글자가 한 줄에 놓이도록 flex 를 준다. */
 .outlineButton {
   @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded border border-[#2a2a30] px-3 py-1 text-xs text-zinc-400 transition-colors hover:text-zinc-200;
+}
+
+.addError {
+  @apply w-full text-[11px] text-[#f87171];
 }
