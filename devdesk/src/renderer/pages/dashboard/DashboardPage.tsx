@@ -5,15 +5,13 @@ import type { RootState } from "../../app/store";
 import styles from "./DashboardPage.module.css";
 import type { TodoRecord } from "../../../main/database/projectRepository";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
-import type { GitDashboard } from "../../shared/types/git";
-import { Icon } from "../../shared/components/ui";
+import { EmptyState, Icon } from "../../shared/components/ui";
 import ProjectProgressSection from "./components/ProjectProgressSection";
 import TodayCard from "./components/TodayCard";
 import MonthSection from "./components/MonthSection";
 import {
   activeDayCount,
   dailyTotals,
-  projectTotals,
   elapsedDayCount,
   monthDateKeys,
   toDateKey,
@@ -59,28 +57,37 @@ function DashboardPage() {
   const [data, setData] = useState<DashboardData>(EMPTY_DATA);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [git, setGit] = useState<GitDashboard | null>(null);
   const [goalMinutes, setGoalMinutes] = useState(240);
   const [trackingProjectId, setTrackingProjectId] = useState<string | null>(
     null,
   );
+  const [collapsed, setCollapsed] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
+    // 곁들이 값(목표, 측정 중, 접은 섹션)이 실패해도 기록은 그대로 보여준다.
+    // allSettled 가 아니면 그중 하나만 실패해도 화면 전체가 빈 것처럼 보인다.
+    void Promise.allSettled([
       loadDashboardData(),
-      window.devdesk.timeTracker.active(),
       window.devdesk.settings.getDailyGoal(),
+      window.devdesk.timeTracker.active(),
+      window.devdesk.settings.getCollapsedSections(),
     ])
-      .then(([loaded, active, goal]) => {
+      .then(([loaded, goal, active, collapsedSections]) => {
         if (cancelled) return;
-        setData(loaded);
-        setTrackingProjectId(active?.isRunning ? active.projectId : null);
-        setGoalMinutes(goal);
-        setLoadError(null);
-      })
-      .catch(() => {
-        if (!cancelled) setLoadError("프로젝트 정보를 불러오지 못했습니다.");
+        if (loaded.status === "fulfilled") {
+          setData(loaded.value);
+          setLoadError(null);
+        } else {
+          setLoadError("프로젝트 정보를 불러오지 못했습니다.");
+        }
+        if (goal.status === "fulfilled") setGoalMinutes(goal.value);
+        if (active.status === "fulfilled")
+          setTrackingProjectId(
+            active.value?.isRunning ? active.value.projectId : null,
+          );
+        if (collapsedSections.status === "fulfilled")
+          setCollapsed(collapsedSections.value);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -103,50 +110,6 @@ function DashboardPage() {
 
   const { workEntries } = data;
 
-  const openTodos = useMemo(
-    () => data.todos.filter((todo) => !todo.done),
-    [data.todos],
-  );
-
-  // 기준 프로젝트: 추적 중 → 가장 최근 작업 → 목록의 첫 프로젝트
-  const focusProject = useMemo(() => {
-    if (trackingProjectId) {
-      const tracked = orderedProjects.find(
-        (project) => project.id === trackingProjectId,
-      );
-      if (tracked) return tracked;
-    }
-    const latest = [...workEntries].sort((left, right) =>
-      right.workDate.localeCompare(left.workDate),
-    )[0];
-    if (latest) {
-      const recent = orderedProjects.find(
-        (project) => project.id === latest.projectId,
-      );
-      if (recent) return recent;
-    }
-    return orderedProjects[0];
-  }, [trackingProjectId, orderedProjects, workEntries]);
-
-  useEffect(() => {
-    if (!focusProject) {
-      setGit(null);
-      return;
-    }
-    let cancelled = false;
-    window.devdesk.git
-      .dashboard(focusProject.projectPath)
-      .then((dashboard: GitDashboard) => {
-        if (!cancelled) setGit(dashboard);
-      })
-      .catch(() => {
-        if (!cancelled) setGit(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [focusProject]);
-
   const today = toDateKey(new Date());
   const monthPrefix = today.slice(0, 7);
   const dateKeys = useMemo(() => monthDateKeys(), []);
@@ -155,27 +118,32 @@ function DashboardPage() {
     [workEntries, dateKeys],
   );
   const monthEntries = useMemo(
-    () =>
-      workEntries.filter((entry) => entry.workDate.startsWith(monthPrefix)),
+    () => workEntries.filter((entry) => entry.workDate.startsWith(monthPrefix)),
     [workEntries, monthPrefix],
   );
-  const byProject = useMemo(() => projectTotals(monthEntries), [monthEntries]);
+  const monthSeconds = monthEntries.reduce(
+    (total, entry) => total + entry.totalSeconds,
+    0,
+  );
 
+  /** 접은 섹션은 저장해 둔다. 켤 때마다 다시 접지 않아도 되게. */
+  const toggleSection = useCallback((section: string) => {
+    setCollapsed((current) => {
+      const next = current.includes(section)
+        ? current.filter((item) => item !== section)
+        : [...current, section];
+      // 저장에 실패해도 접고 펴는 동작은 그대로 둔다. 다음에 켤 때만 복원되지 않는다.
+      void window.devdesk.settings.setCollapsedSections(next).catch(() => {
+        console.error("접은 섹션을 저장하지 못했습니다.");
+      });
+      return next;
+    });
+  }, []);
+
+  // 하루 목표가 앱 전체 기준이므로 오늘 작업 시간도 모든 프로젝트를 합한다.
   const todaySeconds = workEntries
-    .filter(
-      (entry) =>
-        entry.workDate === today && entry.projectId === focusProject?.id,
-    )
+    .filter((entry) => entry.workDate === today)
     .reduce((total, entry) => total + entry.totalSeconds, 0);
-
-  const lastWork = focusProject
-    ? [...workEntries]
-        .filter(
-          (entry) =>
-            entry.projectId === focusProject.id && entry.workDate !== today,
-        )
-        .sort((left, right) => right.workDate.localeCompare(left.workDate))[0]
-    : undefined;
 
   const saveGoal = useCallback(async (minutes: number) => {
     await window.devdesk.settings.setDailyGoal(minutes);
@@ -193,7 +161,6 @@ function DashboardPage() {
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>Dashboard</h1>
           <p className={styles.dateSummary}>
             {dateLabel} / {orderedProjects.length} projects
           </p>
@@ -207,43 +174,48 @@ function DashboardPage() {
         </button>
       </header>
 
-      {loadError && <p className={styles.dateSummary}>{loadError}</p>}
-      {loading && !loadError && (
-        <InlineLoading message="대시보드를 불러오는 중이에요" />
+      {loading && <InlineLoading message="대시보드를 불러오는 중이에요" />}
+
+      {loadError ? (
+        <div role="alert">
+          <EmptyState
+            message={loadError}
+            hint="앱을 다시 시작하면 해결되는 경우가 많아요."
+          />
+        </div>
+      ) : (
+        !loading && (
+          <>
+            <TodayCard
+              todaySeconds={todaySeconds}
+              goalMinutes={goalMinutes}
+              collapsed={collapsed.includes("today")}
+              onToggle={() => toggleSection("today")}
+              onSaveGoal={saveGoal}
+            />
+
+            <ProjectProgressSection
+              projects={orderedProjects}
+              todos={data.todos}
+              trackingProjectId={trackingProjectId}
+              collapsed={collapsed.includes("projects")}
+              onToggle={() => toggleSection("projects")}
+              onOpenProject={(projectId) => navigate(`/projects/${projectId}`)}
+            />
+
+            <MonthSection
+              daily={daily}
+              monthEntries={monthEntries}
+              activeDays={activeDayCount(workEntries, monthPrefix)}
+              elapsedDays={elapsedDayCount()}
+              monthSeconds={monthSeconds}
+              todayKey={today}
+              collapsed={collapsed.includes("month")}
+              onToggle={() => toggleSection("month")}
+            />
+          </>
+        )
       )}
-
-      <TodayCard
-        project={focusProject}
-        isTracking={trackingProjectId === focusProject?.id}
-        todaySeconds={todaySeconds}
-        goalMinutes={goalMinutes}
-        lastWorkDate={lastWork?.workDate}
-        lastWorkSeconds={lastWork?.totalSeconds}
-        currentTodo={openTodos.find(
-          (todo) => todo.projectId === focusProject?.id,
-        )}
-        changedFileCount={git ? git.files.length : null}
-        onSaveGoal={saveGoal}
-      />
-
-      <ProjectProgressSection
-        projects={orderedProjects}
-        todos={data.todos}
-        onOpenProject={(projectId) => navigate(`/projects/${projectId}`)}
-      />
-
-      <MonthSection
-        daily={daily}
-        byProject={byProject}
-        activeDays={activeDayCount(workEntries, monthPrefix)}
-        elapsedDays={elapsedDayCount()}
-        monthSeconds={byProject.reduce(
-          (total, item) => total + item.totalSeconds,
-          0,
-        )}
-        todayKey={today}
-        projectCount={orderedProjects.length}
-      />
     </div>
   );
 }

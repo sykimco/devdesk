@@ -1,53 +1,57 @@
 @reference '../../../styles/index.css';
 
-.projectGrid {
-  @apply grid gap-3 md:grid-cols-2;
+.error {
+  @apply mb-2 text-[11px] text-[#f87171];
 }
 
-.projectCard {
-  @apply p-4;
+.list {
+  @apply -mx-2 flex flex-col;
 }
 
-.projectHeader {
-  @apply mb-4 flex items-center justify-between gap-3;
-}
-
-.projectName {
-  @apply text-sm font-medium text-zinc-100;
+.row {
+  @apply flex cursor-pointer items-center gap-3 rounded-[5px] px-2 py-2.5 transition-colors hover:bg-[#111114];
 }
 
 .pinButton {
-  @apply flex size-6 shrink-0 items-center justify-center rounded text-zinc-500 opacity-0 hover:bg-zinc-800 hover:text-zinc-100;
+  @apply flex size-5 shrink-0 items-center justify-center rounded text-zinc-700 transition-colors hover:text-zinc-100;
 }
 
-.projectCard:hover .pinButton,
-.projectCard:focus-within .pinButton,
-.pinButton[aria-pressed="true"] {
-  opacity: 1;
+.pinButton[aria-pressed='true'] {
+  @apply text-zinc-500;
 }
 
-.pinButton[aria-pressed="true"] {
-  color: var(--primary);
+.name {
+  @apply flex w-[150px] shrink-0 items-center gap-2;
 }
 
-.progressPercent {
-  @apply ml-auto text-sm text-[#4ade80];
+.nameText {
+  @apply truncate text-[13px] text-zinc-100;
+}
+
+/* 시간을 재는 중인 프로젝트. 글자 없이 점 하나로 표시한다. */
+.tracking {
+  @apply size-[5px] shrink-0 rounded-full bg-[#22d3ee];
+  box-shadow: 0 0 0 3px #22d3ee22;
+}
+
+.track {
+  @apply h-[3px] flex-1 overflow-hidden rounded-full bg-[#1f1f24];
+}
+
+.fill {
+  @apply block h-full rounded-full bg-[#4ade80];
+}
+
+.percent,
+.todoCount {
+  @apply shrink-0 whitespace-nowrap text-right text-[10px] text-zinc-500;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.progressTrack {
-  @apply h-1.5 overflow-hidden rounded-full bg-[#2a2a30];
+.percent {
+  @apply w-9;
 }
 
-.progressFill {
-  @apply h-full rounded-full bg-[#4ade80];
-}
-
-.projectMeta {
-  @apply mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-zinc-500;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.branchName {
-  @apply text-[#3b82f6];
+.todoCount {
+  @apply w-14;
 }
