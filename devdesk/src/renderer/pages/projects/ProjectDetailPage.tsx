@@ -7,6 +7,7 @@ import { PinLimitModal } from "../../features/projects/PinLimitModal";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Icon } from "../../shared/components/ui";
 import TodoPage from "../todo/TodoPage";
+import NotesPage from "../notes/NotesPage";
 import TimeTrackerPage from "../time-tracker/TimeTrackerPage";
 import GitPage from "../git/GitPage";
 import HealthPage from "../code-map/HealthPage";
@@ -14,7 +15,7 @@ import OverviewPage from "../overview/OverviewPage";
 import PlanPage from "../plan/PlanPage";
 import { useTimeTracker } from "../../features/time-tracker/useTimeTracker";
 
-type TabKey = "overview" | "plan" | "todo" | "time-tracker" | "git" | "codemap";
+type TabKey = "overview" | "plan" | "notes" | "todo" | "time-tracker" | "git" | "codemap";
 
 function ProjectDetailPage() {
   const { id } = useParams();
@@ -34,6 +35,7 @@ function ProjectDetailPage() {
   const requestedTab = searchParams.get("tab");
   const tab: TabKey =
     requestedTab === "plan" ||
+    requestedTab === "notes" ||
     requestedTab === "todo" ||
     requestedTab === "time-tracker" ||
     requestedTab === "git" ||
@@ -58,7 +60,7 @@ function ProjectDetailPage() {
   const TABS = [
     { key: "overview", label: "Overview" },
     { key: "plan", label: "Plan" },
-    { key: "todo", label: "TODO" },
+    { key: "notes", label: "Notes" },
     { key: "time-tracker", label: "Time Tracker" },
     { key: "git", label: "Git" },
     { key: "codemap", label: "Health" },
@@ -80,8 +82,8 @@ function ProjectDetailPage() {
         .filter(Boolean)
         .join(" ")}
     >
-      <button onClick={() => navigate("/projects")} className={styles.backLink}>
-        ← Projects
+      <button onClick={() => navigate("/")} className={styles.backLink}>
+        ← Dashboard
       </button>
       <div className={styles.projectHeader}>
         <div>
@@ -96,7 +98,7 @@ function ProjectDetailPage() {
               }
               onClick={() => void togglePin()}
             >
-              <Icon name="pin" size={15} />
+              <Icon name={project.pinnedAt ? "pinFilled" : "pin"} size={15} />
             </button>
           </div>
           <p className={styles.projectPath}>{project.projectPath}</p>
@@ -164,6 +166,8 @@ function ProjectDetailPage() {
           <PlanPage projectId={project.id} />
         </div>
       )}
+
+      {tab === "notes" && <NotesPage key={project.id} projectId={project.id} />}
 
       {tab === "todo" && (
         <div className={styles.todoList}>

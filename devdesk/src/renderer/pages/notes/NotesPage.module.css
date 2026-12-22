@@ -1,0 +1,37 @@
+@reference '../../styles/index.css';
+
+.page { @apply mx-auto max-w-4xl py-4; }
+.header { @apply mb-2 flex items-center justify-between gap-4 border-b pb-3; border-color: var(--border); }
+.header h2 { @apply text-base font-semibold; }
+.actions { @apply flex items-center gap-2; }
+.selectionCount { @apply text-xs text-zinc-400; }
+.checkbox { @apply size-4 shrink-0; accent-color: var(--primary); }
+.button, .primary, .deleteButton { @apply inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs; }
+.button { @apply text-zinc-400 hover:text-zinc-100; }
+.primary { @apply border text-zinc-100; border-color: var(--border); }
+.primary:hover { border-color: var(--primary); }
+.primary:disabled, .button:disabled, .deleteButton:disabled { @apply cursor-not-allowed opacity-50; }
+.deleteButton, .error { @apply text-red-400; }
+.error { @apply mt-3 text-xs; }
+.list li { @apply border-b; border-color: var(--border); }
+.row { @apply flex w-full items-center gap-3 px-2 py-3 text-left text-zinc-400 hover:bg-zinc-900; }
+.row time { @apply shrink-0 text-xs; }
+.row svg { @apply shrink-0; }
+.noteText { @apply grid min-w-0 flex-1 gap-1; }
+.noteText strong { @apply truncate text-sm font-medium text-zinc-100; }
+.noteText span { @apply truncate text-xs; }
+.editor { @apply grid gap-4; }
+.field { @apply grid gap-2 text-xs text-zinc-400; }
+.editor input, .editor textarea { @apply w-full rounded border px-3 py-2 text-sm text-zinc-100; border-color: var(--border); }
+.editor input:focus,
+.editor textarea:focus {
+  outline: none;
+}
+
+.editor input::selection,
+.editor textarea::selection {
+  background-color: transparent;
+  color: inherit;
+}
+
+.editor textarea { @apply min-h-64 resize-y; }
