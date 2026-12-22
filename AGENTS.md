@@ -112,6 +112,8 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   모든 테이블은 `CREATE TABLE IF NOT EXISTS` 로 만든다.
 - 현재 테이블 8개: `projects`, `project_features`, `plan_versions`, `plan_items`,
   `todos`, `daily_work_times`, `app_settings`, `dependency_rules`.
+  app_settings 키: daily_goal_minutes, dashboard_collapsed_sections.
+  `app_settings` 키: `daily_goal_minutes`, `dashboard_collapsed_sections`.
   `dependency_rules` 는 Health 탭의 프로젝트별 규칙이다. 프로젝트를 지우면 같이 지워진다(`ON DELETE CASCADE`).
   `data_map_rules` 와 `projects.daily_goal_minutes` 는 생성문이 빠졌으나 기존 DB 에는 남아 있다.
   읽는 코드가 없으므로 그대로 두어도 된다.
@@ -178,7 +180,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   기존 테스트 파일의 상단 규약을 그대로 따른다.
 - 외부 입력을 다루는 코드(분석기, 파서, 마이그레이션)는 합성 프로젝트를 만들어 검증한다.
 - 수정한 영역의 테스트를 만들고 실행한다. 환경 제약으로 못 돌리면 그 사실을 그대로 보고한다.
-- 현재 79개가 통과한다. 이 수가 줄면 이유를 보고한다.
+- 현재 88개가 통과한다. 이 수가 줄면 이유를 보고한다.
 
 ## 11. 알려진 상태
 
