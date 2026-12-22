@@ -14,7 +14,7 @@ import {
 } from "../../features/time-tracker/timeTrackerStats";
 import styles from "./TimeTrackerPage.module.css";
 
-type Props = { projectId?: string };
+type Props = { projectId?: string; showTimerControl?: boolean };
 
 /** 타이머는 시:분:초로 보여준다. 초가 움직여야 돌고 있다는 게 보인다. */
 function clockTime(totalSeconds: number): string {
@@ -26,7 +26,7 @@ function clockTime(totalSeconds: number): string {
     .join(":");
 }
 
-function TimeTrackerPage({ projectId }: Props) {
+function TimeTrackerPage({ projectId, showTimerControl = true }: Props) {
   const { id } = useParams<{ id: string }>();
   const currentProjectId = projectId ?? id;
   const tracker = useTimeTracker(currentProjectId);
@@ -230,19 +230,21 @@ function TimeTrackerPage({ projectId }: Props) {
           )}
         </div>
 
-        <button
-          type="button"
-          className={styles.primaryButton}
-          onClick={() => (isRunning ? void pause() : void tracker.start())}
-          disabled={startBlocked}
-          title={
-            startBlocked
-              ? `${blockingProject?.name ?? "다른 프로젝트"} 을(를) 측정하고 있어요. 먼저 멈춰 주세요.`
-              : undefined
-          }
-        >
-          <Icon name={isRunning ? "pause" : "play"} size={13} />
-        </button>
+        {showTimerControl && (
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={() => (isRunning ? void pause() : void tracker.start())}
+            disabled={startBlocked}
+            title={
+              startBlocked
+                ? `${blockingProject?.name ?? "다른 프로젝트"} 을(를) 측정하고 있어요. 먼저 멈춰 주세요.`
+                : undefined
+            }
+          >
+            <Icon name={isRunning ? "pause" : "play"} size={13} />
+          </button>
+        )}
       </section>
 
       <section className={styles.statRow}>

@@ -12,8 +12,13 @@
   @apply text-[15px] font-medium text-zinc-200;
 }
 
+.searchRow {
+  @apply flex min-w-0 items-center justify-end gap-3 py-3;
+}
+
 .headerNote {
   @apply text-[11px] text-zinc-500;
+  min-width: 0;
 }
 
 /* ── 숫자 줄 ─────────────────────────────────── */
@@ -22,19 +27,40 @@
   @apply flex flex-wrap gap-9 border-b border-[#1f1f24] px-0.5 pb-5 pt-4;
 }
 
-.statLabel {
-  @apply mb-1.5 text-[10px] uppercase tracking-widest text-zinc-500;
-  font-family: "JetBrains Mono", monospace;
+.statLink,
+.statLinkActive {
+  @apply flex flex-col items-start rounded-[5px] px-1.5 py-1 text-left outline-none transition-colors;
+  margin: -0.25rem -0.375rem;
 }
 
-.statValue,
-.statValueIssue {
+.statLink {
+  @apply hover:bg-[#15151a];
+}
+
+.statLinkActive {
+  @apply bg-[#18181b];
+}
+
+.statLink .statValue,
+.statLink .statValueIssue,
+.statLinkActive .statValue,
+.statLinkActive .statValueIssue {
+  @apply underline decoration-[#3f3f46] underline-offset-4;
+}
+
+.statValue {
   @apply text-[22px] font-semibold text-zinc-200;
   font-family: "JetBrains Mono", monospace;
 }
 
 .statValueIssue {
-  @apply text-[#f87171];
+  @apply text-[22px] font-semibold text-[#f87171];
+  font-family: "JetBrains Mono", monospace;
+}
+
+.statLabel {
+  @apply mb-1.5 text-[10px] uppercase tracking-widest text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
 }
 
 .statSub {
@@ -44,55 +70,6 @@
 
 /* ── 본문: 왼쪽 검사 목록, 오른쪽 상세 ───────── */
 
-.body {
-  @apply grid min-h-0 flex-1 gap-6 pt-5;
-  grid-template-columns: 250px minmax(0, 1fr);
-}
-
-.side {
-  @apply flex min-w-0 flex-col gap-5;
-}
-
-.group {
-  @apply flex flex-col gap-0.5;
-}
-
-.groupTitle {
-  @apply mb-1.5 flex items-center justify-between text-[10px] uppercase tracking-widest text-zinc-500;
-  font-family: "JetBrains Mono", monospace;
-}
-
-.groupCount {
-  @apply text-zinc-600;
-}
-
-.groupCountIssue {
-  @apply text-[#f87171];
-}
-
-.item,
-.itemActive {
-  @apply flex w-full min-w-0 items-center gap-2 rounded-[5px] px-2 py-1.5 text-left text-[12px] text-zinc-400 transition-colors;
-}
-
-.item:hover {
-  @apply bg-[#111114] text-zinc-200;
-}
-
-.itemActive {
-  @apply bg-[#18181b] text-zinc-100;
-}
-
-.item span,
-.itemActive span {
-  @apply truncate;
-}
-
-.item svg,
-.itemActive svg {
-  @apply shrink-0 text-zinc-500;
-}
-
 .mutedLine {
   @apply px-2 text-[12px] text-zinc-600;
 }
@@ -101,41 +78,12 @@
   @apply mt-1.5 px-0.5 text-[11px] leading-relaxed text-zinc-600;
 }
 
-.errorLine {
-  @apply mt-1.5 px-0.5 text-[11px] text-[#f87171];
-}
-
 .input {
   @apply h-7 w-full min-w-0 rounded-[5px] border border-[#1f1f24] bg-[#0d0d10] px-2 text-[12px] text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-[#3f3f46];
 }
 
 .findForm {
-  @apply mt-1.5;
-}
-
-.ruleRow {
-  @apply flex items-center justify-between gap-2 px-2 py-1;
-}
-
-.ruleText {
-  @apply truncate text-[11px] text-zinc-300;
-  font-family: "JetBrains Mono", monospace;
-}
-
-.ruleForm {
-  @apply mt-1 flex items-center gap-1.5;
-}
-
-.ruleArrow {
-  @apply shrink-0 text-[12px] text-zinc-500;
-}
-
-.iconButton {
-  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] text-zinc-500 transition-colors hover:bg-[#18181b] hover:text-zinc-200 disabled:cursor-not-allowed disabled:text-zinc-700 disabled:hover:bg-transparent;
-}
-
-.ruleRow .iconButton {
-  @apply h-5 w-5;
+  @apply ml-auto w-40 shrink-0;
 }
 
 /* ── 상세 ─────────────────────────────────────── */
@@ -197,12 +145,20 @@
   @apply ml-2;
 }
 
+.navLink {
+  @apply shrink-0 whitespace-nowrap rounded-[4px] px-1.5 py-0.5 text-[11px] text-zinc-400 outline-none transition-colors hover:bg-[#18181b] hover:text-zinc-200;
+}
+
+.backRow {
+  @apply flex flex-wrap items-center gap-2 pt-1;
+}
+
 .graphNavSep {
   @apply mx-1 h-3 w-px shrink-0 bg-[#1f1f24];
 }
 
 .legend {
-  @apply mt-2 flex items-center gap-2 text-[10px] text-zinc-600;
+  @apply mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-zinc-600;
   font-family: "JetBrains Mono", monospace;
 }
 
@@ -222,6 +178,15 @@
 
 .legendIssue {
   @apply border-t-2 border-[#f87171];
+}
+
+.legendDot {
+  @apply ml-2 inline-block h-1.5 w-1.5 rounded-full bg-[#f87171];
+}
+
+/* 고립 파일은 선이 아니라 노드라서 네모로 표시한다. 점선은 이미 타입 의존이 쓰고 있다. */
+.legendHollow {
+  @apply ml-2 inline-block h-2.5 w-3.5 rounded-[2px] border border-[#71717a];
 }
 
 .issueFiles {
@@ -312,6 +277,15 @@
 
 .legendCount {
   @apply ml-2 rounded-[3px] border border-[#1f1f24] bg-[#0d0d10] px-1 text-[9px] text-zinc-400;
+}
+
+.folderHead {
+  @apply flex items-baseline gap-2 pb-1 text-[11px] text-zinc-500;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.folderHead span {
+  @apply text-zinc-400;
 }
 
 .pairHead {

@@ -10,7 +10,7 @@ import TodoPage from "../todo/TodoPage";
 import NotesPage from "../notes/NotesPage";
 import TimeTrackerPage from "../time-tracker/TimeTrackerPage";
 import GitPage from "../git/GitPage";
-import HealthPage from "../code-map/HealthPage";
+import CodeMapPage from "../code-map/CodeMapPage";
 import OverviewPage from "../overview/OverviewPage";
 import PlanPage from "../plan/PlanPage";
 import { useTimeTracker } from "../../features/time-tracker/useTimeTracker";
@@ -63,8 +63,38 @@ function ProjectDetailPage() {
     { key: "notes", label: "Notes" },
     { key: "time-tracker", label: "Time Tracker" },
     { key: "git", label: "Git" },
-    { key: "codemap", label: "Health" },
+    { key: "codemap", label: "Code map" },
   ] as const;
+
+  const trackingControl = (
+    <div className={styles.metaRow}>
+      <button
+        type="button"
+        onClick={() => {
+          if (isTracking) {
+            void tracker.pause();
+          } else {
+            void tracker.start();
+          }
+        }}
+        className={styles.startSessionButton}
+        disabled={startBlocked}
+        title={
+          startBlocked
+            ? `${blockingProject?.name ?? "다른 프로젝트"} 을(를) 측정하고 있어요. 먼저 멈춰 주세요.`
+            : undefined
+        }
+      >
+        <Icon name={isTracking ? "pause" : "play"} size={12} />
+        {isTracking ? "Pause Tracking" : "Start Tracking"}
+      </button>
+      {startBlocked && (
+        <span className={styles.trackingElsewhere}>
+          {blockingProject?.name ?? "다른 프로젝트"} 측정 중
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <div
@@ -72,6 +102,7 @@ function ProjectDetailPage() {
         styles.page,
         tab === "overview" ||
         tab === "plan" ||
+        tab === "notes" ||
         tab === "time-tracker" ||
         tab === "git" ||
         tab === "codemap"
@@ -82,9 +113,6 @@ function ProjectDetailPage() {
         .filter(Boolean)
         .join(" ")}
     >
-      <button onClick={() => navigate("/")} className={styles.backLink}>
-        ← Dashboard
-      </button>
       <div className={styles.projectHeader}>
         <div>
           <div className={styles.nameRow}>
@@ -107,35 +135,7 @@ function ProjectDetailPage() {
             onClose={() => setPinLimitOpen(false)}
           />
         </div>
-        <div className={styles.metaRow}>
-          {tab !== "time-tracker" && (
-            <button
-              type="button"
-              onClick={() => {
-                if (isTracking) {
-                  void tracker.pause();
-                } else {
-                  void tracker.start();
-                }
-              }}
-              className={styles.startSessionButton}
-              disabled={startBlocked}
-              title={
-                startBlocked
-                  ? `${blockingProject?.name ?? "다른 프로젝트"} 을(를) 측정하고 있어요. 먼저 멈춰 주세요.`
-                  : undefined
-              }
-            >
-              <Icon name={isTracking ? "pause" : "play"} size={12} />
-              {isTracking ? "Pause Tracking" : "Start Tracking"}
-            </button>
-          )}
-          {tab !== "time-tracker" && startBlocked && (
-            <span className={styles.trackingElsewhere}>
-              {blockingProject?.name ?? "다른 프로젝트"} 측정 중
-            </span>
-          )}
-        </div>
+        {trackingControl}
       </div>
 
       <div className={styles.tabBar}>
@@ -177,7 +177,7 @@ function ProjectDetailPage() {
 
       {tab === "time-tracker" && (
         <div>
-          <TimeTrackerPage projectId={project.id} />
+          <TimeTrackerPage projectId={project.id} showTimerControl={false} />
         </div>
       )}
 
@@ -189,7 +189,7 @@ function ProjectDetailPage() {
 
       {tab === "codemap" && (
         <div className={styles.codeMapContent}>
-          <HealthPage projectId={project.id} projectPath={project.projectPath} />
+          <CodeMapPage projectPath={project.projectPath} />
         </div>
       )}
     </div>
