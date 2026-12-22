@@ -67,3 +67,34 @@ test("DB 값이 깨져 있으면 기본값으로 돌아간다", () => {
   assert.equal(repository.getDailyGoalMinutes(), DEFAULT_DAILY_GOAL_MINUTES);
   db.close();
 });
+
+test("접어 둔 섹션을 저장하고 읽는다", () => {
+  const { db, repository } = createRepository();
+  assert.deepEqual(repository.getCollapsedSections(), []);
+  repository.setCollapsedSections(["projects", "month", "projects"]);
+  assert.deepEqual(repository.getCollapsedSections(), ["projects", "month"]);
+  repository.setCollapsedSections([]);
+  assert.deepEqual(repository.getCollapsedSections(), []);
+  db.close();
+});
+
+test("값이 깨졌으면 아무것도 접지 않은 것으로 본다", () => {
+  const { db, repository } = createRepository();
+  db.prepare("INSERT INTO app_settings (key, value) VALUES (?, ?)").run(
+    "dashboard_collapsed_sections",
+    "{ 깨진 값",
+  );
+  assert.deepEqual(repository.getCollapsedSections(), []);
+  db.prepare("UPDATE app_settings SET value = ? WHERE key = ?").run(
+    '["projects", 3, null]',
+    "dashboard_collapsed_sections",
+  );
+  assert.deepEqual(repository.getCollapsedSections(), ["projects"]);
+  db.close();
+});
+
+test("문자열이 아닌 섹션 이름은 거절한다", () => {
+  const { db, repository } = createRepository();
+  assert.throws(() => repository.setCollapsedSections([1]), /올바르지 않/);
+  db.close();
+});
