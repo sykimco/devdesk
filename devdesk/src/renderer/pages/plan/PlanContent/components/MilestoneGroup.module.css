@@ -23,33 +23,31 @@
   @apply text-sm text-zinc-200;
 }
 
-.badge {
-  @apply rounded border border-[#1f1f24] px-1.5 py-px text-[10px];
-  font-family: 'JetBrains Mono', monospace;
+
+/* 평소에는 숨고 줄에 올리거나 키보드로 들어오면 나온다. 자리는 늘 차지해 글자가 밀리지 않는다. */
+.editButton {
+  @apply self-center text-zinc-700 opacity-0 outline-none transition-opacity;
 }
 
-.editButton {
-  @apply self-center text-zinc-700 transition-colors hover:text-zinc-300;
+.head:hover .editButton,
+.head:focus-within .editButton {
+  @apply opacity-100;
+}
+
+.editButton:hover,
+.editButton:focus {
+  @apply text-zinc-300;
 }
 
 .meta {
-  @apply ml-auto text-[10px] text-zinc-600;
+  @apply ml-auto flex shrink-0 gap-3.5 text-[10px] text-zinc-600;
   font-family: 'JetBrains Mono', monospace;
 }
 
 /* ── 상태 색 ──────────────────────────────── */
 
-.planned {
-  @apply text-zinc-500;
-}
 
-.in_progress {
-  @apply text-[#fbbf24];
-}
 
-.completed {
-  @apply text-[#4ade80];
-}
 
 /* ── 진행 막대 ────────────────────────────── */
 
@@ -58,7 +56,35 @@
 }
 
 .fill {
-  @apply h-full bg-current;
+  @apply h-full bg-[#4ade80] transition-[width] duration-200;
+}
+
+/* 완료된 마일스톤은 제목에 선을 긋는다. */
+.versionDone {
+  @apply text-[13px] text-zinc-700 line-through decoration-[#3f3f46];
+}
+
+.nameDone {
+  @apply min-w-0 flex-1 truncate text-[13px] text-zinc-600 line-through decoration-[#3f3f46];
+}
+
+/* 기능 한 줄 전체가 완료 토글 버튼이다. */
+.checkRow {
+  @apply flex min-w-0 flex-1 items-center gap-2.5 rounded-[5px] py-1 text-left outline-none;
+}
+
+.box,
+.boxDone {
+  @apply flex size-[13px] shrink-0 items-center justify-center rounded-[3px] border border-[#3f3f46] text-[#09090b];
+}
+
+.boxDone {
+  @apply border-[#4ade80] bg-[#4ade80];
+}
+
+.checkRow:focus-visible .box,
+.checkRow:focus-visible .boxDone {
+  @apply border-[#22d3ee];
 }
 
 /* ── 목록 ─────────────────────────────────── */
@@ -68,33 +94,23 @@
 }
 
 .row {
-  @apply flex items-center gap-2.5;
+  @apply -mx-2 flex items-center gap-2.5 rounded-[5px] px-2 transition-colors hover:bg-[#111114];
 }
 
 .rowDragging {
   @apply flex items-center gap-2.5 opacity-40;
 }
 
-.dot {
-  @apply h-1.5 w-1.5 shrink-0 rounded-full bg-current;
-}
 
-.dot.planned {
-  @apply border border-[#3f3f46] bg-transparent;
-}
 
 .item {
-  @apply text-[13px] text-zinc-200;
+  @apply min-w-0 truncate text-[13px] text-zinc-200;
 }
 
 .itemDone {
-  @apply text-[13px] text-zinc-500 line-through;
+  @apply min-w-0 truncate text-[13px] text-zinc-500 line-through decoration-[#3f3f46];
 }
 
-.itemMeta {
-  @apply text-[10px] text-zinc-600;
-  font-family: 'JetBrains Mono', monospace;
-}
 
 .emptyRow {
   @apply text-xs text-zinc-600;
@@ -120,9 +136,6 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
-.statusSelect {
-  @apply shrink-0 rounded border border-[#2a2a30] bg-[#18181b] px-2 py-1 text-xs text-zinc-400;
-}
 
 .editActions {
   @apply ml-auto flex gap-1.5;
@@ -156,5 +169,9 @@
 }
 
 .addError {
+  @apply w-full text-[11px] text-[#f87171];
+}
+
+.deleteError {
   @apply w-full text-[11px] text-[#f87171];
 }

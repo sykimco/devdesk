@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../../app/store";
-import type {
-  PlanItem,
-  PlanStatus,
-  PlanVersion,
-} from "../../../../shared/types/plan";
+import type { PlanItem, PlanVersion } from "../../../../shared/types/plan";
 import {
   createPlanItem,
   deletePlanItem,
+  updatePlanItem,
   updatePlanItems,
   updatePlanVersion,
 } from "../../../../features/plans/planSlice";
@@ -17,45 +14,44 @@ import { useDragSort } from "../../../../shared/hooks/useDragSort";
 import { Icon } from "../../../../shared/components/ui";
 import styles from "./MilestoneGroup.module.css";
 
-const STATUS_LABELS: Record<PlanStatus, string> = {
-  planned: "예정",
-  in_progress: "진행 중",
-  completed: "완료",
-};
-
 type MilestoneGroupProps = {
   projectId: string;
   version: PlanVersion;
   items: PlanItem[];
 };
 
-/** 마일스톤 상태는 포함된 기능으로 결정한다. 따로 저장하지 않는다. */
-function milestoneStatus(items: PlanItem[]): PlanStatus {
-  if (items.length === 0) return "planned";
-  if (items.every((item) => item.status === "completed")) return "completed";
-  if (items.some((item) => item.status !== "planned")) return "in_progress";
-  return "planned";
+/**
+ * 기능은 완료인지 아닌지 두 상태로만 다룬다.
+ * 예전 데이터에 남아 있는 in_progress 는 아직 완료가 아닌 것으로 본다.
+ */
+const isDone = (item: PlanItem) => item.status === "completed";
+
+/** 마일스톤은 안의 기능이 모두 완료되면 완료다. 따로 저장하지 않는다. */
+function isMilestoneDone(items: PlanItem[]): boolean {
+  return items.length > 0 && items.every(isDone);
 }
 
 function MilestoneGroup({ projectId, version, items }: MilestoneGroupProps) {
   const dispatch = useDispatch<AppDispatch>();
-  const status = milestoneStatus(items);
-  const completed = items.filter((item) => item.status === "completed").length;
+  const done = isMilestoneDone(items);
+  const completed = items.filter(isDone).length;
   const percent =
     items.length === 0 ? 0 : Math.round((completed / items.length) * 100);
 
   // 완료된 마일스톤은 접은 채로 시작한다.
-  const [open, setOpen] = useState(status !== "completed");
+  const [open, setOpen] = useState(!done);
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [drafts, setDrafts] = useState<PlanItem[]>(items);
   const [versionDraft, setVersionDraft] = useState(version);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     if (!editing) {
       setDrafts(items);
       setVersionDraft(version);
+      setDeleteError("");
     }
   }, [editing, items, version]);
 
@@ -79,6 +75,38 @@ function MilestoneGroup({ projectId, version, items }: MilestoneGroupProps) {
       }),
     ).unwrap();
     setEditing(false);
+  };
+
+  /**
+   * 수정 중에는 화면이 drafts 를 그리고, drafts 는 수정이 끝날 때만 items 로 동기화된다.
+   * 그래서 서버에서 지운 뒤 drafts 에서도 빼지 않으면 지운 줄이 화면에 남는다.
+   */
+  const removeItem = async (item: PlanItem) => {
+    setDeleteError("");
+    try {
+      await dispatch(
+        deletePlanItem({ projectId, itemId: item.id }),
+      ).unwrap();
+      setDrafts((current) => current.filter((draft) => draft.id !== item.id));
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "";
+      setDeleteError(
+        message.replace(
+          /^Error invoking remote method '[^']+': (Error: )?/,
+          "",
+        ) || "기능을 지우지 못했어요.",
+      );
+    }
+  };
+
+  const toggleItem = async (item: PlanItem) => {
+    await dispatch(
+      updatePlanItem({
+        ...item,
+        projectId,
+        status: isDone(item) ? "planned" : "completed",
+      }),
+    ).unwrap();
   };
 
   const addItem = async (event: React.FormEvent) => {
@@ -152,6 +180,11 @@ function MilestoneGroup({ projectId, version, items }: MilestoneGroupProps) {
               저장
             </button>
           </div>
+          {deleteError && (
+            <p className={styles.deleteError} role="alert">
+              {deleteError}
+            </p>
+          )}
         </div>
       ) : (
         <div className={styles.head}>
@@ -164,10 +197,11 @@ function MilestoneGroup({ projectId, version, items }: MilestoneGroupProps) {
           >
             <Icon name={open ? "chevronDown" : "chevronRight"} size={12} />
           </button>
-          <span className={styles.version}>{version.version}</span>
-          <span className={styles.name}>{version.name}</span>
-          <span className={`${styles.badge} ${styles[status]}`}>
-            {STATUS_LABELS[status]}
+          <span className={done ? styles.versionDone : styles.version}>
+            {version.version}
+          </span>
+          <span className={done ? styles.nameDone : styles.name}>
+            {version.name}
           </span>
           <button
             type="button"
@@ -178,7 +212,10 @@ function MilestoneGroup({ projectId, version, items }: MilestoneGroupProps) {
             <Icon name="pencil" size={13} />
           </button>
           <span className={styles.meta}>
-            {completed} / {items.length} · {version.targetDate ?? "미정"}
+            <span>
+              {completed} / {items.length}
+            </span>
+            <span>{version.targetDate ?? "미정"}</span>
           </span>
         </div>
       )}
@@ -186,10 +223,7 @@ function MilestoneGroup({ projectId, version, items }: MilestoneGroupProps) {
       {(open || editing) && (
         <>
           <div className={styles.track}>
-            <div
-              className={`${styles.fill} ${styles[status]}`}
-              style={{ width: `${percent}%` }}
-            />
+            <div className={styles.fill} style={{ width: `${percent}%` }} />
           </div>
 
           <ul className={styles.list}>
@@ -206,27 +240,6 @@ function MilestoneGroup({ projectId, version, items }: MilestoneGroupProps) {
                 {editing ? (
                   <>
                     <DragHandle label={item.name} />
-                    <select
-                      className={styles.statusSelect}
-                      aria-label={`${item.name} 상태`}
-                      value={item.status}
-                      onChange={(event) =>
-                        setDrafts((current) =>
-                          current.map((draft) =>
-                            draft.id === item.id
-                              ? {
-                                  ...draft,
-                                  status: event.target.value as PlanStatus,
-                                }
-                              : draft,
-                          ),
-                        )
-                      }
-                    >
-                      <option value="planned">예정</option>
-                      <option value="in_progress">진행 중</option>
-                      <option value="completed">완료</option>
-                    </select>
                     <input
                       className={styles.nameInput}
                       aria-label={`${item.name} 이름`}
@@ -245,34 +258,30 @@ function MilestoneGroup({ projectId, version, items }: MilestoneGroupProps) {
                       type="button"
                       className={styles.deleteButton}
                       aria-label={`${item.name} 삭제`}
-                      onClick={() =>
-                        void dispatch(
-                          deletePlanItem({ projectId, itemId: item.id }),
-                        )
-                      }
+                      onClick={() => void removeItem(item)}
                     >
                       <Icon name="x" size={13} />
                     </button>
                   </>
                 ) : (
-                  <>
+                  <button
+                    type="button"
+                    className={styles.checkRow}
+                    aria-pressed={isDone(item)}
+                    onClick={() => void toggleItem(item)}
+                  >
                     <span
                       aria-hidden="true"
-                      className={`${styles.dot} ${styles[item.status]}`}
-                    />
+                      className={isDone(item) ? styles.boxDone : styles.box}
+                    >
+                      {isDone(item) && <Icon name="check" size={9} />}
+                    </span>
                     <span
-                      className={
-                        item.status === "completed"
-                          ? styles.itemDone
-                          : styles.item
-                      }
+                      className={isDone(item) ? styles.itemDone : styles.item}
                     >
                       {item.name}
                     </span>
-                    {item.status === "in_progress" && (
-                      <span className={styles.itemMeta}>진행 중</span>
-                    )}
-                  </>
+                  </button>
                 )}
               </li>
             ))}

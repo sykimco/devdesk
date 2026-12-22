@@ -13,18 +13,16 @@ function PlanContent({ plan, projectId }: PlanContentProps) {
   const completed = plan.items.filter(
     (item) => item.status === "completed",
   ).length;
-  const inProgress = plan.items.filter(
-    (item) => item.status === "in_progress",
-  ).length;
   const percent =
     plan.items.length === 0
       ? 0
       : Math.round((completed / plan.items.length) * 100);
 
-  const activeMilestones = plan.versions.filter((version) => {
+  // 마일스톤은 안의 기능이 모두 완료되면 완료다. 기능이 없으면 아직 아니다.
+  const doneMilestones = plan.versions.filter((version) => {
     const items = plan.items.filter((item) => item.versionId === version.id);
     return (
-      items.length > 0 && items.some((item) => item.status !== "completed")
+      items.length > 0 && items.every((item) => item.status === "completed")
     );
   }).length;
 
@@ -46,14 +44,14 @@ function PlanContent({ plan, projectId }: PlanContentProps) {
           </p>
         </div>
         <div>
-          <p className={styles.statLabel}>In progress</p>
-          <p className={styles.statValue}>{inProgress}</p>
-          <p className={styles.statSub}>개 기능</p>
+          <p className={styles.statLabel}>Features</p>
+          <p className={styles.statValue}>{completed}</p>
+          <p className={styles.statSub}>/ {plan.items.length}개 완료</p>
         </div>
         <div>
           <p className={styles.statLabel}>Milestones</p>
-          <p className={styles.statValue}>{plan.versions.length}</p>
-          <p className={styles.statSub}>{activeMilestones}개 진행 중</p>
+          <p className={styles.statValue}>{doneMilestones}</p>
+          <p className={styles.statSub}>/ {plan.versions.length}개 완료</p>
         </div>
       </div>
 
