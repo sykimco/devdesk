@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CodeEdge, CodeNode, EdgeRelation } from "../../../shared/types/models";
-import styles from "../HealthPage.module.css";
+import styles from "../CodeMapPage.module.css";
 import { InlineLoading } from "../../../shared/components/Spinner/Spinner";
 
 export const RELATION_LABELS: Record<EdgeRelation, string> = {

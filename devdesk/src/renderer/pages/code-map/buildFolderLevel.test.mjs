@@ -64,7 +64,7 @@ test("타입만 오가는 폴더 사이 선은 점선(type)으로 남긴다", ()
 
 test("상한을 넘으면 관계가 많은 항목만 남기고 숨긴 수를 센다", () => {
   const many = Array.from({ length: 15 }, (_, i) => file(`f${String(i).padStart(2, "0")}/a.ts`));
-  const level = buildFolderLevel(many, [edge("f14/a.ts", "f13/a.ts")], "", new Set(), new Set(), 12);
+  const level = buildFolderLevel(many, [edge("f14/a.ts", "f13/a.ts")], "", new Set(), new Set(), new Set(), 12);
   assert.equal(level.view.nodes.length, 12);
   assert.equal(level.view.hiddenCount, 3);
   assert.ok(level.view.nodes.some((n) => n.name === "f14"), "관계가 있는 폴더가 먼저 남는다");
@@ -74,4 +74,20 @@ test("건너뛴 단계가 긴 폴더 이름은 처음과 끝만 남긴다", () =
   assert.equal(shortFolderLabel("auth"), "auth");
   assert.equal(shortFolderLabel("src/pages"), "src/pages");
   assert.equal(shortFolderLabel("main/java/com/shop"), "main/…/shop");
+});
+
+test("고립 파일이 든 폴더는 빨간 점이 아니라 속을 비운다", () => {
+  const tree = [file("src/dto/Unused.ts"), file("src/service/Used.ts")];
+  const level = buildFolderLevel(
+    tree,
+    [],
+    "src",
+    new Set(["src/dto/Unused.ts"]),
+    new Set(),
+    new Set(["src/dto/Unused.ts"]),
+  );
+  const dto = level.view.nodes.find((item) => item.name === "dto");
+  const service = level.view.nodes.find((item) => item.name === "service");
+  assert.equal(dto.hasUnused, true);
+  assert.equal(service.hasUnused, false, "쓰이는 파일만 든 폴더는 비우지 않는다");
 });

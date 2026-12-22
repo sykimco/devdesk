@@ -56,7 +56,12 @@ function nodeStyle(
     height: node.height ?? NODE_HEIGHT,
     border: `1px solid ${selectedId === node.id ? GRAPH_COLORS.selected : color}`,
     borderRadius: 6,
-    background: selectedId === node.id ? GRAPH_COLORS.nodeSelected : GRAPH_COLORS.node,
+    // 고립 파일은 속을 비워서 쓰이는 노드와 구분한다.
+    background: node.hasUnused
+      ? "transparent"
+      : selectedId === node.id
+        ? GRAPH_COLORS.nodeSelected
+        : GRAPH_COLORS.node,
     color: GRAPH_COLORS.text,
     opacity: hoverNeighbors
       ? hoverNeighbors.has(node.id)
@@ -114,7 +119,7 @@ function makeNodes(
           <span className={styles.nodeNameRow}>
             <span className={styles.nodeName}>{node.name}</span>
             {node.hasIssue && (
-              <span className={styles.issueDot} role="img" aria-label="문제 있음" />
+              <span className={styles.issueDot} role="img" aria-label="안에 순환 참조 있음" />
             )}
           </span>
           <span

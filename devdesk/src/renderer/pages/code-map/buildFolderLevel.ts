@@ -73,8 +73,9 @@ export function buildFolderLevel(
   nodes: CodeNode[],
   edges: CodeEdge[],
   requestedFolder: string,
-  issueFileIds: ReadonlySet<string> = new Set(),
+  cycleFileIds: ReadonlySet<string> = new Set(),
   issueEdgeKeys: ReadonlySet<string> = new Set(),
+  unusedFileIds: ReadonlySet<string> = new Set(),
   limit = FOLDER_LEVEL_LIMIT,
 ): FolderLevel {
   const folder = resolveFolder(nodes, requestedFolder);
@@ -98,12 +99,18 @@ export function buildFolderLevel(
       y: 0,
       kind: "module",
       fileCount: inside.length,
-      hasIssue: inside.some((node) => issueFileIds.has(node.id)),
+      hasIssue: inside.some((node) => cycleFileIds.has(node.id)),
+      hasUnused: inside.some((node) => unusedFileIds.has(node.id)),
     });
   }
   for (const file of files) {
     keyOf.set(file.id, file.id);
-    itemNodes.push({ ...file, kind: "file", hasIssue: issueFileIds.has(file.id) });
+    itemNodes.push({
+      ...file,
+      kind: "file",
+      hasIssue: cycleFileIds.has(file.id),
+      hasUnused: unusedFileIds.has(file.id),
+    });
   }
 
   const aggregated = new Map<string, GraphEdge & { allType: boolean; issue: boolean }>();

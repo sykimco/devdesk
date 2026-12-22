@@ -1,16 +1,10 @@
 import type { CodeEdge } from "../../shared/types/models";
-import type { AnalyzedCodeNode, DependencyRule } from "../../shared/types/codeMap";
+import type { AnalyzedCodeNode } from "../../shared/types/codeMap";
 
 export type CycleIssue = {
   kind: "cycle";
   id: string;
   nodeIds: string[];
-  edges: CodeEdge[];
-};
-export type RuleIssue = {
-  kind: "rule";
-  id: string;
-  rule: DependencyRule;
   edges: CodeEdge[];
 };
 export type UnusedIssue = {
@@ -19,7 +13,7 @@ export type UnusedIssue = {
   folder: string;
   nodeIds: string[];
 };
-export type HealthIssue = CycleIssue | RuleIssue | UnusedIssue;
+export type HealthIssue = CycleIssue | UnusedIssue;
 
 /** 선을 읽을 수 있는 언어만 "안 쓰는 파일" 검사를 한다. 나머지는 선이 없어도 판단할 수 없다. */
 const CHECKED_FILE = /\.(?:[cm]?[jt]sx?|java)$/i;
@@ -114,38 +108,6 @@ export function findCycles(nodeIds: string[], edges: CodeEdge[]): CycleIssue[] {
     });
 }
 
-/**
- * 규칙 경로가 파일의 폴더 경로 안에 이어서 나오면 일치한다.
- * "controller" 는 auth/controller/AuthController.java 와, "src/shared" 는 src/shared/ui/Button.tsx 와 맞는다.
- */
-export function matchesPattern(filePath: string, pattern: string): boolean {
-  const wanted = pattern.toLowerCase().split("/").filter(Boolean);
-  if (wanted.length === 0) return false;
-  const folders = filePath.toLowerCase().split("/").slice(0, -1);
-  for (let start = 0; start + wanted.length <= folders.length; start += 1)
-    if (wanted.every((segment, offset) => folders[start + offset] === segment)) return true;
-  return false;
-}
-
-export function findRuleViolations(
-  edges: CodeEdge[],
-  rules: DependencyRule[],
-): RuleIssue[] {
-  return rules
-    .map((rule) => ({
-      kind: "rule" as const,
-      id: `rule:${rule.id}`,
-      rule,
-      edges: edges.filter(
-        (edge) =>
-          matchesPattern(edge.source, rule.from) &&
-          matchesPattern(edge.target, rule.to) &&
-          !matchesPattern(edge.source, rule.to),
-      ),
-    }))
-    .filter((issue) => issue.edges.length > 0);
-}
-
 /** 들어오는 선이 하나도 없는 파일. 타입으로만 쓰여도 쓰이는 것이고, 진입점은 뺀다. 폴더별로 묶는다. */
 export function findUnusedFiles(
   nodes: AnalyzedCodeNode[],
@@ -173,25 +135,22 @@ export function findUnusedFiles(
 export function runHealthChecks(
   nodes: AnalyzedCodeNode[],
   edges: CodeEdge[],
-  rules: DependencyRule[],
 ): HealthIssue[] {
   return [
     ...findCycles(
       nodes.map((node) => node.id),
       edges,
     ),
-    ...findRuleViolations(edges, rules),
     ...findUnusedFiles(nodes, edges),
   ];
 }
 
 /** 문제 하나에 걸린 파일. 그래프는 이 파일들만 그린다. */
 export function issueNodeIds(issue: HealthIssue): string[] {
-  if (issue.kind !== "rule") return issue.nodeIds;
-  return [...new Set(issue.edges.flatMap((edge) => [edge.source, edge.target]))].sort();
+  return issue.nodeIds;
 }
 
-/** 문제 하나에서 강조할 선. 안 쓰는 파일은 선이 없다. */
+/** 문제 하나에서 강조할 선. 고립 파일은 들어오는 선이 없으므로 강조할 선도 없다. */
 export function issueEdges(issue: HealthIssue): CodeEdge[] {
   return issue.kind === "unused" ? [] : issue.edges;
 }

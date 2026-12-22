@@ -7,8 +7,10 @@ export type GraphNode = CodeNode & {
   kind: "file" | "module";
   fileCount?: number;
   expanded?: boolean;
-  /** 안에 검사 문제가 있으면 빨간 점 */
+  /** 안에 순환 참조가 있으면 빨간 점 */
   hasIssue?: boolean;
+  /** 안에 고립 파일이 있으면 속을 비운다. 점선은 타입 의존이 쓰고 있어서 쓸 수 없다. */
+  hasUnused?: boolean;
   parentId?: string;
   width?: number;
   height?: number;
