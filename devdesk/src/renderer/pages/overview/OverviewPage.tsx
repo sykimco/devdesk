@@ -3,7 +3,8 @@ import type {
   ProjectRecord,
 } from "../../../main/database/projectRepository";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
-import type { GitDashboard } from "../../shared/types/git";
+import type { GitOverview, GitStatus } from "../../shared/types/git";
+import { InlineLoading } from "../../shared/components/Spinner/Spinner";
 import { EmptyState } from "../../shared/components/ui";
 import { formatDuration } from "../../shared/utils/formatDuration";
 import {
@@ -53,7 +54,9 @@ function OverviewPage({ project }: OverviewProps) {
     (state:RootState) => state.plans.byProject[project.id],
   );
   const [data, setData] = useState<OverviewData>({ workTimes: [] });
-  const [git, setGit] = useState<GitDashboard | null>(null);
+  const [git, setGit] = useState<GitOverview | null>(null);
+  // git status 는 작업 폴더 전체를 훑어 느리다. 따로 받아 나머지를 막지 않는다.
+  const [gitStatus, setGitStatus] = useState<GitStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -85,13 +88,23 @@ function OverviewPage({ project }: OverviewProps) {
   // Git 은 디스크를 읽으므로 따로 둔다. 실패해도 나머지는 보여준다.
   useEffect(() => {
     let cancelled = false;
+    setGit(null);
+    setGitStatus(null);
     window.devdesk.git
-      .dashboard(project.projectPath)
-      .then((dashboard) => {
-        if (!cancelled) setGit(dashboard);
+      .overview(project.projectPath)
+      .then((result) => {
+        if (!cancelled) setGit(result);
       })
       .catch(() => {
         if (!cancelled) setGit(null);
+      });
+    window.devdesk.git
+      .status(project.projectPath)
+      .then((result) => {
+        if (!cancelled) setGitStatus(result);
+      })
+      .catch(() => {
+        if (!cancelled) setGitStatus(null);
       });
     return () => {
       cancelled = true;
@@ -170,8 +183,12 @@ function OverviewPage({ project }: OverviewProps) {
         </div>
         <div className={styles.stat}>
           <p className={styles.statLabel}>Tracked</p>
-          <p className={styles.statValue}>{formatDuration(totalSeconds)}</p>
-          <p className={styles.statSub}>{trackedDays} days</p>
+          <p className={styles.statValue}>
+            {loading ? "—" : formatDuration(totalSeconds)}
+          </p>
+          <p className={styles.statSub}>
+            {loading ? "확인 중" : `${trackedDays} days`}
+          </p>
         </div>
         <div className={styles.stat}>
           <p className={styles.statLabel}>Branch</p>
@@ -179,9 +196,11 @@ function OverviewPage({ project }: OverviewProps) {
             {git?.info.isRepo ? (git.info.branch ?? "detached") : "—"}
           </p>
           <p className={styles.statSub}>
-            {git?.info.isRepo
-              ? `${git.totalCommits} commits`
-              : "Git 저장소 아님"}
+            {!git?.info.isRepo
+              ? "Git 저장소 아님"
+              : gitStatus
+                ? `${gitStatus.totalCommits} commits`
+                : "확인 중"}
           </p>
         </div>
         <div className={styles.stat}>
@@ -252,20 +271,18 @@ function OverviewPage({ project }: OverviewProps) {
         <div className={styles.blockHead}>
           <h2 className={styles.blockTitle}>Uncommitted changes</h2>
           <span className={styles.blockMeta}>
-            {git ? `${git.files.length} files` : loading ? "확인 중" : "—"}
+            {gitStatus ? `${gitStatus.files.length} files` : "확인 중"}
           </span>
         </div>
-        {!git || git.files.length === 0 ? (
-          <EmptyState
-            message={
-              git?.info.isRepo === false
-                ? "Git 저장소가 아닙니다."
-                : "커밋하지 않은 변경이 없습니다."
-            }
-          />
+        {git?.info.isRepo === false ? (
+          <EmptyState message="Git 저장소가 아닙니다." />
+        ) : gitStatus === null ? (
+          <InlineLoading message="변경 파일을 확인하는 중이에요" />
+        ) : gitStatus.files.length === 0 ? (
+          <EmptyState message="커밋하지 않은 변경이 없습니다." />
         ) : (
           <ul className={styles.fileList}>
-            {git.files.slice(0, MAX_FILES).map((file) => {
+            {gitStatus.files.slice(0, MAX_FILES).map((file) => {
               const { mark, tone } = changeMark(file.status);
               return (
                 <li key={file.path} className={styles.fileItem}>

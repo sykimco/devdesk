@@ -1,4 +1,4 @@
-import type { GitDashboard } from "../../../shared/types/git";
+import type { GitOverview, GitStatus } from "../../../shared/types/git";
 import { Icon } from "../../../shared/components/ui";
 import styles from "../GitPage.module.css";
 
@@ -17,15 +17,24 @@ function remoteLabel(remoteUrl: string | null): string | null {
   return link.replace(/^https?:\/\//, "");
 }
 
-function GitSummary({ data }: { data: GitDashboard }) {
-  const { info, files } = data;
+function GitSummary({
+  overview,
+  status,
+}: {
+  overview: GitOverview;
+  /** git status 는 느려서 늦게 온다. 올 때까지 값 대신 — 를 보여준다. */
+  status: GitStatus | null;
+}) {
+  const { info } = overview;
   const link = remoteLink(info.remoteUrl);
   const label = remoteLabel(info.remoteUrl);
 
   const tracking =
-    data.ahead === null
-      ? "추적 브랜치 없음"
-      : `${data.ahead} ahead / ${data.behind ?? 0} behind`;
+    status === null
+      ? "확인 중"
+      : status.ahead === null
+        ? "추적 브랜치 없음"
+        : `${status.ahead} ahead / ${status.behind ?? 0} behind`;
 
   return (
     <div className={styles.statRow}>
@@ -36,15 +45,23 @@ function GitSummary({ data }: { data: GitDashboard }) {
       </div>
       <div>
         <p className={styles.statLabel}>Uncommitted</p>
-        <p className={files.length > 0 ? styles.statWarn : styles.statValue}>
-          {files.length}
+        <p
+          className={
+            status && status.files.length > 0
+              ? styles.statWarn
+              : styles.statValue
+          }
+        >
+          {status ? status.files.length : "—"}
         </p>
         <p className={styles.statSub}>개 파일</p>
       </div>
       <div>
         <p className={styles.statLabel}>Commits</p>
-        <p className={styles.statValue}>{data.totalCommits}</p>
-        <p className={styles.statSub}>브랜치 {data.branchCount}개</p>
+        <p className={styles.statValue}>
+          {status ? status.totalCommits : "—"}
+        </p>
+        <p className={styles.statSub}>브랜치 {overview.branchCount}개</p>
       </div>
       {link && (
         <div className={styles.remoteCell}>

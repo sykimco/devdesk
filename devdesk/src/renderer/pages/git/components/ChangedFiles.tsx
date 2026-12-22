@@ -30,7 +30,8 @@ function ChangedFiles({
   files,
 }: {
   projectPath: string;
-  files: GitChangedFile[];
+  /** git status 가 느려서 늦게 온다. 아직 오지 않았으면 null */
+  files: GitChangedFile[] | null;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -38,9 +39,9 @@ function ChangedFiles({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const selectedPath = files.some((file) => file.path === selected)
+  const selectedPath = files?.some((file) => file.path === selected)
     ? selected
-    : files[0]?.path;
+    : files?.[0]?.path;
 
   useEffect(() => {
     if (!selectedPath) {
@@ -70,6 +71,22 @@ function ChangedFiles({
       active = false;
     };
   }, [projectPath, selectedPath]);
+
+  // 아직 오지 않음과 변경이 없음을 구분한다.
+  if (files === null) {
+    return (
+      <div className={styles.splitGrid}>
+        <div>
+          <div className={styles.blockHead}>
+            <h2 className={styles.blockTitle}>Changes</h2>
+          </div>
+          <div className={styles.empty}>
+            <InlineLoading message="변경 파일을 확인하는 중이에요" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (files.length === 0) {
     return (
