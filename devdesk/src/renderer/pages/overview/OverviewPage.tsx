@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import type {
   ProjectRecord,
   TodoRecord,
@@ -181,15 +182,16 @@ function OverviewPage({ project }: OverviewProps) {
         </div>
       </div>
 
-      <section className={styles.block}>
+      {data.todos.length > 0 && <section className={styles.block}>
         <div className={styles.blockHead}>
-          <h2 className={styles.blockTitle}>Open TODOs</h2>
-          <span className={styles.blockMeta}>{openTodos.length} left</span>
+          <h2 className={styles.blockTitle}>기존 TODO</h2>
+          <Link className={styles.blockMeta} to={`/projects/${project.id}?tab=todo`}>
+            기존 TODO 열기
+          </Link>
         </div>
         {openTodos.length === 0 ? (
           <EmptyState
             message="열린 할 일이 없습니다."
-            hint="TODO 탭에서 추가할 수 있습니다."
           />
         ) : (
           <ul className={styles.todoList}>
@@ -201,7 +203,7 @@ function OverviewPage({ project }: OverviewProps) {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
       <section className={styles.block}>
         <div className={styles.blockHead}>
