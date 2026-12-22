@@ -45,6 +45,16 @@ export function initDatabase() {
             FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
         );
 
+        CREATE TABLE IF NOT EXISTS project_notes (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            body TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_project_notes_updated
+            ON project_notes(project_id, updated_at DESC);
+
         CREATE TABLE IF NOT EXISTS plan_versions (
             id TEXT PRIMARY KEY,
             project_id TEXT NOT NULL,
