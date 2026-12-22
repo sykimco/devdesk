@@ -1,7 +1,6 @@
 import { createHashRouter, Navigate } from "react-router-dom";
 import App from "./App";
 import DashboardPage from "../pages/dashboard/DashboardPage";
-import ProjectsPage from "../pages/projects/ProjectsPage";
 import ProjectDetailPage from "../pages/projects/ProjectDetailPage";
 import NewProjectPage from "../pages/form/project/NewProjectPage";
 import TimeTrackerPage from "../pages/time-tracker/TimeTrackerPage";
@@ -13,7 +12,7 @@ export const router = createHashRouter([
     element: <App />,
     children: [
       { index: true, element: <DashboardPage /> },
-      { path: "projects", element: <ProjectsPage /> },
+      { path: "projects", element: <Navigate to="/" replace /> },
       { path: "projects/new", element: <NewProjectPage /> },
       { path: "projects/:id", element: <ProjectDetailPage /> },
       { path: "time-tracker", element: <TimeTrackerPage /> },

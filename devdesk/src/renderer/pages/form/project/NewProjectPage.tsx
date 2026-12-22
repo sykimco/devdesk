@@ -200,7 +200,7 @@ function NewProjectPage() {
           <p className={submitError ? styles.error : styles.reason} role={submitError ? "alert" : undefined}>
             {submitError || missing}
           </p>
-          <button type="button" className={styles.button} onClick={() => navigate("/projects")}>
+          <button type="button" className={styles.button} onClick={() => navigate("/")}>
             취소
           </button>
           <button

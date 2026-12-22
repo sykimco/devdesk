@@ -92,7 +92,7 @@ function TimeTrackerPage({ projectId }: Props) {
       <main className={styles.page}>
         <p className={styles.notice}>
           작업 시간을 보려면 프로젝트를 선택하세요.{" "}
-          <Link to="/projects">프로젝트 목록으로 이동</Link>
+          <Link to="/">대시보드로 이동</Link>
         </p>
       </main>
     );

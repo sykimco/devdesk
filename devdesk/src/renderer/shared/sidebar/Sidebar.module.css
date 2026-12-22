@@ -99,23 +99,10 @@
   position: relative;
 }
 
-.projectLink {
-  padding-right: 2.5rem;
+.subNavItem svg {
+  flex-shrink: 0;
 }
 
-.projectToggle {
-  position: absolute;
-  top: 50%;
-  right: 0.75rem;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  color: #71717a;
-}
-
-.projectToggle:hover {
-  color: #e4e4e7;
+.projectName {
+  @apply truncate;
 }

@@ -50,33 +50,22 @@ function Sidebar() {
       </div>
       <div className={styles.navigation}>
         <div className={styles.projectNavRow}>
-          <NavLink
-            to="/projects"
-            onClick={() => setProjectsOpen(true)}
+          <button
+            type="button"
+            aria-expanded={projectsOpen}
+            aria-controls="sidebar-project-list"
+            onClick={() => setProjectsOpen((open) => !open)}
             className={[
               styles.navItem,
-              styles.projectLink,
+              styles.projectToggle,
               isProjectRoute ? styles.activeNavItem : styles.inactiveNavItem,
             ].join(" ")}
           >
             <Icon name="projects" size={14} />
             <span className={styles.itemLabel}>Projects</span>
-          </NavLink>
-
-          <button
-            type="button"
-            aria-label={
-              projectsOpen ? "프로젝트 목록 접기" : "프로젝트 목록 펼치기"
-            }
-            aria-expanded={projectsOpen}
-            aria-controls="sidebar-project-list"
-            onClick={() => setProjectsOpen((open) => !open)}
-            className={styles.projectToggle}
-          >
-            <Icon
-              name={projectsOpen ? "chevronDown" : "chevronRight"}
-              size={12}
-            />
+            <span className={styles.chevron}>
+              <Icon name={projectsOpen ? "chevronDown" : "chevronRight"} size={12} />
+            </span>
           </button>
         </div>
 
@@ -98,7 +87,9 @@ function Sidebar() {
               }
             >
               <Icon name="projects" size={14} />
-              <span className={styles.itemLabel}>{project.name}</span>
+              <span className={`${styles.itemLabel} ${styles.projectName}`}>
+                {project.name}
+              </span>
             </NavLink>
           ))}
           <NavLink
