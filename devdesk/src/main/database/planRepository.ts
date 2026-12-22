@@ -38,9 +38,10 @@ export class PlanRepository {
     const projectId = input.projectId.trim();
     const name = input.name.trim();
     const version = input.version.trim();
+    // 목표는 받지 않는 화면도 있다. 비어 있어도 만들 수 있다.
     const goal = input.goal.trim();
-    if (!projectId || !name || !version || !goal) {
-      throw new Error("마일스톤의 이름, 버전, 목표를 입력하세요.");
+    if (!projectId || !name || !version) {
+      throw new Error("마일스톤의 이름과 버전을 입력하세요.");
     }
     const id = randomUUID();
     this.db
@@ -118,8 +119,8 @@ export class PlanRepository {
     const version = input.version.trim();
     const goal = input.goal.trim();
 
-    if (!projectId || !id || !name || !version || !goal) {
-      throw new Error("마일스톤 필수 항목을 입력하세요.");
+    if (!projectId || !id || !name || !version) {
+      throw new Error("마일스톤의 이름과 버전을 입력하세요.");
     }
 
     const result = this.db

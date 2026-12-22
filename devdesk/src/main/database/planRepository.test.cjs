@@ -227,3 +227,48 @@ test("bulk milestone edits roll back and selected deletion cascades only within 
     db.close();
   }
 });
+
+test("목표가 비어 있어도 마일스톤을 만들고 수정한다", () => {
+  const { db, repository } = createRepository();
+  const id = repository.createVersion({
+    projectId: "p1",
+    name: "첫 마일스톤",
+    version: "v0.1",
+    goal: "",
+    targetDate: null,
+    sortOrder: 0,
+  });
+  assert.ok(id, "목표 없이도 만들어진다");
+
+  repository.updateVersion({
+    id,
+    projectId: "p1",
+    name: "이름 변경",
+    version: "v0.2",
+    goal: "",
+    targetDate: null,
+    sortOrder: 0,
+  });
+  const saved = db
+    .prepare("SELECT name, version, goal FROM plan_versions WHERE id = ?")
+    .get(id);
+  assert.equal(saved.name, "이름 변경");
+  assert.equal(saved.version, "v0.2");
+  assert.equal(saved.goal, "");
+  db.close();
+});
+
+test("이름이나 버전이 비면 거절한다", () => {
+  const { db, repository } = createRepository();
+  const base = {
+    projectId: "p1",
+    name: "이름",
+    version: "v1",
+    goal: "",
+    targetDate: null,
+    sortOrder: 0,
+  };
+  assert.throws(() => repository.createVersion({ ...base, name: "  " }), /이름과 버전/);
+  assert.throws(() => repository.createVersion({ ...base, version: "" }), /이름과 버전/);
+  db.close();
+});
