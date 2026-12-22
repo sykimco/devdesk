@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../app/store";
 import { setProjectPinned } from "../../features/projects/projectSlice";
 import { PinLimitModal } from "../../features/projects/PinLimitModal";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Icon } from "../../shared/components/ui";
 import TodoPage from "../todo/TodoPage";
 import NotesPage from "../notes/NotesPage";
@@ -19,7 +19,6 @@ type TabKey = "overview" | "plan" | "notes" | "todo" | "time-tracker" | "git" | 
 
 function ProjectDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const [pinLimitOpen, setPinLimitOpen] = useState(false);
   const project = useSelector((state: RootState) =>
