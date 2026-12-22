@@ -1,53 +1,39 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import styles from "./TodayCard.module.css";
-import type {
-  ProjectRecord,
-  TodoRecord,
-} from "../../../../main/database/projectRepository";
-import {
-  Card,
-  EmptyState,
-  Icon,
-  SectionHeader,
-} from "../../../shared/components/ui";
+import { Icon } from "../../../shared/components/ui";
+import { CollapsibleSection } from "../../../shared/components/CollapsibleSection/CollapsibleSection";
 import { formatDuration } from "../../../shared/utils/formatDuration";
 
 const MAX_GOAL_MINUTES = 1440;
 
 type TodayCardProps = {
-  project?: ProjectRecord;
-  isTracking: boolean;
+  /** 오늘 모든 프로젝트에서 일한 시간 */
   todaySeconds: number;
+  /** 앱 전체 하루 목표 */
   goalMinutes: number;
-  lastWorkDate?: string;
-  lastWorkSeconds?: number;
-  currentTodo?: TodoRecord;
-  changedFileCount: number | null;
+  collapsed: boolean;
+  onToggle: () => void;
   onSaveGoal: (minutes: number) => Promise<void>;
 };
 
+/** 하루 목표와 오늘 전체 작업 시간. 프로젝트별 내용은 아래 섹션들이 맡는다. */
 export default function TodayCard({
-  project,
-  isTracking,
   todaySeconds,
   goalMinutes,
-  lastWorkDate,
-  lastWorkSeconds,
-  currentTodo,
-  changedFileCount,
+  collapsed,
+  onToggle,
   onSaveGoal,
 }: TodayCardProps) {
   const [editing, setEditing] = useState(false);
   const [hours, setHours] = useState("0");
   const [minutes, setMinutes] = useState("0");
 
-  // 편집을 열 때마다 저장된 값으로 되돌린다.
-  useEffect(() => {
-    if (editing) {
-      setHours(String(Math.floor(goalMinutes / 60)));
-      setMinutes(String(goalMinutes % 60));
-    }
-  }, [editing, goalMinutes]);
+  // 편집을 여는 그 자리에서 저장된 값을 넣는다. 파생 값을 useEffect 로 맞추지 않는다.
+  const openEditor = () => {
+    setHours(String(Math.floor(goalMinutes / 60)));
+    setMinutes(String(goalMinutes % 60));
+    setEditing(true);
+  };
 
   const parsedHours = Number(hours);
   const parsedMinutes = Number(minutes);
@@ -73,7 +59,7 @@ export default function TodayCard({
       aria-label={editing ? "목표 수정 닫기" : "하루 목표 수정"}
       aria-pressed={editing}
       className={editing ? styles.editButtonOn : styles.editButton}
-      onClick={() => setEditing((current) => !current)}
+      onClick={() => (editing ? setEditing(false) : openEditor())}
     >
       <Icon name="pencil" size={13} />
     </button>
@@ -85,22 +71,15 @@ export default function TodayCard({
     setEditing(false);
   };
 
-  if (!project) {
-    return (
-      <section>
-        <SectionHeader title="Today" />
-        <EmptyState
-          message="표시할 프로젝트가 없습니다."
-          hint="New Project에서 프로젝트를 추가하세요."
-        />
-      </section>
-    );
-  }
-
   return (
-    <section>
-      <SectionHeader title="Today" action={editButton} />
-      <Card className={editing ? styles.cardEditing : styles.card}>
+    <CollapsibleSection
+      title="Today"
+      summary={`${formatDuration(todaySeconds)} / ${formatDuration(goalSeconds)}`}
+      action={editButton}
+      collapsed={collapsed}
+      onToggle={onToggle}
+    >
+      <div className={editing ? styles.bodyEditing : styles.body}>
         {editing ? (
           <div className={styles.editRow}>
             <p className={styles.editLabel}>하루 목표</p>
@@ -170,33 +149,7 @@ export default function TodayCard({
           </>
         )}
 
-        {project ? (
-          <>
-            <div className={styles.projectRow}>
-              {isTracking && <span className={styles.dot}>●</span>}
-              <span className={styles.projectName}>{project.name}</span>
-              <span className={styles.projectMeta}>
-                {isTracking
-                  ? "추적 중"
-                  : lastWorkDate
-                    ? `마지막 작업 ${lastWorkDate} ${formatDuration(lastWorkSeconds ?? 0)}`
-                    : "측정한 작업 시간 없음"}
-              </span>
-            </div>
-
-            <div className={styles.detailRow}>
-              <span className={styles.todo}>
-                {currentTodo?.text ?? "열린 할 일 없음"}
-              </span>
-              {changedFileCount !== null && changedFileCount > 0 && (
-                <span className={styles.changed}>
-                  변경 {changedFileCount}개 미커밋
-                </span>
-              )}
-            </div>
-          </>
-        ) : null}
-      </Card>
-    </section>
+      </div>
+    </CollapsibleSection>
   );
 }

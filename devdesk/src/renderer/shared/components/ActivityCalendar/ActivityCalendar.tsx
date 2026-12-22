@@ -27,7 +27,7 @@ export function ActivityCalendar({
   const cells = buildCalendarCells(month, days, todayKey);
 
   return (
-    <div>
+    <div className={styles.calendar}>
       <div className={styles.weekdays} aria-hidden="true">
         {WEEKDAYS.map((label) => (
           <span key={label}>{label}</span>
@@ -51,6 +51,17 @@ export function ActivityCalendar({
             .join(" ");
 
           const label = `${cell.day}일 ${formatDuration(cell.totalSeconds)}`;
+          // 칸이 가로로 넓어 날짜 옆에 시간이 들어간다. 눌러보지 않아도 그날 얼마나 했는지 보인다.
+          const inner = (
+            <>
+              <span className={styles.day}>{cell.day}</span>
+              {cell.totalSeconds > 0 && (
+                <span className={styles.total}>
+                  {formatDuration(cell.totalSeconds)}
+                </span>
+              )}
+            </>
+          );
 
           return onSelectDate && !cell.isFuture ? (
             <button
@@ -61,11 +72,11 @@ export function ActivityCalendar({
               aria-pressed={cell.dateKey === selectedDate}
               onClick={() => onSelectDate(cell.dateKey)}
             >
-              {cell.day}
+              {inner}
             </button>
           ) : (
             <span key={cell.dateKey} className={className} title={label}>
-              {cell.day}
+              {inner}
             </span>
           );
         })}

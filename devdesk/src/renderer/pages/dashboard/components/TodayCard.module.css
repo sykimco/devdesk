@@ -1,7 +1,8 @@
 @reference '../../../styles/index.css';
 
-.card {
-    @apply p-4;
+/* 섹션 제목 아래 바로 내용이 온다. 테두리 상자를 두지 않는다. */
+.body {
+    @apply pt-1;
 }
 
 .headline {
@@ -29,43 +30,20 @@
 }
 
 .track {
-    @apply h-1 my-3 rounded-sm bg-[#18181b] overflow-hidden;
+    @apply h-1 mt-3 rounded-sm bg-[#18181b] overflow-hidden;
 }
 
 .fill {
     @apply h-full bg-[#22d3ee];
 }
 
-.projectRow {
-    @apply flex items-center gap-2 border-t border-[#1f1f24] pt-3 mb-2.5;
-}
 
-.dot {
-    @apply text-[10px] text-[#4ade80];
-}
 
-.projectName {
-    @apply text-[13px] text-zinc-200;
-}
 
-.projectMeta {
-    @apply text-[10px] text-zinc-500;
-    font-family: 'JetBrains Mono', monospace;
-}
 
-.detailRow {
-    @apply flex items-center justify-between gap-4;
-}
 
-.todo {
-    @apply text-[13px] text-zinc-400;
-}
 
-.changed {
-    @apply text-xs text-[#fbbf24] shrink-0;
-    font-family: 'JetBrains Mono', monospace;
-}
-.cardEditing {
+.bodyEditing {
   @apply p-4 border-[#2a2a30];
 }
 
@@ -124,8 +102,4 @@
 .editError {
   @apply w-full mt-1 text-[10px] text-[#f87171];
   font-family: 'JetBrains Mono', monospace;
-}
-
-.projectEmpty {
-  @apply border-t border-[#1f1f24] mt-3;
 }

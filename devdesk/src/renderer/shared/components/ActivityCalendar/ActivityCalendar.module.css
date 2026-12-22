@@ -1,5 +1,15 @@
 @reference '../../../styles/index.css';
 
+/*
+ * 폭을 고정한다. 창에 맞춰 늘리면 칸이 거대해지고, 정사각형으로 두면 칸 안에 시간이 안 들어간다.
+ * 416px = 칸 56px x 7 + 간격 4px x 6. 56px 는 "5h 49m" 이 들어가는 최소 폭이다.
+ * 창이 그보다 좁으면 같이 줄어든다.
+ */
+.calendar {
+  @apply w-[416px] max-w-full;
+  container-type: inline-size;
+}
+
 .weekdays {
   @apply mb-1.5 grid grid-cols-7 gap-1 text-center text-[10px] text-zinc-600;
   font-family: 'JetBrains Mono', monospace;
@@ -9,11 +19,26 @@
   @apply grid grid-cols-7 gap-1;
 }
 
-/* 칸은 정사각형을 유지하고 날짜를 오른쪽 위에 둔다. */
+/* 날짜는 오른쪽 위, 그날 작업 시간은 왼쪽 아래. */
 .grid > span,
 .grid > button {
-  @apply aspect-square rounded-[3px] p-[3px] text-right text-[9px] leading-none;
+  @apply flex h-10 flex-col items-end justify-between overflow-hidden rounded-[3px] px-[5px] py-1 text-[9px] leading-none;
   font-family: 'JetBrains Mono', monospace;
+}
+
+.day {
+  @apply shrink-0;
+}
+
+.total {
+  @apply w-full self-start truncate text-left opacity-80;
+}
+
+/* 칸이 좁아지면 시간이 잘리므로 날짜만 남긴다. */
+@container (max-width: 380px) {
+  .total {
+    @apply hidden;
+  }
 }
 
 .grid > button {
