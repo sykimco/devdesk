@@ -33,6 +33,8 @@ const ignored = new Set([
   ".venv",
 ]);
 const maxFiles = 1500;
+/** 동시에 읽는 파일 수. 한꺼번에 다 열면 열 수 있는 파일 수 제한에 걸릴 수 있다. */
+const readBatchSize = 32;
 const moduleExtensions = [".ts", ".tsx", ".js", ".jsx"];
 const indexSuffixes = ["/index.ts", "/index.tsx", "/index.js", "/index.jsx"];
 const configNames = ["tsconfig.json", "jsconfig.json"];
@@ -539,6 +541,35 @@ function collectJavaEdges(
   }
 }
 
+/** 파일 하나를 읽어 노드로 만든다. 너무 크거나 읽을 수 없으면 null */
+async function readSourceFile(
+  folderPath: string,
+  fullPath: string,
+): Promise<{ node: AnalyzedCodeNode; source: string } | null> {
+  try {
+    const fileStat = await stat(fullPath);
+    if (fileStat.size > 256 * 1024) return null;
+    const source = await readFile(fullPath, "utf8");
+    const relative = path.relative(folderPath, fullPath).replace(/\\/g, "/");
+    return {
+      source,
+      node: {
+        id: relative,
+        name: path.basename(fullPath),
+        path: relative,
+        type: classify(relative),
+        x: 0,
+        y: 0,
+        lineCount: source.split(/\r?\n/).length,
+        modifiedAt: fileStat.mtime.toISOString(),
+        entryReason: detectEntryReason(relative, source),
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function analyzeCodeMap(
   folderPath: string,
 ): Promise<CodeMapSnapshot> {
@@ -549,6 +580,24 @@ export async function analyzeCodeMap(
   const contents = new Map<string, string>();
   const pending = [{ dir: folderPath, depth: 0 }];
   let partial = false;
+  let batch: string[] = [];
+
+  /** 모아 둔 파일을 동시에 읽는다. 결과는 찾은 순서대로 담아 하나씩 읽을 때와 같게 한다. */
+  const readBatch = async () => {
+    const files = await Promise.all(batch.map((fullPath) => readSourceFile(folderPath, fullPath)));
+    batch = [];
+    for (const file of files) {
+      if (nodes.length >= maxFiles) break;
+      if (!file) {
+        partial = true;
+        continue;
+      }
+      nodes.push(file.node);
+      contents.set(file.node.path, file.source);
+      if (nodes.length >= maxFiles) partial = true;
+    }
+  };
+
   while (pending.length && nodes.length < maxFiles) {
     const current = pending.pop()!;
     let entries;
@@ -574,37 +623,13 @@ export async function analyzeCodeMap(
         !extensions.has(path.extname(entry.name).toLowerCase())
       )
         continue;
-      try {
-        const fileStat = await stat(fullPath);
-        if (fileStat.size > 256 * 1024) {
-          partial = true;
-          continue;
-        }
-        const source = await readFile(fullPath, "utf8");
-        const relative = path
-          .relative(folderPath, fullPath)
-          .replace(/\\/g, "/");
-        nodes.push({
-          id: relative,
-          name: entry.name,
-          path: relative,
-          type: classify(relative),
-          x: 0,
-          y: 0,
-          lineCount: source.split(/\r?\n/).length,
-          modifiedAt: fileStat.mtime.toISOString(),
-          entryReason: detectEntryReason(relative, source),
-        });
-        contents.set(relative, source);
-      } catch {
-        partial = true;
-      }
-      if (nodes.length >= maxFiles) {
-        partial = true;
-        break;
-      }
+      batch.push(fullPath);
+      if (batch.length === readBatchSize) await readBatch();
+      if (nodes.length >= maxFiles) break;
     }
   }
+  // 묶음 크기를 못 채운 나머지
+  await readBatch();
   if (pending.length) partial = true;
   nodes.sort((a, b) => a.path.localeCompare(b.path));
   const filePaths = new Set(nodes.map((node) => node.path));

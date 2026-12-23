@@ -351,3 +351,18 @@ test("treats files named by config or index.html, and framework interface beans,
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("묶음으로 동시에 읽어도 빠지는 파일이 없고 너무 큰 파일만 건너뛴다", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "devdesk-code-map-batch-"));
+  try {
+    for (let i = 0; i < 70; i += 1)
+      write(root, `src/mod${i % 3}/file${i}.ts`, i ? `import "../mod${(i - 1) % 3}/file${i - 1}";` : "");
+    write(root, "src/huge.ts", "x".repeat(256 * 1024 + 1));
+    const snapshot = await analyzeCodeMap(root);
+    assert.equal(snapshot.nodes.length, 70);
+    assert.equal(snapshot.edges.length, 69);
+    assert.equal(snapshot.partial, true, "건너뛴 파일이 있으면 알린다");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
