@@ -46,13 +46,20 @@ function App() {
   }, [navigate]);
 
   return (
-    <div className={styles.appShell}>
-      <Sidebar open={sidebarOpen} onToggle={() => setSidebarOpen((open) => !open)} />
-      <main className={styles.mainPanel}>
-        <div className={styles.pageContent}>
-          <Outlet />
-        </div>
-      </main>
+    <div className={styles.windowShell}>
+      <div className={styles.titleBarDrag} aria-hidden="true" />
+
+      <div className={styles.appShell}>
+        <Sidebar
+          open={sidebarOpen}
+          onToggle={() => setSidebarOpen((open) => !open)}
+        />
+        <main className={styles.mainPanel}>
+          <div className={styles.pageContent}>
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

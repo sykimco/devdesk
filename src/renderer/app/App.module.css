@@ -1,7 +1,19 @@
 @reference '../styles/index.css';
 
+.windowShell {
+  @apply flex h-screen flex-col overflow-hidden;
+  background: var(--background);
+}
+
+.titleBarDrag {
+  flex: 0 0 env(titlebar-area-height, 0px);
+  width: env(titlebar-area-width, 100%);
+  margin-left: env(titlebar-area-x, 0px);
+  -webkit-app-region: drag;
+}
+
 .appShell {
-  @apply flex h-screen overflow-hidden;
+  @apply flex min-h-0 flex-1 overflow-hidden;
 }
 
 .mainPanel {

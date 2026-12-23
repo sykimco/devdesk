@@ -35,6 +35,16 @@ const createWindow = (): void => {
 
     show: false,
     backgroundColor: "#09090b",
+    ...(process.platform === "win32"
+    ? {
+      titleBarStyle: "hidden" as const,
+      titleBarOverlay: {
+        color: "#09090b",
+        symbolColor: "#e4e4e7",
+        height: 30,
+      },
+    }
+    : {}),
 
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
