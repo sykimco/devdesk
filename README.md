@@ -1,57 +1,12 @@
 # DevDesk
 
-## 1. 프로젝트 소개
+DevDesk는 로컬 프로젝트의 코드 구조와 개발 기록을 한곳에서 보는 Electron 데스크톱 앱입니다. 프로젝트 폴더를 등록하면 소스 파일의 정적 의존성을 분석하고, Code map에서 폴더 관계와 파일별 참조 방향을 탐색할 수 있습니다. Plan, Notes, Time Tracker, Git 화면도 프로젝트별로 제공합니다.
 
-DevDesk는 로컬 프로젝트의 코드 의존성과 개발 활동을 한 창에서 보는 Electron 데스크톱 앱입니다.
-폴더를 열면 파일 사이 의존성을 분석해 순환 참조, 아키텍처 규칙 위반, 아무도 쓰지 않는 파일을 찾고,
-문제에 걸린 파일만 그래프로 보여줍니다. 파일 하나를 고르면 그 파일을 고쳤을 때 영향받을 수 있는 파일을 보여줍니다.
-TypeScript와 JavaScript는 import를, Java는 import와 필드, 생성자 주입, 상속까지 읽습니다.
+파일 분석과 기록 저장은 로컬에서 이루어집니다. 계정이나 서버 연결은 필요하지 않으며, 기록은 사용자 데이터 폴더의 `devdesk.sqlite`에 저장됩니다.
 
-같은 창에서 프로젝트별 계획, 할 일, 작업 시간, Git 변경 현황을 기록합니다.
+## 시작하기
 
-모든 분석과 저장은 로컬에서 이뤄집니다. 코드를 외부로 보내지 않으며 계정이나 네트워크 연결이
-필요하지 않습니다. 기록은 사용자 데이터 폴더의 SQLite 파일(`devdesk.sqlite`)에 저장됩니다.
-
-분석 범위는 정적 분석까지입니다. 실제 실행 경로 추적, 타입 수준 참조 분석, 리팩터링 자동 적용은
-다루지 않습니다.
-
-### 디렉토리 구조
-
-```
-.
-└── devdesk/
-    ├── src/
-    │   ├── main/              # Electron 메인 프로세스. 파일 접근과 DB 는 여기서만
-    │   │   ├── project/       # 코드맵과 프로젝트 분석기
-    │   │   ├── database/      # SQLite 리포지토리와 마이그레이션
-    │   │   ├── timeTracker/   # 작업 시간 측정
-    │   │   └── git/           # Git 상태와 diff 조회
-    │   ├── preload/           # contextBridge 로 렌더러에 노출하는 API
-    │   └── renderer/          # React 화면
-    │       ├── app/           # 라우터와 레이아웃
-    │       └── pages/         # 기능별 화면
-    ├── forge.config.ts        # Electron Forge 패키징 설정
-    └── package.json
-```
-
-## 2. 프로젝트 정보
-
-### 기술 및 사용 환경
-
-| 영역 | 기술 |
-| --- | --- |
-| 데스크톱 | Electron 44, Electron Forge 7, Vite |
-| 화면 | React 19, TypeScript (strict), React Router 7, Redux Toolkit, Tailwind CSS 4 |
-| 그래프 | React Flow (`@xyflow/react`), Dagre |
-| 저장소 | `node:sqlite` (Node 내장 SQLite) |
-| 테스트 | Node 내장 테스트 러너 (`node:test`) |
-
-로컬 개발에는 Node.js 22.x를 사용합니다. Windows에서 개발하고 확인했으며,
-아래 명령은 Windows PowerShell 기준입니다.
-
-### 설치 및 실행
-
-`devdesk` 폴더에서 실행합니다.
+Windows와 Node.js 22.x 기준으로 개발했습니다. 저장소 루트에서 실행합니다.
 
 ```powershell
 Set-Location devdesk
@@ -59,119 +14,118 @@ npm install
 npm start
 ```
 
-앱이 뜨면 **새 프로젝트**에서 분석할 로컬 폴더를 고릅니다.
-고른 경로는 SQLite에 저장되며, 폴더 자체는 복사하지 않고 그 자리에서 읽습니다.
+앱의 **New Project**에서 분석할 로컬 폴더를 선택합니다. 폴더의 경로를 저장하며 원본 파일을 복사하거나 수정하지 않습니다.
 
-### 빌드 및 테스트
+## 현재 구현
 
-```powershell
-npm run make
-node --test "src/**/*.test.cjs" "src/**/*.test.mjs"
-```
-
-`npm run make` 는 Electron Forge 메이커로 설치 파일을 만듭니다.
-Windows(Squirrel)와 zip 메이커로 확인했고, deb와 rpm 설정은 들어 있으나 검증하지 않았습니다.
-
-테스트는 15개 파일 79개가 통과합니다. SQLite 리포지토리와 마이그레이션, 의존성 분석기, Health 검사, 작업 시간 측정 로직을 다룹니다.
-분석기 테스트는 경로 별칭, 중첩 설정, 타입 전용 import 구분, Java 필드와 생성자 주입, 진입점 판별을 합성 프로젝트로 검증합니다.
-
-### 구현 목록
-
-| 영역 | 구현된 기능 |
+| 영역 | 동작 |
 | --- | --- |
-| 프로젝트 | 로컬 폴더 선택과 프로젝트 등록, 목록과 상세 조회, 일일 목표 설정 |
-| 의존성 분석 | TS/JS import, require, 동적 import, 타입 전용 import 구분. Java import, 필드, 생성자 주입, extends, implements |
-| Health | 순환 참조, 프로젝트별 규칙 위반, 안 쓰는 파일 검사. 문제 파일만 그리는 그래프, 파일별 영향 범위, 폴더 구조 보기, 코드 미리보기 |
-| 경로 해석 | 상대 경로, tsconfig 과 jsconfig 의 `paths` 와 `baseUrl`, `extends` 와 `references` 추적 |
-| 계획 | 버전별 기능 목록 작성과 수정, 마일스톤 타임라인 |
-| 할 일 | 프로젝트별 todo 생성, 수정, 완료, 삭제 |
-| 작업 시간 | 프로젝트별 측정 시작과 일시정지, 일별 기록 조회 |
-| Git | 변경 파일 현황과 파일별 diff 조회 |
-| 대시보드 | 프로젝트 진행률과 작업 시간 요약, 전체 검색 |
+| 프로젝트 | 폴더 등록, 프로젝트 목록·상세 조회, 고정 |
+| Code map | 폴더별 의존 관계, 파일별 들어오는·나가는 관계, 순환 참조와 고립 파일 표시, 코드 미리보기 |
+| 정적 분석 | TS/JS의 import·require·타입 전용 참조와 경로 별칭, Java의 import·필드·생성자 주입·상속, Python import |
+| Plan | 마일스톤과 핵심 기능의 등록·수정·삭제, 상태 기반 진행률 |
+| Notes | 프로젝트별 메모 |
+| Time Tracker | 작업 시간 측정, 일별 저장과 기록 조회 |
+| Git | 로컬 저장소의 브랜치, 변경 파일, 커밋 기록과 diff 조회 |
+| Dashboard | 프로젝트와 작업 시간 요약 |
 
+프로젝트 상세의 탭은 **Overview, Plan, Notes, Time Tracker, Git, Code map**입니다. 프로젝트가 Git 저장소가 아니어도 다른 기능은 사용할 수 있습니다.
 
-### 사용 예시
-
-1. **새 프로젝트**에서 분석할 로컬 폴더를 고르고 이름을 입력합니다.
-2. 프로젝트 상세의 **Health** 탭에서 검사 결과를 확인합니다. 항목을 누르면 문제에 걸린 파일만 그래프로 나옵니다.
-3. 왼쪽 **규칙**에 `controller` ↛ `repository` 처럼 쓰면 안 되는 방향을 추가하면, 어긴 관계가 빨간 선으로 표시됩니다.
-4. 파일을 누르거나 **파일 찾기**로 고르면 그 파일을 고쳤을 때 영향받을 수 있는 파일과, 이 파일을 쓰는 곳과 이 파일이 쓰는 것을 봅니다.
-5. **폴더 구조**에서 프로젝트 전체를 폴더 단위로 펼쳐 봅니다.
-6. **Plan**, **TODO**, **Git** 탭에서 계획과 할 일을 기록하고, 상단에서 작업 시간을 측정합니다.
+> `/search` 화면은 아직 목업 데이터를 사용합니다. 실제 등록 프로젝트를 검색하는 기능으로 소개하거나 시연하지 않습니다.
 
 ## 3. 프로젝트 결과물
 
-### 기능별 시연 화면
+현재 DevDesk 화면을 샘플 프로젝트와 예시 기록으로 렌더링했습니다.
 
-<!-- TODO: 스크린샷 또는 GIF. 최소 코드맵 1장은 필수입니다.
-     docs/images/ 에 넣고 각 행에 ![](docs/images/파일명.png) 를 붙이세요. -->
+### Code map
 
-| 화면 | 확인할 항목 |
-| --- | --- |
-| 대시보드 (`/`) | 프로젝트별 진행률과 작업 시간 요약 |
-| 프로젝트 상세 — Health | 검사 목록, 규칙 위반 그래프, 파일 영향 범위 |
-| 프로젝트 상세 — Plan | 버전별 기능 목록과 마일스톤 타임라인 |
-| 프로젝트 상세 — Git | 변경 파일 현황과 파일별 diff |
-| 작업 시간 (`/time-tracker`) | 프로젝트별 측정과 일별 기록 |
-| 검색 (`/search`) | 프로젝트, 계획, 할 일 통합 검색 |
+폴더를 노드로 묶고 화살표로 참조 방향을 표시합니다. 선의 숫자는 연결된 파일 관계의 개수입니다.
 
-### 구현에서 해결한 문제
+![Code map의 폴더 관계 그래프](devdesk/docs/images/code-map.png)
 
-**전체 그래프가 오히려 안 보이는 문제.** 파일이 늘면 전체 관계도는 선이 뭉쳐 읽을 수 없게 됩니다.
-Carbon Bridge 처럼 파일이 250개를 넘는 프로젝트는 그래프만으로는 무엇을 봐야 할지 알 수 없었습니다.
-그래서 그래프를 시작 화면에서 내리고, 실무에서 의존성 그래프를 여는 질문(순환 참조, 계층 규칙 위반,
-죽은 코드, 수정 영향 범위)에 답하는 검사를 먼저 보여주도록 바꿨습니다. 그래프는 고른 문제에 걸린 파일만
-최대 12개 그립니다.
-[healthChecks](devdesk/src/renderer/pages/code-map/healthChecks.ts) /
-[findImpactedNodeIds](devdesk/src/renderer/pages/code-map/findImpactedNodeIds.ts)
+**순환 참조 상세** · 주문과 알림 코드에서 서로 참조하는 파일 네 개를 빨간 선으로 확인합니다.
 
-**import 만으로는 협력 관계가 안 보이는 문제.** 처음에는 JS/TS 의 import 만 읽어서 Spring 프로젝트는
-파일 129개에 선이 0개였습니다. Java 는 import 에 더해 `private final` 필드와 생성자 파라미터로 협력 상대가
-드러나므로 이를 읽고, `extends`/`implements` 와 같은 패키지 사용까지 선으로 만들었습니다.
-TS 의 `import type` 은 컴파일 후 사라지므로 따로 구분해, 순환 참조 검사에서는 빼고 영향 범위와 규칙 검사에서는 셉니다.
-선이 없다고 죽은 코드로 단정하지 않도록, Spring 이 직접 부르는 클래스와 설정 파일이 지정한 시작 파일은 진입점으로 표시합니다.
-[codeMapAnalyzer](devdesk/src/main/project/codeMapAnalyzer.ts)
+![순환 참조에 포함된 파일 네 개와 연결 방향](devdesk/docs/images/code-map-cycle.png)
 
-**경로 별칭 때문에 간선이 끊기는 문제.** 처음에는 상대 경로 import 만 추출해서,
-`@/components/Button` 처럼 별칭을 쓰는 프로젝트에서는 관계가 통째로 빠졌습니다.
-tsconfig 과 jsconfig 의 `paths` 와 `baseUrl` 을 읽어 별칭을 해석하도록 했습니다.
-설정 파일은 주석과 끝 쉼표를 허용하므로 문자열 리터럴을 보존하면서 주석만 걷어내는
-파서를 따로 두었고, `extends` 와 `references` 로 나뉜 설정도 따라갑니다.
-여러 설정이 같은 별칭을 다른 폴더로 쓰는 경우를 위해 파일에 가까운 설정부터 시도합니다.
-경로 별칭, 중첩 설정, 설정 없음 세 경우를 합성 프로젝트로 검증했고,
-개선 전 코드에서는 앞의 두 테스트가 실패해 변경 범위를 확인했습니다.
-[codeMapAnalyzer](devdesk/src/main/project/codeMapAnalyzer.ts) /
-[테스트](devdesk/src/main/project/codeMapAnalyzer.test.cjs)
+**고립 파일 목록** · 들어오는 참조가 없는 파일 후보를 폴더별로 확인합니다.
 
-**화면이 로컬 파일에 직접 닿지 않게 하는 문제.** 렌더러에 Node API 를 열면 화면 코드가
-파일 시스템에 바로 접근하게 됩니다. `contextIsolation: true`, `nodeIntegration: false` 로 두고
-파일 읽기와 DB 작업은 전부 메인 프로세스에 두었습니다. 화면은 preload 가 contextBridge 로
-노출한 함수만 호출하며, 그 경계가 IPC 핸들러 35개입니다.
-[메인 프로세스](devdesk/src/main/index.ts) / [preload](devdesk/src/preload/index.ts)
+![legacy 폴더의 고립 파일 후보 두 개](devdesk/docs/images/code-map-isolated.png)
 
-## 4. Contribute
+### Dashboard
 
-코드맵 분석기의 경로 해석 사례, 큰 프로젝트에서의 그래프 동작, 테스트 추가를 기여로 다룰 수 있습니다.
+오늘의 작업 시간, 프로젝트별 진행 상황, 이번 달 작업 기록을 한 화면에서 확인합니다.
 
-1. 작업 범위가 드러나는 브랜치에서 수정합니다.
-2. `node --test "src/**/*.test.cjs" "src/**/*.test.mjs"` 를 실행해 통과를 확인합니다.
-3. PR 에 변경 이유, 재현 절차, 검증 결과를 적습니다.
+![대시보드의 작업 시간과 프로젝트 현황](devdesk/docs/images/dashboard.png)
 
-## 5. LICENSE
+### Plan
 
-MIT. 아래 외부 라이브러리는 각 프로젝트의 라이선스를 따릅니다.
+마일스톤별 핵심 기능과 전체 진행률을 확인합니다.
 
-## 6. 외부 리소스
+![Plan의 마일스톤과 핵심 기능](devdesk/docs/images/plan.png)
 
-| 리소스 | 사용처 | 라이선스 및 출처 |
-| --- | --- | --- |
-| Electron | 데스크톱 앱 런타임 | MIT, [저장소](https://github.com/electron/electron/blob/main/LICENSE) |
-| React | 화면 구성 | MIT, [저장소](https://github.com/facebook/react/blob/main/LICENSE) |
-| React Flow (`@xyflow/react`) | 코드맵 그래프 렌더링 | MIT, [저장소](https://github.com/xyflow/xyflow/blob/main/LICENSE) |
-| Dagre (`@dagrejs/dagre`) | 그래프 노드 배치 | MIT, [저장소](https://github.com/dagrejs/dagre/blob/master/LICENSE) |
-| Redux Toolkit | 화면 상태 관리 | MIT, [저장소](https://github.com/reduxjs/redux-toolkit/blob/master/LICENSE) |
-| Tailwind CSS | 스타일 | MIT, [저장소](https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE) |
+### Notes
 
-<!-- TODO: public/icons 의 SVG 아이콘 출처를 확인해 위 표에 한 줄 추가하세요.
-     직접 그린 것이면 "직접 제작"으로 적고, Feather 나 Lucide 등에서 가져왔거나
-     참고했다면 해당 라이선스와 출처를 적어야 합니다. -->
+프로젝트에 저장한 메모를 목록에서 확인합니다.
+
+![Notes의 프로젝트 메모 목록](devdesk/docs/images/notes.png)
+
+### Time Tracker
+
+오늘의 작업 시간과 일일 목표, 날짜별 기록을 확인합니다.
+
+![측정 중인 Time Tracker의 일일 목표, 작업 시간 요약과 달력](devdesk/docs/images/time-tracker.png)
+
+### Git
+
+현재 브랜치와 최근 커밋을 보고, 변경 파일을 선택해 diff를 확인합니다.
+
+![Git의 파일 변경 내역, diff와 최근 커밋](devdesk/docs/images/git.png)
+
+## Code map 사용 흐름
+
+1. 프로젝트 상세에서 **Code map**을 엽니다. 폴더 구조와 폴더 사이 의존성을 먼저 봅니다.
+2. 폴더를 열어 그 안의 파일을 확인하고, 폴더 사이 선을 선택해 실제 파일 관계를 봅니다.
+3. 파일을 검색하거나 선택해 해당 파일을 사용하는 쪽과 해당 파일이 사용하는 쪽을 살펴봅니다.
+4. 순환 참조나 고립 파일 표시를 통해 추가로 확인할 후보를 찾습니다.
+
+파일이 많을 때 모든 파일과 선을 한 번에 그리면 읽기 어려워집니다. 따라서 폴더 관계를 먼저 집계해 보여주고, 선택한 문제나 파일에 집중해 그래프를 탐색하도록 구성했습니다. 원본 분석 결과와 화면에 표시하는 그래프는 별도로 관리합니다.
+
+### 분석 범위와 한계
+
+- 의존성 분석은 정적 분석입니다. 실행 중 호출, 리플렉션, 프레임워크가 자동 연결하는 관계까지 모두 찾지는 못합니다.
+- TS/JS는 `tsconfig`·`jsconfig`의 `paths`, `baseUrl`, `extends`, `references`를 해석합니다. `vite.config`의 코드로 작성된 별칭은 해석하지 않습니다.
+- Python import는 프로젝트 안에서 찾을 수 있는 파일에 연결합니다. 실행 시 이름이 결정되는 import는 선으로 확정할 수 없습니다.
+- Kotlin, Go, Rust, C# 등 일부 파일은 목록에 나타나지만 의존성 간선은 분석하지 않습니다.
+- 읽기 실패, 크기 제한, 탐색 깊이·파일 수 제한으로 분석이 일부만 끝나면 화면에 알립니다. **연결선이 없다는 사실만으로 파일이 사용되지 않는다고 단정하지 않습니다.**
+
+## 구조
+
+```text
+devdesk/
+├── src/main/              파일 분석, Git 조회, SQLite, IPC 처리
+├── src/preload/           렌더러에 허용된 API 노출
+├── src/renderer/          React 화면, Redux 상태, 그래프 표시
+├── src/vite-env.d.ts      preload API 타입
+└── forge.config.ts        Electron Forge 패키징 설정
+```
+
+Electron 메인 프로세스에서 파일·DB·Git에 접근하고, 렌더러는 preload를 통해 요청합니다. `contextIsolation: true`와 `nodeIntegration: false`를 유지합니다.
+
+기술 스택: Electron 44, Electron Forge 7, React 19, TypeScript, Redux Toolkit, SQLite (`node:sqlite`), React Flow, Dagre, Tailwind CSS 4와 CSS Modules.
+
+## 검증과 배포 상태
+
+`devdesk` 폴더에서 다음 명령을 실행합니다.
+
+```powershell
+npx tsc --noEmit
+npm run lint
+node --test "src/**/*.test.cjs" "src/**/*.test.mjs"
+npm run make
+```
+
+최근 확인에서 타입 검사는 통과했고, 린트는 오류 0건·경고 3건, 자동 테스트는 **93개 통과**했습니다. `npm run make`는 설치 파일 생성 명령이며 이번 README 갱신 과정에서 실행하지 않았습니다. 파일 1,500개 분석 시간, 그래프 반응 시간과 메모리 사용량은 아직 측정 결과가 없습니다.
+
+## 라이선스
+
+MIT. 포함된 외부 패키지와 이미지·아이콘은 각 리소스의 라이선스를 따릅니다.
