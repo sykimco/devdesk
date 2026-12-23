@@ -2,19 +2,18 @@
 
 DevDesk는 로컬 프로젝트의 코드 구조와 개발 기록을 한곳에서 보는 Electron 데스크톱 앱입니다. 프로젝트 폴더를 등록하면 소스 파일의 정적 의존성을 분석하고, Code map에서 폴더 관계와 파일별 참조 방향을 탐색할 수 있습니다. Plan, Notes, Time Tracker, Git 화면도 프로젝트별로 제공합니다.
 
-파일 분석과 기록 저장은 로컬에서 이루어집니다. 계정이나 서버 연결은 필요하지 않으며, 기록은 사용자 데이터 폴더의 `devdesk.sqlite`에 저장됩니다.
+파일 분석과 기록 저장은 로컬에서 이루어집니다. 계정이나 서버 연결은 필요하지 않으며, 기록은 사용자 데이터 폴더의 `devdesk.sqlite`에 저장됩니다. Windows의 기본 경로는 `%APPDATA%\devdesk\devdesk.sqlite`입니다.
 
 ## 시작하기
 
 Windows와 Node.js 22.x 기준으로 개발했습니다. 저장소 루트에서 실행합니다.
 
 ```powershell
-Set-Location devdesk
-npm install
+npm ci
 npm start
 ```
 
-앱의 **New Project**에서 분석할 로컬 폴더를 선택합니다. 폴더의 경로를 저장하며 원본 파일을 복사하거나 수정하지 않습니다.
+왼쪽 사이드바의 **New Project**에서 분석할 로컬 폴더를 선택합니다. 폴더의 경로를 저장하며 원본 파일을 복사하거나 수정하지 않습니다.
 
 ## 현재 구현
 
@@ -25,15 +24,15 @@ npm start
 | 정적 분석 | TS/JS의 import, require, 타입 전용 참조와 경로 별칭, Java의 import, 필드, 생성자 주입과 상속, Python import |
 | Plan | 마일스톤과 핵심 기능의 등록, 수정 및 삭제, 상태 기반 진행률 |
 | Notes | 프로젝트별 메모 |
-| Time Tracker | 작업 시간 측정, 일별 저장과 기록 조회 |
-| Git | 로컬 저장소의 브랜치, 변경 파일, 커밋 기록과 diff 조회 |
-| Dashboard | 프로젝트와 작업 시간 요약 |
+| Time Tracker | 프로젝트별 타이머, 일일 목표, 주간 및 월간 합계, 활동 달력과 주별 기록 |
+| Git | 브랜치와 최근 커밋을 먼저 표시하고, 작업 상태가 도착하면 변경 파일과 diff 조회 제공 |
+| Dashboard | 전체 프로젝트의 오늘 작업 시간, 프로젝트별 진행률, 월간 활동 달력과 프로젝트별 시간 집계 |
 
 프로젝트 상세의 탭은 **Overview, Plan, Notes, Time Tracker, Git, Code map**입니다. 프로젝트가 Git 저장소가 아니어도 다른 기능은 사용할 수 있습니다.
 
-## 3. 프로젝트 결과물
+## 프로젝트 화면
 
-현재 DevDesk 화면을 샘플 프로젝트와 예시 기록으로 렌더링했습니다.
+샘플 프로젝트와 예시 기록으로 촬영한 화면입니다.
 
 ### Code map
 
@@ -51,7 +50,7 @@ npm start
 
 ### Dashboard
 
-오늘의 작업 시간, 프로젝트별 진행 상황, 이번 달 작업 기록을 한 화면에서 확인합니다.
+전체 프로젝트의 오늘 작업 시간과 목표, 프로젝트별 진행률을 한 화면에서 확인합니다. 이번 달 달력에서 날짜를 고르면 해당 날짜의 시간을 프로젝트별로 볼 수 있습니다.
 
 ![대시보드의 작업 시간과 프로젝트 현황](docs/images/dashboard.png)
 
@@ -69,7 +68,7 @@ npm start
 
 ### Time Tracker
 
-오늘의 작업 시간과 일일 목표, 날짜별 기록을 확인합니다.
+선택한 프로젝트의 타이머와 일일 목표, 이번 주와 이번 달 합계, 전체 작업 시간 및 작업한 날 기준 평균을 확인합니다. 달력 아래에는 이번 달의 주별 작업 시간이 표시됩니다.
 
 ![측정 중인 Time Tracker의 일일 목표, 작업 시간 요약과 달력](docs/images/time-tracker.png)
 
@@ -119,10 +118,18 @@ Electron 메인 프로세스에서 파일, DB, Git에 접근하고, 렌더러는
 npx tsc --noEmit
 npm run lint
 node --test "src/**/*.test.cjs" "src/**/*.test.mjs"
-npm run make
 ```
 
-최근 확인에서 타입 검사는 통과했고, 린트는 오류 0건과 경고 3건이 나왔으며, 자동 테스트는 **94개 통과**했습니다. `npm run make`는 설치 파일 생성 명령이며 이번 README 갱신 과정에서 실행하지 않았습니다. 파일 1,500개 분석 시간, 그래프 반응 시간과 메모리 사용량은 아직 측정 결과가 없습니다.
+최근 확인에서 타입 검사와 자동 테스트 **100개**가 통과했고, 린트는 오류 0건과 경고 3건이 나왔습니다.
+
+Windows 설치 파일은 Electron Forge의 Squirrel maker로 생성합니다. Squirrel의 `rcedit`이 한글 경로에서 실패할 수 있어, 소스를 `C:\Build\DevDesk`처럼 영문 경로에 복사한 뒤 의존성을 설치하고 다음 명령을 실행합니다. 생성된 `Setup.exe`는 `out/make/squirrel.windows/x64/`에 있습니다.
+
+```powershell
+npm ci
+npx -y node@24 node_modules/@electron-forge/cli/dist/electron-forge.js make
+```
+
+합성 프로젝트의 분석 함수 실행 시간은 [벤치마크 CSV](benchmarks/code-map.csv)에 기록합니다. 이 측정은 파일 분석 함수에 한정되며 그래프 렌더링과 IPC 시간은 별도입니다.
 
 ## 라이선스
 

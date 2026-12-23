@@ -19,11 +19,11 @@ Git 변경 현황을 기록한다.
 
 **핵심 시나리오**
 1. 새 프로젝트에서 분석할 로컬 폴더를 고른다.
-2. 프로젝트 상세의 Health 탭에서 검사 결과(순환 참조, 규칙 위반, 안 쓰는 파일)를 본다.
+2. 프로젝트 상세의 Code map 탭에서 폴더 관계와 검사 결과(순환 참조, 고립 파일 후보)를 본다.
 3. 항목을 누르면 그 문제에 걸린 파일만 그래프로 보고, 문제 선은 빨갛게 강조된다.
 4. 파일을 누르거나 찾으면 그 파일을 고쳤을 때 영향받을 수 있는 파일을 본다.
-5. 규칙(예: controller ↛ repository)을 프로젝트별로 추가한다. 폴더 구조 보기로 전체를 폴더 단위로 본다.
-6. Plan, TODO, Git 탭에서 기록하고 상단에서 작업 시간을 측정한다.
+5. 폴더 사이의 선을 누르면 실제 파일 관계를 확인할 수 있다.
+6. Plan과 Notes에서 계획을 기록하고, Git 탭에서 변경 내역을 본다. 프로젝트 상단에서 작업 시간을 측정하고 Dashboard와 Time Tracker의 활동 달력에서 확인한다.
 
 ## 2. 명령어
 
@@ -110,11 +110,9 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
 - 스키마의 단일 기준은 `src/main/database/db.ts` 의 `initDatabase()` 다.
   모든 테이블은 `CREATE TABLE IF NOT EXISTS` 로 만든다.
 - 현재 테이블 8개: `projects`, `project_features`, `plan_versions`, `plan_items`,
-  `todos`, `daily_work_times`, `app_settings`, `dependency_rules`.
-  app_settings 키: daily_goal_minutes, dashboard_collapsed_sections.
+  `todos`, `project_notes`, `daily_work_times`, `app_settings`.
   `app_settings` 키: `daily_goal_minutes`, `dashboard_collapsed_sections`.
-  `dependency_rules` 는 Health 탭의 프로젝트별 규칙이다. 프로젝트를 지우면 같이 지워진다(`ON DELETE CASCADE`).
-  `data_map_rules` 와 `projects.daily_goal_minutes` 는 생성문이 빠졌으나 기존 DB 에는 남아 있다.
+  `dependency_rules`, `data_map_rules`, `projects.daily_goal_minutes` 는 기존 DB 에 남아 있을 수 있다.
   읽는 코드가 없으므로 그대로 두어도 된다.
 - 기존 DB 에 컬럼을 추가해야 하면 `todoMigration.ts`, `projectGoalMigration.ts` 처럼
   **멱등한 마이그레이션 함수**를 만들어 `initDatabase()` 에서 호출한다.
@@ -129,7 +127,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   `/`, `/projects`, `/projects/new`, `/projects/:id`,
   `/time-tracker`, `/sessions` 뿐이다.
 - 프로젝트 상세의 하위 화면은 라우트가 아니라 `?tab=` 쿼리 파라미터다.
-  탭 키: `overview`, `plan`, `todo`, `time-tracker`, `git`, `codemap`.
+  표시되는 탭 키: `overview`, `plan`, `notes`, `time-tracker`, `git`, `codemap`. `todo` 는 기존 링크로 접근할 수 있다.
   대시보드 등에서 이동할 때는 `/projects/${id}?tab=todo` 형태를 쓴다.
 - 서버 상태에 해당하는 데이터(프로젝트, 계획)는 Redux 슬라이스로 관리한다.
   화면 로컬 상태(모달, 입력값)는 `useState` 를 쓴다. 같은 데이터를 두 곳에 저장하지 않는다.
@@ -137,7 +135,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   **컴포넌트에 색상 리터럴을 직접 쓰지 않는다.**
 - 비동기 화면은 로딩, 실패, 빈 상태를 모두 처리한다.
 
-## 9. 의존성 분석기와 Health 검사 주의
+## 9. 의존성 분석기와 Code map 검사 주의
 
 `src/main/project/codeMapAnalyzer.ts` 를 고칠 때.
 
@@ -157,7 +155,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   - Java: import, `private final` 같은 필드, 생성자 파라미터, `extends`/`implements`,
     그리고 같은 패키지 타입의 본문 사용을 읽는다. 제네릭 인자(`JpaRepository<Order, Long>` 의 `Order`)는
     상속이 아니라 `import` 다. static import 는 선으로 만들지 않는다.
-  - Kotlin, Python 등은 노드만 만들고 간선은 아직 없다.
+  - Python: 프로젝트 내부에서 해석 가능한 import 를 연결한다. Kotlin 등 일부 언어는 노드만 만든다.
 - 주석과 문자열은 `stripComments` 로 걷어낸 뒤 읽는다. 주석 처리된 import 와 필드는 선이 아니다.
 - 정적 분석으로 못 찾는 의존성이 있다. Spring 이 component scan 으로 부르는 설정과 진입점,
   이벤트 리스너, IPC 채널 문자열, HTTP URL, 리플렉션. 선이 없다고 죽은 코드라고 단정하지 않는다.
@@ -169,7 +167,6 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
 - 검사는 `src/renderer/pages/code-map/healthChecks.ts` 의 순수 함수다. 검사마다 세는 선이 다르다.
   - 순환 참조: `type` 선을 뺀다. 타입 import 는 실행 중 순환을 만들지 않는다.
   - 안 쓰는 파일: `type` 선도 쓰임으로 센다. `entryReason` 이 있거나 선을 못 읽는 언어는 뺀다.
-  - 규칙 위반: 모든 선을 센다. 타입 import 도 방향 위반이다. 규칙 경로는 폴더 이름 단위로 맞춘다.
 - 문제 색은 빨강(`GRAPH_COLORS.issue`)이다. 노랑은 service 노드 색과 겹쳐서 쓰지 않는다.
 
 ## 10. 테스트
@@ -179,7 +176,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   기존 테스트 파일의 상단 규약을 그대로 따른다.
 - 외부 입력을 다루는 코드(분석기, 파서, 마이그레이션)는 합성 프로젝트를 만들어 검증한다.
 - 수정한 영역의 테스트를 만들고 실행한다. 환경 제약으로 못 돌리면 그 사실을 그대로 보고한다.
-- 현재 94개가 통과한다. 이 수가 줄면 이유를 보고한다.
+- 현재 100개가 통과한다. 이 수가 줄면 이유를 보고한다.
 
 ## 11. 알려진 상태
 
