@@ -1,0 +1,65 @@
+@reference '../../../styles/index.css';
+
+/* 아래 칸은 늘 달력 아래에 둔다. 고른 날이 없을 때도 이번 달 전체로 채운다. */
+.breakdown {
+  @apply mt-4 flex min-h-[90px] flex-wrap gap-x-8 gap-y-3 border-t border-[#1f1f24] pt-4;
+}
+
+.head {
+  @apply flex w-[150px] shrink-0 flex-col items-start gap-1.5;
+}
+
+.title {
+  @apply text-sm font-medium text-zinc-200;
+}
+
+.total {
+  @apply text-[13px] text-zinc-400;
+}
+
+.clearButton {
+  @apply text-xs text-[#3b82f6] transition-colors hover:text-zinc-200;
+}
+
+.emptyHint {
+  @apply text-[13px] text-zinc-400;
+}
+
+.list {
+  @apply flex min-w-0 flex-[1_1_280px] flex-col gap-3;
+}
+
+.row,
+.rowMuted {
+  @apply flex items-center gap-4 text-[13px] leading-[18px] text-zinc-200;
+}
+
+/* 고른 날과 상관없는 줄. 줄 수가 바뀌지 않게 흐리게 남긴다. */
+.rowMuted {
+  @apply text-zinc-500;
+}
+
+.name {
+  @apply w-[116px] shrink-0 truncate;
+}
+
+.track {
+  @apply h-[5px] flex-1 overflow-hidden rounded-sm bg-[#18181b];
+}
+
+.fill {
+  @apply h-full bg-[#3b82f6];
+}
+
+.rowMuted .fill {
+  @apply bg-[#1e3a6b];
+}
+
+.value {
+  @apply w-[68px] shrink-0 whitespace-nowrap text-right text-xs;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hiddenRow {
+  @apply flex items-center justify-between text-[13px] leading-[18px] text-zinc-500;
+}

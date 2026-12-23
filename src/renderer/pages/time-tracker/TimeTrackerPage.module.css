@@ -141,28 +141,3 @@
   @apply mt-1 text-[10px] text-zinc-600;
   font-family: "JetBrains Mono", monospace;
 }
-
-/* ── 달력 ─────────────────────────────────── */
-
-/* 달력과 같은 폭으로 묶어 가운데 둔다. 월과 고른 날짜 줄도 달력에 맞춰진다. */
-.calendarBlock {
-  @apply mx-auto w-[416px] max-w-full py-5;
-}
-
-.calendarBlock > .label {
-  @apply mb-3 block;
-}
-
-.selectedRow {
-  @apply mt-3.5 flex items-center justify-between border-t border-[#1f1f24] pt-3;
-}
-
-.selectedDate {
-  @apply text-[13px] text-zinc-200;
-  font-family: "JetBrains Mono", monospace;
-}
-
-.selectedValue {
-  @apply text-[13px] text-zinc-200;
-  font-family: "JetBrains Mono", monospace;
-}

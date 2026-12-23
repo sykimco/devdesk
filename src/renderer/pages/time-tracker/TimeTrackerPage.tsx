@@ -5,13 +5,13 @@ import type { RootState } from "../../app/store";
 import { getLocalDateKey } from "../../features/time-tracker/timeTracker";
 import { useTimeTracker } from "../../features/time-tracker/useTimeTracker";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
-import { ActivityCalendar } from "../../shared/components/ActivityCalendar/ActivityCalendar";
 import { Icon } from "../../shared/components/ui";
 import { formatDuration } from "../../shared/utils/formatDuration";
 import {
   mergeDailyTimes,
   calculateTimeStats,
 } from "../../features/time-tracker/timeTrackerStats";
+import MonthRecord from "./components/MonthRecord";
 import styles from "./TimeTrackerPage.module.css";
 
 type Props = { projectId?: string; showTimerControl?: boolean };
@@ -37,9 +37,6 @@ function TimeTrackerPage({ projectId, showTimerControl = true }: Props) {
   const [daysProjectId, setDaysProjectId] = useState<string | undefined>();
   const latestProjectId = useRef(currentProjectId);
   latestProjectId.current = currentProjectId;
-  const [selectedDate, setSelectedDate] = useState(() =>
-    getLocalDateKey(Date.now()),
-  );
   const [listError, setListError] = useState("");
 
   const [goalMinutes, setGoalMinutes] = useState(240);
@@ -115,8 +112,6 @@ function TimeTrackerPage({ projectId, showTimerControl = true }: Props) {
       : 0;
   const isRunning = tracker.snapshot?.isRunning ?? false;
   const startBlocked = !isRunning && tracker.blockedByProjectId !== null;
-
-  const selected = shownDays.find((day) => day.workDate === selectedDate);
 
   const pause = async () => {
     await tracker.pause();
@@ -269,22 +264,13 @@ function TimeTrackerPage({ projectId, showTimerControl = true }: Props) {
         </div>
       </section>
 
-      <section className={styles.calendarBlock}>
-        <p className={styles.label}>{today.slice(0, 7)}</p>
-        <ActivityCalendar
-          month={today.slice(0, 7)}
-          days={shownDays}
-          todayKey={today}
-          selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
-        />
-        <div className={styles.selectedRow}>
-          <span className={styles.selectedDate}>{selectedDate}</span>
-          <span className={styles.selectedValue}>
-            {formatDuration(selected?.totalSeconds ?? 0)}
-          </span>
-        </div>
-      </section>
+      {/* 프로젝트가 바뀌면 고른 날을 처음으로 되돌린다. */}
+      <MonthRecord
+        key={currentProjectId}
+        days={shownDays}
+        todayKey={today}
+        monthSeconds={monthSeconds}
+      />
     </main>
   );
 }

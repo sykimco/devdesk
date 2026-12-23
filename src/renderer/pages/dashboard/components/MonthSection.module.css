@@ -1,67 +1,27 @@
 @reference '../../../styles/index.css';
 
-.stats {
-  @apply flex flex-wrap justify-center gap-x-10 gap-y-4 mb-5;
+/*
+ * 숫자, 달력, 프로젝트별 시간을 같은 폭으로 묶는다.
+ * 720px 까지는 창에 맞춰 커지고, 더 넓은 창에서는 그 크기로 가운데에 둔다.
+ */
+.center {
+  @apply mx-auto w-full max-w-[720px];
 }
 
-/* 달력과 상세를 같은 폭으로 묶어 가운데에 둔다. */
-.center {
-  @apply mx-auto w-[416px] max-w-full;
+.stats {
+  @apply mb-5 grid grid-cols-3 gap-4;
 }
 
 .statLabel {
-  @apply text-[10px] uppercase tracking-widest text-zinc-500 mb-1;
+  @apply mb-1 text-[10px] uppercase tracking-widest text-zinc-500;
   font-family: 'JetBrains Mono', monospace;
 }
 
 .statValue {
-  @apply text-2xl font-semibold text-zinc-200;
+  @apply whitespace-nowrap text-[22px] font-semibold text-zinc-200;
   font-family: 'JetBrains Mono', monospace;
 }
 
 .statSub {
-  @apply text-xs text-zinc-500;
-}
-
-/* 상세는 늘 달력 아래에 둔다. 창 크기에 따라 옆으로 갔다 아래로 갔다 하지 않는다. */
-.day {
-  @apply mt-4 border-t border-[#1f1f24] pt-3.5;
-}
-
-.dayHead {
-  @apply mb-3 flex items-baseline gap-2 text-[10px] uppercase tracking-widest text-zinc-500;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.dayTotal {
-  @apply tracking-normal text-zinc-600 normal-case;
-}
-
-.dayEmpty {
-  @apply text-[12px] text-zinc-600;
-}
-
-.projectList {
-  @apply flex flex-col gap-2.5;
-}
-
-.projectRow {
-  @apply flex items-center gap-3;
-}
-
-.projectName {
-  @apply w-[100px] shrink-0 text-xs text-zinc-200 truncate;
-}
-
-.projectTrack {
-  @apply flex-1 h-[5px] rounded-sm bg-[#141418] overflow-hidden;
-}
-
-.projectFill {
-  @apply h-full bg-[#3b82f6];
-}
-
-.projectValue {
-  @apply w-16 shrink-0 whitespace-nowrap text-right text-xs text-zinc-200;
-  font-family: 'JetBrains Mono', monospace;
+  @apply text-xs font-normal text-zinc-500;
 }
