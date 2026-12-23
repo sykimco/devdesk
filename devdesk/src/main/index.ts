@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog, Menu } from "electron";
+import { app, BrowserWindow, ipcMain, dialog, Menu, shell } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 import { initDatabase } from "./database/db";
@@ -41,6 +41,12 @@ const createWindow = (): void => {
       contextIsolation: true,
       nodeIntegration: false,
     },
+  });
+
+  // 외부 링크는 로그인돼 있는 기본 브라우저로 연다. 앱 안의 새 창에는 로그인 정보가 없다.
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith("https://")) void shell.openExternal(url);
+    return { action: "deny" };
   });
 
   mainWindow.once("ready-to-show", () => {
