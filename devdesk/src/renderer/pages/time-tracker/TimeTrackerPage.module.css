@@ -28,7 +28,11 @@
 }
 
 .timerHead {
-  @apply mb-2 flex items-center gap-2;
+  @apply mb-2 flex items-center justify-between gap-3;
+}
+
+.goal {
+  @apply flex items-center gap-2;
 }
 
 .editButton {
@@ -36,11 +40,16 @@
 }
 
 .timerLine {
-  @apply flex items-baseline gap-2.5;
+  @apply flex items-baseline justify-between gap-4;
 }
 
 .digits {
   @apply text-[38px] font-semibold tracking-tight text-[#22d3ee];
+  font-family: "JetBrains Mono", monospace;
+}
+
+.percent {
+  @apply text-[19px] font-medium text-zinc-200;
   font-family: "JetBrains Mono", monospace;
 }
 
@@ -50,7 +59,7 @@
 }
 
 .track {
-  @apply mt-3 h-1 max-w-[380px] overflow-hidden rounded-sm bg-[#18181b];
+  @apply mt-3 h-1 w-full overflow-hidden rounded-sm bg-[#18181b];
 }
 
 .fill {
@@ -101,11 +110,30 @@
 /* ── 숫자 줄 ──────────────────────────────── */
 
 .statRow {
-  @apply flex flex-wrap gap-9 border-b border-[#1f1f24] px-0.5 py-5;
+  @apply grid grid-cols-4 border-b border-[#1f1f24] py-5;
+}
+
+.statRow > div {
+  @apply min-w-0 border-l border-[#1f1f24] px-2 text-center;
+}
+
+.statRow > div:first-child {
+  @apply border-l-0;
+}
+
+/* 창이 좁으면 네 칸에 숫자가 다 안 들어간다. */
+@media (max-width: 640px) {
+  .statRow {
+    @apply grid-cols-2 gap-y-5;
+  }
+
+  .statRow > div:nth-child(3) {
+    @apply border-l-0;
+  }
 }
 
 .statValue {
-  @apply mt-1.5 text-[22px] font-semibold text-zinc-200;
+  @apply mt-1.5 whitespace-nowrap text-[20px] font-semibold text-zinc-200;
   font-family: "JetBrains Mono", monospace;
 }
 
@@ -116,8 +144,9 @@
 
 /* ── 달력 ─────────────────────────────────── */
 
+/* 달력과 같은 폭으로 묶어 가운데 둔다. 월과 고른 날짜 줄도 달력에 맞춰진다. */
 .calendarBlock {
-  @apply px-0.5 py-5;
+  @apply mx-auto w-[416px] max-w-full py-5;
 }
 
 .calendarBlock > .label {

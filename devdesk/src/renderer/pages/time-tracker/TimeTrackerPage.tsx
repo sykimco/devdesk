@@ -30,6 +30,9 @@ function TimeTrackerPage({ projectId, showTimerControl = true }: Props) {
   const { id } = useParams<{ id: string }>();
   const currentProjectId = projectId ?? id;
   const tracker = useTimeTracker(currentProjectId);
+  const blockingProject = useSelector((state: RootState) =>
+    state.projects.items.find((item) => item.id === tracker.blockedByProjectId),
+  );
   const [days, setDays] = useState<DailyWorkTime[]>([]);
   const [daysProjectId, setDaysProjectId] = useState<string | undefined>();
   const latestProjectId = useRef(currentProjectId);
@@ -111,9 +114,6 @@ function TimeTrackerPage({ projectId, showTimerControl = true }: Props) {
       ? Math.min(100, Math.round((todaySeconds / goalSeconds) * 100))
       : 0;
   const isRunning = tracker.snapshot?.isRunning ?? false;
-  const blockingProject = useSelector((state: RootState) =>
-    state.projects.items.find((item) => item.id === tracker.blockedByProjectId),
-  );
   const startBlocked = !isRunning && tracker.blockedByProjectId !== null;
 
   const selected = shownDays.find((day) => day.workDate === selectedDate);
@@ -156,15 +156,20 @@ function TimeTrackerPage({ projectId, showTimerControl = true }: Props) {
         <div className={styles.timerMain}>
           <div className={styles.timerHead}>
             <span className={styles.label}>Today</span>
-            <button
-              type="button"
-              className={styles.editButton}
-              aria-label="하루 목표 수정"
-              aria-pressed={editingGoal}
-              onClick={() => setEditingGoal((value) => !value)}
-            >
-              <Icon name="pencil" size={12} />
-            </button>
+            <div className={styles.goal}>
+              <span className={styles.goalText}>
+                목표 {formatDuration(goalSeconds)}
+              </span>
+              <button
+                type="button"
+                className={styles.editButton}
+                aria-label="하루 목표 수정"
+                aria-pressed={editingGoal}
+                onClick={() => setEditingGoal((value) => !value)}
+              >
+                <Icon name="pencil" size={12} />
+              </button>
+            </div>
           </div>
 
           {editingGoal ? (
@@ -209,10 +214,7 @@ function TimeTrackerPage({ projectId, showTimerControl = true }: Props) {
             <>
               <div className={styles.timerLine}>
                 <span className={styles.digits}>{clockTime(todaySeconds)}</span>
-                <span className={styles.goalText}>
-                  / {formatDuration(goalSeconds)}
-                </span>
-                <span className={styles.goalText}>{percent}%</span>
+                <span className={styles.percent}>{percent}%</span>
               </div>
               <div className={styles.track}>
                 <div className={styles.fill} style={{ width: `${percent}%` }} />
