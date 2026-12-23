@@ -41,45 +41,45 @@ npm start
 
 폴더를 노드로 묶고 화살표로 참조 방향을 표시합니다. 선의 숫자는 연결된 파일 관계의 개수입니다.
 
-![Code map의 폴더 관계 그래프](devdesk/docs/images/code-map.png)
+![Code map의 폴더 관계 그래프](docs/images/code-map.png)
 
 **순환 참조 상세** · 주문과 알림 코드에서 서로 참조하는 파일 네 개를 빨간 선으로 확인합니다.
 
-![순환 참조에 포함된 파일 네 개와 연결 방향](devdesk/docs/images/code-map-cycle.png)
+![순환 참조에 포함된 파일 네 개와 연결 방향](docs/images/code-map-cycle.png)
 
 **고립 파일 목록** · 들어오는 참조가 없는 파일 후보를 폴더별로 확인합니다.
 
-![legacy 폴더의 고립 파일 후보 두 개](devdesk/docs/images/code-map-isolated.png)
+![legacy 폴더의 고립 파일 후보 두 개](docs/images/code-map-isolated.png)
 
 ### Dashboard
 
 오늘의 작업 시간, 프로젝트별 진행 상황, 이번 달 작업 기록을 한 화면에서 확인합니다.
 
-![대시보드의 작업 시간과 프로젝트 현황](devdesk/docs/images/dashboard.png)
+![대시보드의 작업 시간과 프로젝트 현황](docs/images/dashboard.png)
 
 ### Plan
 
 마일스톤별 핵심 기능과 전체 진행률을 확인합니다.
 
-![Plan의 마일스톤과 핵심 기능](devdesk/docs/images/plan.png)
+![Plan의 마일스톤과 핵심 기능](docs/images/plan.png)
 
 ### Notes
 
 프로젝트에 저장한 메모를 목록에서 확인합니다.
 
-![Notes의 프로젝트 메모 목록](devdesk/docs/images/notes.png)
+![Notes의 프로젝트 메모 목록](docs/images/notes.png)
 
 ### Time Tracker
 
 오늘의 작업 시간과 일일 목표, 날짜별 기록을 확인합니다.
 
-![측정 중인 Time Tracker의 일일 목표, 작업 시간 요약과 달력](devdesk/docs/images/time-tracker.png)
+![측정 중인 Time Tracker의 일일 목표, 작업 시간 요약과 달력](docs/images/time-tracker.png)
 
 ### Git
 
 현재 브랜치와 최근 커밋을 보고, 변경 파일을 선택해 diff를 확인합니다.
 
-![Git의 파일 변경 내역, diff와 최근 커밋](devdesk/docs/images/git.png)
+![Git의 파일 변경 내역, diff와 최근 커밋](docs/images/git.png)
 
 ## Code map 사용 흐름
 
@@ -101,7 +101,7 @@ npm start
 ## 구조
 
 ```text
-devdesk/
+DevDesk/
 ├── src/main/              파일 분석, Git 조회, SQLite, IPC 처리
 ├── src/preload/           렌더러에 허용된 API 노출
 ├── src/renderer/          React 화면, Redux 상태, 그래프 표시
@@ -115,7 +115,7 @@ Electron 메인 프로세스에서 파일·DB·Git에 접근하고, 렌더러는
 
 ## 검증과 배포 상태
 
-`devdesk` 폴더에서 다음 명령을 실행합니다.
+저장소 루트에서 다음 명령을 실행합니다.
 
 ```powershell
 npx tsc --noEmit

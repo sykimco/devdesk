@@ -27,7 +27,7 @@ Git 변경 현황을 기록한다.
 
 ## 2. 명령어
 
-`devdesk` 폴더에서 실행한다.
+저장소 루트에서 실행한다.
 
 ```bash
 npm install
@@ -44,23 +44,22 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
 
 ```
 .
-└── devdesk/
-    ├── src/
-    │   ├── main/                 # Electron 메인 프로세스. 파일 접근과 DB 는 여기서만
-    │   │   ├── index.ts          # 윈도우 생성, IPC 핸들러 등록
-    │   │   ├── project/          # codeMapAnalyzer, projectAnalyzer
-    │   │   ├── database/         # db.ts, 리포지토리, 마이그레이션
-    │   │   ├── timeTracker/      # 작업 시간 측정
-    │   │   └── git/              # gitInspector
-    │   ├── preload/index.ts      # contextBridge 로 window.devdesk 노출
-    │   ├── vite-env.d.ts         # window.devdesk 타입 선언
-    │   └── renderer/
-    │       ├── app/              # router.tsx, store.ts, App.tsx
-    │       ├── features/         # Redux 슬라이스 (projects, plans, time-tracker)
-    │       ├── pages/            # 기능별 화면
-    │       ├── shared/           # 공통 컴포넌트, 훅, 유틸, 타입
-    │       └── styles/           # tokens.css, global.css, palette.ts
-    └── forge.config.ts
+├── src/
+│   ├── main/                 # Electron 메인 프로세스. 파일 접근과 DB 는 여기서만
+│   │   ├── index.ts          # 윈도우 생성, IPC 핸들러 등록
+│   │   ├── project/          # codeMapAnalyzer, projectAnalyzer
+│   │   ├── database/         # db.ts, 리포지토리, 마이그레이션
+│   │   ├── timeTracker/      # 작업 시간 측정
+│   │   └── git/              # gitInspector
+│   ├── preload/index.ts      # contextBridge 로 window.devdesk 노출
+│   ├── vite-env.d.ts         # window.devdesk 타입 선언
+│   └── renderer/
+│       ├── app/              # router.tsx, store.ts, App.tsx
+│       ├── features/         # Redux 슬라이스 (projects, plans, time-tracker)
+│       ├── pages/            # 기능별 화면
+│       ├── shared/           # 공통 컴포넌트, 훅, 유틸, 타입
+│       └── styles/           # tokens.css, global.css, palette.ts
+└── forge.config.ts
 ```
 
 ## 4. 기술 스택
