@@ -127,7 +127,7 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
 - 라우트는 `src/renderer/app/router.tsx` 에만 정의한다. `createHashRouter` 를 쓴다.
   **없는 경로로 `navigate()` 하지 않는다.** 현재 경로는
   `/`, `/projects`, `/projects/new`, `/projects/:id`,
-  `/time-tracker`, `/sessions`, `/search` 뿐이다.
+  `/time-tracker`, `/sessions` 뿐이다.
 - 프로젝트 상세의 하위 화면은 라우트가 아니라 `?tab=` 쿼리 파라미터다.
   탭 키: `overview`, `plan`, `todo`, `time-tracker`, `git`, `codemap`.
   대시보드 등에서 이동할 때는 `/projects/${id}?tab=todo` 형태를 쓴다.
@@ -179,14 +179,12 @@ node --test "src/**/*.test.cjs" "src/**/*.test.mjs"   # 테스트
   기존 테스트 파일의 상단 규약을 그대로 따른다.
 - 외부 입력을 다루는 코드(분석기, 파서, 마이그레이션)는 합성 프로젝트를 만들어 검증한다.
 - 수정한 영역의 테스트를 만들고 실행한다. 환경 제약으로 못 돌리면 그 사실을 그대로 보고한다.
-- 현재 88개가 통과한다. 이 수가 줄면 이유를 보고한다.
+- 현재 94개가 통과한다. 이 수가 줄면 이유를 보고한다.
 
 ## 11. 알려진 상태
 
 작업 전에 알아야 할 현재 상태다. 고칠 때 이 목록도 갱신한다.
 
-- `SearchPage.tsx` 는 아직 `shared/data/mockData.ts` 를 쓴다. 실제 데이터로 바꿔야 한다.
-  `mockData.ts` 를 쓰는 마지막 화면이다.
 - `package.json` 의 `description` 이 Electron Forge 템플릿 기본값이다.
 - `npm run lint` 는 통과한다. 경고 3건(non-null 단언)은 남아 있다.
 - CI 가 없다.

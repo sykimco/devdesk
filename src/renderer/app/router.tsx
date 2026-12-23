@@ -4,7 +4,6 @@ import DashboardPage from "../pages/dashboard/DashboardPage";
 import ProjectDetailPage from "../pages/projects/ProjectDetailPage";
 import NewProjectPage from "../pages/form/project/NewProjectPage";
 import TimeTrackerPage from "../pages/time-tracker/TimeTrackerPage";
-import SearchPage from "../pages/search/SearchPage";
 
 export const router = createHashRouter([
   {
@@ -17,7 +16,6 @@ export const router = createHashRouter([
       { path: "projects/:id", element: <ProjectDetailPage /> },
       { path: "time-tracker", element: <TimeTrackerPage /> },
       { path: "sessions", element: <Navigate to="/time-tracker" replace /> },
-      { path: "search", element: <SearchPage /> },
     ],
   },
 ]);

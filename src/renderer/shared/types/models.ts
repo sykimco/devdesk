@@ -21,23 +21,6 @@ export interface Project {
   status: 'active' | 'paused';
 }
 
-export interface Session {
-  id: string;
-  projectId: string;
-  projectName: string;
-  startedAt: string;
-  endedAt: string;
-  duration: string;
-  branch: string;
-  startCommit: string;
-  endCommit: string;
-  commits: string[];
-  changedFiles: { path: string; type: ChangeType }[];
-  summary: string;
-  nextTask: string;
-  memo: string;
-}
-
 export interface Todo {
   id: string;
   projectId?: string;
@@ -45,27 +28,6 @@ export interface Todo {
   done: boolean;
   priority: 'high' | 'medium' | 'low';
   createdAt: string;
-}
-
-export interface ErrorEntry {
-  id: string;
-  projectId?: string;
-  title: string;
-  description: string;
-  solution: string;
-  solvedAt: string;
-  tags: string[];
-}
-
-export interface ApiNote {
-  id: string;
-  projectId?: string;
-  name: string;
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-  endpoint: string;
-  description: string;
-  body?: string;
-  response?: string;
 }
 
 export interface CodeNode {
