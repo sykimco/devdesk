@@ -5,7 +5,7 @@ import type { RootState } from "../../app/store";
 import styles from "./DashboardPage.module.css";
 import type { TodoRecord } from "../../../main/database/projectRepository";
 import type { DailyWorkTime } from "../../shared/types/timeTracker";
-import { EmptyState, Icon } from "../../shared/components/ui";
+import { EmptyState } from "../../shared/components/ui";
 import ProjectProgressSection from "./components/ProjectProgressSection";
 import TodayCard from "./components/TodayCard";
 import MonthSection from "./components/MonthSection";
@@ -159,19 +159,10 @@ function DashboardPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
-          <p className={styles.dateSummary}>
-            {dateLabel} / {orderedProjects.length} projects
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate("/projects/new")}
-          className={styles.newProjectButton}
-        >
-          <Icon name="plus" size={13} /> New Project
-        </button>
+      <header>
+        <p className={styles.dateSummary}>
+          {dateLabel} / {orderedProjects.length} projects
+        </p>
       </header>
 
       {loading && <InlineLoading message="대시보드를 불러오는 중이에요" />}
